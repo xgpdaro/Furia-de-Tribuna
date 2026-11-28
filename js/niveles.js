@@ -238,6 +238,10 @@
                          soloGolpe: 'pina', nombreGolpe: 'Batazo', alcance: { pina: [40, 170] }, distancia: 125, velFactor: 0.85 },   // v239: como El Tano / EL FLACO
     matute:            { id: 'matute', tipo: 'matute', nombre: 'Matute', sprite: null, mira: 1, jefe: true,
                          lema: 'Defiende los trapos del Tablón.' },
+    // v267 — PERSONAJES DE SAN LORENZO (recorrido «San Lorenzo en el Nuevo Gasómetro», visita_san_lorenzo). Como todo personaje: no se eligen,
+    // pelean SOLOS al final del nivel, cuando cayeron todos los barras (especialAlFinal). Números de personaje (los de un policía de ese nivel).
+    chuequi_de_copello: { id: 'chuequi_de_copello', tipo: 'personaje', nombre: 'El Chuquín de Copello', especial: true, sprite: null, mira: 1, club: 'san_lorenzo' },   // nivel 6
+    nappe:             { id: 'nappe', tipo: 'personaje', nombre: 'Nappe', especial: true, sprite: null, mira: 1, club: 'san_lorenzo' },   // nivel 7
     // v265 — BECHU DE COPELLO es un PERSONAJE (tres categorías: barras comunes, PERSONAJES y referentes). Los personajes no se eligen:
     // aparecen SOLOS al final del nivel, cuando cayeron todos los barras (de a uno, o de a dos como los hermanos Moreira).
     // Nivel 6 del recorrido de Boca (especialAlFinal). Números: los de un personaje = los de un policía de ese nivel (como los Moreira).
@@ -466,7 +470,7 @@
   };
   const CAMPANA_RACING = JEFE_10(PANTALLAS_RACING.map(FINAL('racing', 'racing_09_cuatro_banderas_cacho_observando_v2.webp',
     'racing_10_duelo_cuatro_banderas_sin_personajes_v3.webp', 700, 700)), 'cacho', '«Los trapos de la Academia no se los lleva nadie.»')
-    .map(P => P.n === 7 ? { ...P, especialesAlFinal: ['moreira_a', 'moreira_m'] } : P);   // v258: después de sus barras, los hermanos Moreira juntos
+    .map(P => P.n === 7 ? { ...P, especialesAlFinal: ['moreira_a', 'moreira_m'] } : P);   // v258: después de sus barras, los hermanos Moreira juntos   // v258: después de sus barras, los hermanos Moreira juntos
   const CAMPANA_INDEPENDIENTE = JEFE_10(PANTALLAS_INDEPENDIENTE.map(FINAL('independiente', 'independiente_09_seis_banderas_gallego_observando_v2.webp',
     'independiente_10_seis_banderas_sin_personajes_v2.webp', 705, 705)), 'el_gallego', '«Los trapos del Rojo se quedan en Avellaneda.»');
   // Boca: toda la escena son escalones amarillos debajo del telón LA BARRA DE JOSE → piso de popular desde y 420 (borde inferior del telón).
@@ -587,7 +591,8 @@
     ['10_popular_final_sin_abuelo_v1.webp', '¡Por los trapos del Cuervo!', { yMin: 400, ...POPULAR_10 }]], 'san_lorenzo', 'san_lorenzo')
     .map(P => P.n === 9 ? { ...P, escenario: RVSL + '09_tribuna_chivo_escalones_mirada_abajo_izquierda_v4.webp', mini: 'assets/escenarios/mini/river_vs_san_lorenzo_09.webp' }
       : P.n === 10 ? { ...P, escenario: RVSL + '10_duelo_banderas_san_lorenzo_sin_personajes_v1.webp', mini: 'assets/escenarios/mini/river_vs_san_lorenzo_10.webp' } : P),
-    'el_chivo', '«Los trapos del Cuervo no se tocan. Vas a tener que pasar por encima mío.»');
+    'el_chivo', '«Los trapos del Cuervo no se tocan. Vas a tener que pasar por encima mío.»')
+    .map(P => P.n === 6 ? { ...P, especialAlFinal: 'chuequi_de_copello' } : P.n === 7 ? { ...P, especialAlFinal: 'nappe' } : P);   // v267: personajes al final
   const SETS = {
     river:             { nombre: 'River Plate',   corto: 'RIVER',         niveles: PANTALLAS_RIVER },
     talleres:          { nombre: 'Talleres',      corto: 'TALLERES',      niveles: PROVISORIO('talleres') },   // v95
