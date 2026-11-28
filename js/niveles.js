@@ -238,6 +238,8 @@
                          soloGolpe: 'pina', nombreGolpe: 'Batazo', alcance: { pina: [40, 170] }, distancia: 125, velFactor: 0.85 },   // v239: como El Tano / EL FLACO
     matute:            { id: 'matute', tipo: 'matute', nombre: 'Matute', sprite: null, mira: 1, jefe: true,
                          lema: 'Defiende los trapos del Tablón.' },
+    // v275 — COLORADO DE COPELLO: personaje de Boca, final del nivel 7 del recorrido de Boca (uno contra uno). Cuadros en js/caminatas_colorado.js.
+    colorado_de_copello: { id: 'colorado_de_copello', tipo: 'personaje', nombre: 'Colorado de Copello', especial: true, sprite: null, mira: 1, club: 'boca' },
     // v267 — PERSONAJES DE SAN LORENZO (recorrido «San Lorenzo en el Nuevo Gasómetro», visita_san_lorenzo). Como todo personaje: no se eligen,
     // pelean SOLOS al final del nivel, cuando cayeron todos los barras (especialAlFinal). Números de personaje (los de un policía de ese nivel).
     chuequi_de_copello: { id: 'chuequi_de_copello', tipo: 'personaje', nombre: 'Chuekin de Copello', especial: true, sprite: null, mira: 1, club: 'san_lorenzo' },   // nivel 6
@@ -476,7 +478,8 @@
   // Boca: toda la escena son escalones amarillos debajo del telón LA BARRA DE JOSE → piso de popular desde y 420 (borde inferior del telón).
   const BOCA_POP = { piso: { ...TRIBU, yMin: 420 }, escala: [0.74, 1.04], inicio: { x: 300, y: 820 }, entradas: LADOS(470, 680, 885) };   // entran por los costados: no caminan por encima del telón
   // v271: Cabeza de Poronga ya NO pelea en el nivel 7 de Boca (es un referente: sigue disponible como referente, con su ficha y sus imágenes).
-  const CAMPANA_BOCA = JEFE_10(PANTALLAS_BOCA.map(sinBoca).map(P => P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P)   // v265: Bechu (personaje) solo al final de la 6
+  // v275: el final del nivel 7 de Boca es COLORADO DE COPELLO (personaje), solo, después de todos los barras.
+  const CAMPANA_BOCA = JEFE_10(PANTALLAS_BOCA.map(sinBoca).map(P => P.n === 7 ? { ...P, especialAlFinal: 'colorado_de_copello' } : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P)   // v265: Bechu (personaje) solo al final de la 6
     .map(FINAL('boca', 'boca_09_barra_jose_cuatro_trapos_abuelo_v3.webp', 'boca_10_barra_jose_cuatro_trapos_sin_personajes_v3.webp', BOCA_POP, BOCA_POP)),
     'el_abuelo', '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
       ? { ...P, nombre: '¡Por los trapos de la 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
