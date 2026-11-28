@@ -475,8 +475,8 @@
     'independiente_10_seis_banderas_sin_personajes_v2.webp', 705, 705)), 'el_gallego', '«Los trapos del Rojo se quedan en Avellaneda.»');
   // Boca: toda la escena son escalones amarillos debajo del telón LA BARRA DE JOSE → piso de popular desde y 420 (borde inferior del telón).
   const BOCA_POP = { piso: { ...TRIBU, yMin: 420 }, escala: [0.74, 1.04], inicio: { x: 300, y: 820 }, entradas: LADOS(470, 680, 885) };   // entran por los costados: no caminan por encima del telón
-  const CAMPANA_BOCA = JEFE_10(PANTALLAS_BOCA.map(sinBoca).map(P => P.n === 7 ? { ...P, especialAlFinal: 'cabeza_de_poronga' }
-    : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P)   // v265: Bechu (personaje) solo al final de la 6
+  // v271: Cabeza de Poronga ya NO pelea en el nivel 7 de Boca (es un referente: sigue disponible como referente, con su ficha y sus imágenes).
+  const CAMPANA_BOCA = JEFE_10(PANTALLAS_BOCA.map(sinBoca).map(P => P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P)   // v265: Bechu (personaje) solo al final de la 6
     .map(FINAL('boca', 'boca_09_barra_jose_cuatro_trapos_abuelo_v3.webp', 'boca_10_barra_jose_cuatro_trapos_sin_personajes_v3.webp', BOCA_POP, BOCA_POP)),
     'el_abuelo', '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
       ? { ...P, nombre: '¡Por los trapos de la 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
