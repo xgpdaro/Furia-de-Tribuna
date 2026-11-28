@@ -408,7 +408,7 @@
     estado = 'cargando'; estadoT = 0; pausado = false; soltarTodo();
     console.info(`[Carga] nivel ${n}: ${faltan.length} de ${archivos.length} archivos por bajar (rivales: ${ids.join(', ') || 'ninguno'})`);
     // v276: primero el fondo del nivel y los cuadros del referente que se muestra en la barra de carga (salen enseguida), después el resto
-    const primero = new Set([N.pantalla(n).escenario, ...cuadrosCarga().map(id => defFramesJugador.frames[id].src)]);
+    const primero = new Set([N.pantalla(n).escenario, ...cuadrosCarga().map(([id]) => defFramesJugador.frames[id].src)]);
     faltan.sort((x, y) => (primero.has(y) ? 1 : 0) - (primero.has(x) ? 1 : 0));
     Promise.all(faltan.map(f => pedir(f, 'alta').then(im => { if (carga && carga.id === id) { carga.hechos++; if (!im) carga.fallidos.push(f); } }))).then(() => {
       if (!carga || carga.id !== id || estado !== 'cargando') return;   // el jugador volvió al menú mientras cargaba
@@ -2387,20 +2387,33 @@
   /* v276 — PANTALLA DE CARGA. Fondo = el del nivel que se está cargando (se pide primero; mientras no llega, su miniatura o el fondo
      de siempre). Solo «CARGANDO NIVEL» y la barra dorada: sin contadores ni teclas escritas (ESC cancela, ENTER reintenta y F5
      recarga igual). En la punta de la barra camina el REFERENTE elegido, chiquito, tirando piña, patada, piña, patada… sin parar. */
-  const CARGA_REF = { alto: 150, ciclo: 0.32 };   // alto del referente (px de pantalla) · segundos por pose
+  const CARGA_REF = { alto: 150, paso: 0.13, golpe: 0.30 };   // alto del referente (px de pantalla) · s por cuadro de caminata · s por golpe
+  // v277: TODO lo que tiene el referente: su caminata completa entre golpe y golpe, y todos sus golpes distintos (piñas A/B, cruzado,
+  // ganchos, patadas A/B y la opuesta, codazos, rodillazos, cabezazos, combos), sin repetir el mismo cuadro. Lista: [id del cuadro, segundos].
   function cuadrosCarga() {
-    const an = defFramesJugador && defFramesJugador.anim; if (!an) return [];
-    const uno = k => (an[k] && an[k][0]) || null;
-    const golpes = [uno('Trompadas'), uno('Patadas'), uno('TrompadasDer') || uno('Trompadas'), uno('PatadasDer') || uno('Patadas')].filter(Boolean);
-    const camina = (an.caminaLadoDer || []).slice(0, 2);
-    // piña · paso · patada · paso · piña · paso · patada · paso (si no tiene caminata dibujada, su guardia entre golpe y golpe)
-    const L = []; golpes.forEach((id, i) => { L.push(id); L.push(camina[i % (camina.length || 1)] || uno('quieto')); });
-    return L.filter(id => id && defFramesJugador.frames[id]);
+    const D = defFramesJugador, an = D && D.anim; if (!an) return [];
+    const vale = id => id && D.frames[id] && D.altoReferencia && D.altoReferencia[D.frames[id].grupo];
+    const golpes = [];
+    for (const k of ['TrompadasSeq', 'Trompadas', 'TrompadasDer', 'PatadasSeq', 'Patadas', 'PatadasDer', 'Codazos', 'Rodillazos', 'Cabezazos', 'comboPina', 'comboCabezazo'])
+      for (const id of an[k] || []) if (vale(id) && !golpes.includes(id)) golpes.push(id);
+    const camina = (an.caminaLadoDer || []).filter(vale), quieto = (an.quieto || []).find(vale);
+    if (!golpes.length) return camina.length ? camina.map(id => [id, CARGA_REF.paso]) : quieto ? [[quieto, 1]] : [];
+    // camina un paso completo · dos golpes seguidos · camina · dos golpes… (si no tiene caminata dibujada, la guardia entre golpes)
+    const L = [];
+    for (let i = 0; i < golpes.length; i += 2) {
+      if (camina.length) camina.forEach(id => L.push([id, CARGA_REF.paso])); else if (quieto) L.push([quieto, 0.2]);
+      L.push([golpes[i], CARGA_REF.golpe]); if (golpes[i + 1]) L.push([golpes[i + 1], CARGA_REF.golpe]);
+    }
+    return L;
   }
+  let cargaLista = null, cargaListaRef = null;
   function dibujarReferenteCarga(xp, yp) {
-    const L = cuadrosCarga(); if (!L.length) return;
-    let id = L[Math.floor(performance.now() / 1000 / CARGA_REF.ciclo) % L.length], m = defFramesJugador.frames[id], im = imgDe(m.src);
-    if (!im) { id = L.find(k => imgDe(defFramesJugador.frames[k].src)); if (!id) return; m = defFramesJugador.frames[id]; im = imgDe(m.src); }
+    if (cargaListaRef !== defFramesJugador) { cargaLista = cuadrosCarga(); cargaListaRef = defFramesJugador; }
+    const L = cargaLista; if (!L || !L.length) return;
+    const total = L.reduce((a, x) => a + x[1], 0); let t = (performance.now() / 1000) % total, k0 = 0;
+    while (k0 < L.length - 1 && t >= L[k0][1]) { t -= L[k0][1]; k0++; }
+    let id = L[k0][0], m = defFramesJugador.frames[id], im = imgDe(m.src);
+    if (!im) { const alt = L.find(x => imgDe(defFramesJugador.frames[x[0]].src)); if (!alt) return; id = alt[0]; m = defFramesJugador.frames[id]; im = imgDe(m.src); }
     const k = CARGA_REF.alto * (defFramesJugador.proporcion || 1) / defFramesJugador.altoReferencia[m.grupo];
     const espejo = m.mira === 'izq';                                  // siempre avanza hacia la derecha, con la barra
     g.save(); g.translate(xp, yp); if (espejo) g.scale(-1, 1);
