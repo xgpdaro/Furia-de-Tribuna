@@ -241,7 +241,7 @@
     // v267 — PERSONAJES DE SAN LORENZO (recorrido «San Lorenzo en el Nuevo Gasómetro», visita_san_lorenzo). Como todo personaje: no se eligen,
     // pelean SOLOS al final del nivel, cuando cayeron todos los barras (especialAlFinal). Números de personaje (los de un policía de ese nivel).
     chuequi_de_copello: { id: 'chuequi_de_copello', tipo: 'personaje', nombre: 'El Chuquín de Copello', especial: true, sprite: null, mira: 1, club: 'san_lorenzo' },   // nivel 6
-    nappe:             { id: 'nappe', tipo: 'personaje', nombre: 'Nappe', especial: true, sprite: null, mira: 1, club: 'san_lorenzo' },   // nivel 7
+    nappe:             { id: 'nappe', tipo: 'personaje', nombre: 'Nappe de Copello', especial: true, sprite: null, mira: 1, club: 'san_lorenzo' },   // nivel 7
     // v265 — BECHU DE COPELLO es un PERSONAJE (tres categorías: barras comunes, PERSONAJES y referentes). Los personajes no se eligen:
     // aparecen SOLOS al final del nivel, cuando cayeron todos los barras (de a uno, o de a dos como los hermanos Moreira).
     // Nivel 6 del recorrido de Boca (especialAlFinal). Números: los de un personaje = los de un policía de ese nivel (como los Moreira).
