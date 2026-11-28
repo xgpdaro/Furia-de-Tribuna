@@ -407,6 +407,9 @@
     carga = { id, n, partida, total: archivos.length, hechos: archivos.length - faltan.length, fallidos: [], t0: performance.now() };
     estado = 'cargando'; estadoT = 0; pausado = false; soltarTodo();
     console.info(`[Carga] nivel ${n}: ${faltan.length} de ${archivos.length} archivos por bajar (rivales: ${ids.join(', ') || 'ninguno'})`);
+    // v276: primero el fondo del nivel y los cuadros del referente que se muestra en la barra de carga (salen enseguida), después el resto
+    const primero = new Set([N.pantalla(n).escenario, ...cuadrosCarga().map(id => defFramesJugador.frames[id].src)]);
+    faltan.sort((x, y) => (primero.has(y) ? 1 : 0) - (primero.has(x) ? 1 : 0));
     Promise.all(faltan.map(f => pedir(f, 'alta').then(im => { if (carga && carga.id === id) { carga.hechos++; if (!im) carga.fallidos.push(f); } }))).then(() => {
       if (!carga || carga.id !== id || estado !== 'cargando') return;   // el jugador volvió al menú mientras cargaba
       if (carga.fallidos.length) { console.warn(`[Carga] nivel ${n}: fallaron ${carga.fallidos.length} archivos`, carga.fallidos); return; }   // queda la pantalla de error
@@ -2381,22 +2384,41 @@
   }
 
 
+  /* v276 — PANTALLA DE CARGA. Fondo = el del nivel que se está cargando (se pide primero; mientras no llega, su miniatura o el fondo
+     de siempre). Solo «CARGANDO NIVEL» y la barra dorada: sin contadores ni teclas escritas (ESC cancela, ENTER reintenta y F5
+     recarga igual). En la punta de la barra camina el REFERENTE elegido, chiquito, tirando piña, patada, piña, patada… sin parar. */
+  const CARGA_REF = { alto: 150, ciclo: 0.32 };   // alto del referente (px de pantalla) · segundos por pose
+  function cuadrosCarga() {
+    const an = defFramesJugador && defFramesJugador.anim; if (!an) return [];
+    const uno = k => (an[k] && an[k][0]) || null;
+    const golpes = [uno('Trompadas'), uno('Patadas'), uno('TrompadasDer') || uno('Trompadas'), uno('PatadasDer') || uno('Patadas')].filter(Boolean);
+    const camina = (an.caminaLadoDer || []).slice(0, 2);
+    // piña · paso · patada · paso · piña · paso · patada · paso (si no tiene caminata dibujada, su guardia entre golpe y golpe)
+    const L = []; golpes.forEach((id, i) => { L.push(id); L.push(camina[i % (camina.length || 1)] || uno('quieto')); });
+    return L.filter(id => id && defFramesJugador.frames[id]);
+  }
+  function dibujarReferenteCarga(xp, yp) {
+    const L = cuadrosCarga(); if (!L.length) return;
+    let id = L[Math.floor(performance.now() / 1000 / CARGA_REF.ciclo) % L.length], m = defFramesJugador.frames[id], im = imgDe(m.src);
+    if (!im) { id = L.find(k => imgDe(defFramesJugador.frames[k].src)); if (!id) return; m = defFramesJugador.frames[id]; im = imgDe(m.src); }
+    const k = CARGA_REF.alto * (defFramesJugador.proporcion || 1) / defFramesJugador.altoReferencia[m.grupo];
+    const espejo = m.mira === 'izq';                                  // siempre avanza hacia la derecha, con la barra
+    g.save(); g.translate(xp, yp); if (espejo) g.scale(-1, 1);
+    g.drawImage(im, -(espejo ? anW(im) - m.ancla : m.ancla) * k, -m.pie * k, anW(im) * k, anH(im) * k);
+    g.restore();
+  }
   function dibujarCarga() {
-    const C = carga, n = C ? C.n : nivel, P = N.pantalla(n), f = minis[P.mini] || fondoMenu || galpon.fondo;
+    const C = carga, n = C ? C.n : nivel, P = N.pantalla(n), f = imgDe(P.escenario) || minis[P.mini] || fondoMenu || galpon.fondo;
     if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
-    velo(0.8);
-    texto(N.tituloNivel(n), MUNDO.w / 2, 330, 96, ID.dorado, 'center');
-    // v71: sin nombre del lugar debajo de «NIVEL n»
+    velo(0.55);
     if (!C) return;
-    const W = 760, x = (MUNDO.w - W) / 2, y = 470, frac = C.total ? C.hechos / C.total : 1;
-    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(x, y, W, 26);
-    g.fillStyle = C.fallidos.length ? '#ff6b5e' : ID.dorado; g.fillRect(x, y, W * frac, 26);
-    g.strokeStyle = ID.doradoA(0.8); g.lineWidth = 3; g.strokeRect(x, y, W, 26);
-    texto(`Preparando el nivel · archivos listos: ${C.hechos - C.fallidos.length} de ${C.total}`, MUNDO.w / 2, y + 70, 26, ID.hueso, 'center');
-    if (C.fallidos.length && C.hechos >= C.total) {
-      texto(`No se pudieron bajar ${C.fallidos.length} archivos (revisá la conexión).`, MUNDO.w / 2, y + 130, 28, '#ff8a7a', 'center');
-      texto('ENTER: reintentar   ·   ESC: volver al menú de niveles', MUNDO.w / 2, y + 180, 26, ID.huesoSuave, 'center');
-    } else texto('ESC: volver al menú de niveles', MUNDO.w / 2, y + 120, 22, ID.huesoSuave, 'center');
+    const W = 900, x = (MUNDO.w - W) / 2, y = 600, frac = C.total ? C.hechos / C.total : 1;
+    texto('CARGANDO NIVEL', MUNDO.w / 2, y + 90, 40, ID.hueso, 'center');
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x, y, W, 22);
+    g.fillStyle = C.fallidos.length ? '#ff6b5e' : ID.dorado; g.fillRect(x, y, W * frac, 22);
+    g.strokeStyle = ID.doradoA(0.8); g.lineWidth = 3; g.strokeRect(x, y, W, 22);
+    dibujarReferenteCarga(x + W * frac, y - 4);                     // parado en la punta dorada, sobre la barra
+    if (C.fallidos.length && C.hechos >= C.total) texto('No se pudo cargar. Revisá la conexión.', MUNDO.w / 2, y + 150, 26, '#ff8a7a', 'center');
   }
 
   const textoMusica = () => !window.Musica ? 'MÚSICA: no disponible' : Musica.silencio ? 'MÚSICA: SILENCIADA' : `MÚSICA: ${Math.round(Musica.volumen * 100)} %`;
