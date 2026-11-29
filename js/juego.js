@@ -1903,7 +1903,11 @@
       const fase = P.poses.find(x => poderActivo.t < x.hasta) || P.poses[P.poses.length - 1];
       return lista[fase.pose] || an.quieto[0];
     }
-    if (ent.st === 'ataque' && an[ent.tecnica + 'Seq']) return an[ent.tecnica + 'Seq'][(ent.paso || 0) % an[ent.tecnica + 'Seq'].length];   // v83: A → B → la de siempre
+    if (ent.st === 'ataque' && an[ent.tecnica + 'Seq']) {   // v83: A → B → la de siempre
+      const id = an[ent.tecnica + 'Seq'][(ent.paso || 0) % an[ent.tecnica + 'Seq'].length], FG = A.def.fasesGolpe && A.def.fasesGolpe[id];
+      if (FG) { if (ent.t < TIEMPO.ataque * 0.30) return FG[0]; if (ent.t > TIEMPO.ataque * 0.73) return FG[1]; }   // v307: preparación → impacto → recuperación (solo dibujo)
+      return id;
+    }
     if (ent.st === 'ataque') return (ent.variante === 'der' && an[ent.tecnica + 'Der']) ? an[ent.tecnica + 'Der'][0] : an[ent.tecnica][0];   // v43: 3.er golpe = derecha
     if (ent.st === 'defensa') return bloqueoCargadoRef(A) ? an.bloqueo[0] : an.quieto[0];   // sin la imagen: guardia   // v24: pose de bloqueo (a la izquierda, su par propio)
     if (ent.st === 'camina' && an.camina8 && ent.dir8 && an.camina8[ent.dir8]) {   // v281: William — 8 direcciones, cuadro por distancia caminada

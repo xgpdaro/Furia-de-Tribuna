@@ -1093,7 +1093,11 @@
       let acc = 0; for (let i = 0; i < an.dolor.length; i++) { acc += ts[i] || 0; if (e.t < acc) return an.dolor[i]; } return an.dolor[an.dolor.length - 1];
     }
     if (e.st === 'poder') { const P = poderActivo && poderActivo.pres, l = an.poder; if (!l || !P) return an.quieto[0]; const fase = P.poses.find(x => poderActivo.t < x.hasta) || P.poses[P.poses.length - 1]; return l[fase.pose] || an.quieto[0]; }
-    if (e.st === 'ataque' && an[e.tecnica + 'Seq']) return an[e.tecnica + 'Seq'][(e.paso || 0) % an[e.tecnica + 'Seq'].length];   // v83
+    if (e.st === 'ataque' && an[e.tecnica + 'Seq']) {   // v83
+      const id = an[e.tecnica + 'Seq'][(e.paso || 0) % an[e.tecnica + 'Seq'].length], FG = A.def.fasesGolpe && A.def.fasesGolpe[id];
+      if (FG) { if (e.t < TIEMPO.ataque * 0.30) return FG[0]; if (e.t > TIEMPO.ataque * 0.73) return FG[1]; }   // v307: preparación → impacto → recuperación
+      return id;
+    }
     if (e.st === 'ataque') return (e.variante === 'der' && an[e.tecnica + 'Der']) ? an[e.tecnica + 'Der'][0] : an[e.tecnica][0];
     if (e.st === 'golpear' && e.t < 0.28) { const tc = e.golpe === 'patada' ? 'Patadas' : 'Trompadas';   // v83: la variante elegida al empezar
       return (e.varIdx != null && an[tc + 'Seq']) ? an[tc + 'Seq'][e.varIdx % an[tc + 'Seq'].length] : an[tc][0]; }
