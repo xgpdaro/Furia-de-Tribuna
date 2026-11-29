@@ -2304,8 +2304,7 @@
   // v39: resumen del nivel recién cerrado
   function dibujarResumen(y) {
     if (!ptsNivel) return;
-    const combate = Math.floor(ptsNivel.danio + ptsNivel.bajas + 1e-6);
-    texto(`Combate: ${combate}   ·   Penalizaciones: ${ptsNivel.penal > 0 ? '−' + Math.ceil(ptsNivel.penal - 1e-6) : '0'}   ·   Bonus de vida: +${ptsNivel.bonus}   ·   Acumulado: ${puntajeVisible()}`,
+    texto(`Bonus de vida: +${ptsNivel.bonus}   ·   Puntaje acumulado: ${puntajeVisible()}`,   // v301: sin «Combate» ni «Penalizaciones»
           MUNDO.w / 2, y, 26, ID.doradoClaro, 'center');
   }
   function velo(a = 0.72) { g.fillStyle = ID.carbonA(a); g.fillRect(0, 0, MUNDO.w, MUNDO.h); }

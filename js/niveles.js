@@ -852,7 +852,9 @@
   /* v296 — AGRANDAR TODO por fondo (barras, referentes, personajes): multiplica el alto lejos y cerca que sale de calibrar.
      Racing 1–3 +15 % · 4 +10 % · 5 y 6 +5 % (quedaban petisos al lado del cordón y las casas). Vale en toda campaña que use ese fondo. */
   const ESCALA_EXTRA = { 'racing/01_calle_lejana_v1': 1.15, 'racing/02_plazoleta_barrio_v1': 1.15, 'racing/03_tanque_copa_intercontinental_v1': 1.15,
-                         'racing/04_acercamiento_estadio_v1': 1.10, 'racing/05_calle_lateral_estadio_v1': 1.05, 'racing/06_lateral_cercano_sin_torre_v1': 1.05 };
+                         'racing/04_acercamiento_estadio_v1': 1.10, 'racing/05_calle_lateral_estadio_v1': 1.05, 'racing/06_lateral_cercano_sin_torre_v1': 1.05,
+                         // v301: River (Monumental) 1 y 2 +25 % · 3 +10 %
+                         'pantalla_01_calle_lejana': 1.25, 'pantalla_02_frente_estadio': 1.25, 'pantalla_03_lateral': 1.10 };
   const calibrar = P => {
     const id = String(P.escenario || '').replace(/^assets\/escenarios\//, '').replace(/\.[a-z0-9]+$/i, ''), c = CALIBRACION[id];
     if (!c || !P.piso) return P;
