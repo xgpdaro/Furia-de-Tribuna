@@ -12,8 +12,8 @@
   for (const [id, P] of Object.entries(G)) {
     const D = S[id]; if (!D) continue;
     D.frames = P.frames; D.anim = P.anim; D.variantes = ['A', 'B']; D.sinCombo = true;
-    // v290: muertos/caídos en el piso +15 % (se veían chiquitos al lado de los de pie)
-    if (D.frames.suelo) D.frames.suelo = { ...D.frames.suelo, ref: +(D.frames.suelo.ref / 1.15).toFixed(1) };
+    // v290: muertos/caídos en el piso +15 % (se veían chiquitos al lado de los de pie) · v293: +5 % más (1,15 × 1,05)
+    if (D.frames.suelo) D.frames.suelo = { ...D.frames.suelo, ref: +(D.frames.suelo.ref / (1.15 * 1.05)).toFixed(1) };
     D.camina8v2 = true; D.ms8 = MS8.slice(); D.fase8 = { E: 0, SE: 0, S: 0, SW: 0, W: 0, NW: 0, N: 0, NE: 0 };
   }
 })();
