@@ -142,10 +142,12 @@
   SALAS[0].porRef = Object.fromEntries(Object.entries({"matute": {"boca": [228, 258], "racing": [532, 258], "independiente": [878, 258], "san_lorenzo": [1227, 258]}, "william": {"boca": [228, 258], "racing": [540, 258], "independiente": [878, 258], "san_lorenzo": [1225, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,
     fondo: `assets/galpon/river_sala1_${rid}_vacia_acero.webp`, radio: { src: null, parlante: { x: 66, y: 686, r: 16 } },
     sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
-  // v309 — ALAN NUEVO: todavía no hay escena acero con él (la anterior traía al Alan viejo dibujado y se retiró). Mientras tanto usa la sala
-  // principal de River VACÍA (silla izquierda libre, sin referente dibujado): Alan aparece de pie con su guardia nueva y los trofeos se dibujan
-  // con sus banderas. PENDIENTE de arte: river_sala1_alan_vacia_acero.webp + river_trofeo1_alan_<rival>_acero.webp (boca, racing, independiente, san_lorenzo).
-  SALAS[0].porRef.alan = { fondo: 'assets/galpon/river_sala1_vacia.webp' };
+  // v310 — ALAN NUEVO: escena acero propia (alan_river_galpon_{sin,con}_trofeos_v2.png, 1670 × 941 → 1672 × 941 en proporción). Alan ya viene
+  // SENTADO tomando mate en la silla izquierda (conRef: sin sprite de pie, sin capa de mate). Sectores = cada vitrina recortada de la versión con
+  // trofeos; los personajes de adelante quedan transparentes en el recorte (se ven los del fondo, sin duplicar). Radio: el parlante dibujado.
+  SALAS[0].porRef.alan = { conRef: true, completo: null, fondo: 'assets/galpon/river_sala1_alan_vacia_acero.webp', radio: { src: null, parlante: { x: 74, y: 697, r: 15 } },
+    sectores: Object.fromEntries(Object.entries({ boca: [232, 250], racing: [556, 250], independiente: [886, 250], san_lorenzo: [1236, 250] })
+      .map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_alan_${r}_acero.webp`, x, y }])) };
   GALPONES.boca = { salas: SALAS_DE('boca', [75, 703]), trofeos: TROFEOS_DE('boca'), mate: MATES_CLUBES.boca, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.san_lorenzo = { salas: SALAS_DE('san_lorenzo', [81, 703]), trofeos: TROFEOS_DE('san_lorenzo'), mate: MATES_CLUBES.san_lorenzo, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.independiente = { salas: SALAS_DE('independiente', [74, 705]), trofeos: TROFEOS_DE('independiente'), mate: MATES_CLUBES.independiente, reposo: {}, botones: BOTONES, descanso: true };   // v144
