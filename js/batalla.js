@@ -1286,11 +1286,7 @@
     if (estado === 'intro') { g.fillStyle = ID.carbonA(0.35); g.fillRect(0, 0, PANT.w, PANT.h); texto('BATALLA CAMPAL', PANT.w / 2, PANT.h / 2 - 30, 84, ID.doradoClaro, 'center'); texto(`ARGENTINA ${totales.ARG}  VS  ${totales.ING} INGLATERRA · ${COMPOSICION.cancha} CONTRA ${COMPOSICION.cancha} EN CANCHA · ¡A PELEAR!`, PANT.w / 2, PANT.h / 2 + 34, 30, ID.hueso, 'center'); }
     if (pausado) {
       g.fillStyle = ID.carbonA(0.72); g.fillRect(0, 0, PANT.w, PANT.h);
-      texto('PAUSA', PANT.w / 2, PANT.h / 2 - 90, 96, ID.dorado, 'center');
-      texto('P: seguir   ·   ESC: volver al selector de Batalla Campal', PANT.w / 2, PANT.h / 2 - 10, 28, ID.hueso, 'center');
-      texto('WASD / flechas: mover · J: piña · K: patada · J + atrás: cubrirse · J sobre el objeto: recuperar vida', PANT.w / 2, PANT.h / 2 + 50, 24, ID.huesoSuave, 'center');
-      if (ITEM) texto(`${ITEM.nombre}: aparece con ${Math.round(DJ.umbral * 100)} % de vida o menos · ${DJ.duracion} s para recogerlo con J`, PANT.w / 2, PANT.h / 2 + 92, 22, '#9fe08a', 'center');
-      texto('M: música sí/no · − / +: volumen', PANT.w / 2, PANT.h / 2 + 130, 22, ID.huesoSuave, 'center');
+      texto('PAUSA', PANT.w / 2, PANT.h / 2 + 32, 96, ID.dorado, 'center');   // v299: solo «PAUSA»
     }
     if (debugIA) { const d = window.BB_BATALLA.diagnostico(); texto(`IA · ataques ${d.stats.ataques} · impactos ${d.stats.impactos} · bloqueos ${d.stats.bloqueos} (${d.stats.bloqueosEfectivos} efectivos) · contras ${d.stats.contraataques} · combos ${d.stats.combos} · ocioso máx ${d.maxOcioso.toFixed(1)} s`, 20, PANT.h - 48, 18, '#8fd3ff'); }
     if (debugFps) texto(`${rendimiento.fps.toFixed(0)} FPS · act ${rendimiento.actualizarMs.toFixed(1)} ms · dib ${rendimiento.dibujarMs.toFixed(1)} ms · ${rendimiento.dibujadas} dibujadas / ${rendimiento.simuladas} simuladas`, 20, PANT.h - 20, 18, '#9fe08a');

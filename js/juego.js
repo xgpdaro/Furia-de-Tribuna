@@ -2448,22 +2448,11 @@
     g.fillStyle = ID.carbonA(0.78); g.fillRect(MUNDO.w / 2 - 190, y0, 380, 56);
     texto(textoMusica(), MUNDO.w / 2, y0 + 38, 28, ID.dorado, 'center'); g.restore();
   }
-  function dibujarPausa() {
+  function dibujarPausa() {   // v299: solo «PAUSA» (sin textos de ayuda; las teclas siguen funcionando igual)
     velo(0.7);
-    const c = MUNDO.h / 2 - 60;
-    texto('PAUSA', MUNDO.w / 2, c - 70, 96, ID.dorado, 'center');
-    texto(textoMusica(), MUNDO.w / 2, c + 5, 34, ID.hueso, 'center');
-    texto('P PARA CONTINUAR   ·   ESC: menú de niveles', MUNDO.w / 2, c + 70, 28, ID.hueso, 'center');
-    texto('M: música sí/no   ·   − / +: volumen de la música', MUNDO.w / 2, c + 115, 24, ID.huesoSuave, 'center');
-    // v39: franja informativa (controles y puntaje)
-    const y0 = c + 150;
-    g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(MUNDO.w / 2 - 620, y0, 1240, 206);
-    g.fillStyle = ID.doradoA(0.55); g.fillRect(MUNDO.w / 2 - 620, y0, 1240, 3);
-    texto('WASD: movimiento · J: piña · K: patada · L: poder', MUNDO.w / 2, y0 + 48, 26, ID.hueso, 'center');
-    texto('¡Las piñas suman más puntos!', MUNDO.w / 2, y0 + 98, 32, ID.doradoClaro, 'center');
-    texto('Cada golpe que quite vida con piña suma más que con patada o poder, incluido el golpe final.', MUNDO.w / 2, y0 + 140, 21, ID.hueso, 'center');
-    if (ITEM) texto(`${ITEM.nombre}: aparece con ${Math.round(DJ.umbral * 100)}% de vida o menos. Tenés ${DJ.duracion} segundos para llegar y tocar J. Recupera toda la vida.`, MUNDO.w / 2, y0 + 182, 21, '#9fe08a', 'center');   // v44 · v58: el objeto del club
+    texto('PAUSA', MUNDO.w / 2, MUNDO.h / 2 + 32, 96, ID.dorado, 'center');
   }
+
 
   // v65 — presentación del bloque de campaña: «RIVER VS SAN LORENZO» (rival del set activo; sede ≠ rival)
   // v106: con la regla de visitante TODO recorrido es «<club del jugador> VS <local>»

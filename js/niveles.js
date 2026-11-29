@@ -848,7 +848,7 @@
   /* v291 — alturas fijas por fondo (pisan el cálculo de calibrar). Boca 4 «El pasaje»: barras y referentes +15 % (quedaban enanos al lado
      de las casas). Base: la recta de antes (lejos 138 en y 590, cerca 304 en y 925) evaluada en el nuevo fondo y 610 → 148 × 1,15 = 170;
      cerca 304 × 1,15 = 350. */
-  const PERSP_FIJA = { 'boca/04_pasillo_vertical_v2': { farHeight: 170, nearHeight: 350 } };
+  const PERSP_FIJA = { 'boca/04_pasillo_vertical_v2': { farHeight: 187, nearHeight: 385 } };   // v299: +10 % más (170 → 187 · 350 → 385)
   /* v296 — AGRANDAR TODO por fondo (barras, referentes, personajes): multiplica el alto lejos y cerca que sale de calibrar.
      Racing 1–3 +15 % · 4 +10 % · 5 y 6 +5 % (quedaban petisos al lado del cordón y las casas). Vale en toda campaña que use ese fondo. */
   const ESCALA_EXTRA = { 'racing/01_calle_lejana_v1': 1.15, 'racing/02_plazoleta_barrio_v1': 1.15, 'racing/03_tanque_copa_intercontinental_v1': 1.15,
