@@ -19,7 +19,6 @@
     abuelo: {"src": "assets/referentes/abuelo/derrota/el_abuelo_muerto_acostado.webp", "ref": 1669, "pie": 740, "ancla": 896.5},
     cdp: {"src": "assets/referentes/cdp/derrota/cabeza_de_poronga_muerto_acostado.webp", "ref": 1915, "pie": 680, "ancla": 992.5},
     pistola_gamez: {"src": "assets/referentes/pistola_gamez/derrota/pistola_gamez_muerto_acostado.webp", "ref": 1521, "pie": 783, "ancla": 794.5},
-    alan: {"src": "assets/referentes/alan/derrota/alan_muerto_acostado.webp", "ref": 1675, "pie": 754, "ancla": 886.5},
     william: {"src": "assets/referentes/william/derrota/william_muerto_acostado.webp", "ref": 1689, "pie": 700, "ancla": 890.5},
     matute: {"src": "assets/referentes/matute/derrota/matute_muerto_acostado.webp", "ref": 1587, "pie": 765, "ancla": 909.5},
     cacho: {"src": "assets/referentes/cacho/derrota/cacho_muerto_acostado.webp", "ref": 1584, "pie": 728, "ancla": 873.0},

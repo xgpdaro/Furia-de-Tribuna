@@ -7,12 +7,6 @@ window.CAJAS_ARTE = {
   "x1": 1034,
   "y1": 1335
  },
- "assets/02_alan.webp": {
-  "x0": 85,
-  "y0": 35,
-  "x1": 1029,
-  "y1": 1338
- },
  "assets/03_loco_mingo.webp": {
   "x0": 91,
   "y0": 78,

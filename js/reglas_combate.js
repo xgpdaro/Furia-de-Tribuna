@@ -43,13 +43,6 @@
       bio:'Peleador de barrio, fuerte en el cuerpo a cuerpo y en situaciones de pelea cerrada. Se destaca por su estilo frontal y de contacto.',
       specialtyMoves:['Trompadas','Cabezazos','Agarres'],
       image:'assets/01_sandokan.webp', stats:{Fuerza:4,Aguante:2,Velocidad:5} },
-    { id:'alan', title:'Alan', origin:'Belgrano',
-      description:'Peleador técnico, versátil y completo.',
-      specialty:'Especialista en artes marciales / Peleador completo.',
-      bio:'Su diferencial es la técnica: puede desenvolverse de pie, en el suelo, en la calle o en un ring. Maneja con solvencia golpes, agarres y combinaciones.',
-      specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],
-      danioFijo:{ Trompadas:8, Patadas:7 },   // v32: daño FINAL de piña y patada (no se multiplica por Fuerza)
-      image:'assets/02_alan.webp', stats:{Fuerza:4,Aguante:3,Velocidad:5} },
     { id:'loco_mingo', title:'Loco Mingo', origin:'Abasto',
       description:'Rápido, frontal y de mucho movimiento.',
       specialty:'Especialista en combate frontal y trompadas.',
@@ -298,8 +291,9 @@
   /* v82 — WILLIAM (River). Pelea como ALAN: se ARMA desde su entrada real (copia profunda de especialidades, daños fijos, Fuerza y
      Aguante; Alan no se toca). Velocidad 4 (la que tiene desde v82). Identidad, textos e imagen propios. */
   {
-    const base = id => JSON.parse(JSON.stringify(REFERENTES.find(r => r.id === id)));
-    const alan = base('alan');
+    // v308: Alan se retiró del juego; William conserva TAL CUAL los datos de pelea que copiaba de él
+    const alan = { specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'], danioFijo:{ Trompadas:8, Patadas:7 },
+                   stats:{Fuerza:4,Aguante:3,Velocidad:5} };
     REFERENTES.push(Object.assign(alan, {
       id:'william', title:'William', origin:'Núñez',
       description:'Rubio, musculoso y de lentes negros, con la camiseta blanca de la banda roja.',
@@ -318,7 +312,6 @@
      (ver modificadorAguante / modificadorVelocidad): el daño de cada golpe sigue la regla de especialidad sí/no vigente. */
   const ATRIBUTOS_EXCEL = {
     william: [5, 5, 5, 5, 5, 5, 5, 5, 5],   // river:william · William
-    alan: [5, 5, 4, 5, 4, 4, 5, 5, 5],   // river:alan · Alan
     matute: [5, 4, 3, 4, 2, 3, 3, 3, 5],   // river:matute · Matute
     cdp: [5, 5, 4, 5, 3, 5, 4, 4, 5],   // boca:cabeza_de_poronga · Cabeza de Poronga
     abuelo: [3, 4, 3, 5, 2, 4, 3, 2, 5],   // boca:el_abuelo · El Abuelo
@@ -362,8 +355,8 @@
   // pero ya no aparecen en el selector. Para volver a sumarlos, agregar su id acá.
   // v105 — retratos del selector de El Gordo Cadena, El Abuelo de Morón, El Paraguayo y El Tarta: PNG corregidos
   // (personajes/RETRATOS_MORON_CHICAGO_CORREGIDOS_v2/*_selector_v2.png, alfa restaurada). Ruta propia SOLO para el selector: el combate sigue con sus 44 poses.
-  const IDS_SELECCIONABLES = ['william', 'alan', 'matute', 'el_gallego', 'cacho', 'cdp', 'abuelo', 'el_chivo', 'el_loco_tito', 'gitano', 'lucas', 'gallego_emilio_san_lorenzo', 'el_capo_talleres', 'el_toro_talleres', 'el_viejo_talleres', 'pillin_central', 'el_rana_central', 'chapero_central', 'pimpi_newells', 'el_panadero_newells', 'manzanita', 'corea', 'el_abuelo_moron', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_chacarita', 'chuky_chacarita', 'pajarito_chacarita', 'el_armenio', 'el_tuerto', 'el_manco'];   // v104: + Laferrere   // v103: + El Armenio (Racing) · v102: + Chacarita (sin animaciones todavía)   // v101: + Morón y Chicago   // v97: + Newell's · v98: + Manzanita (Boca)   // v95: + Talleres y Central · v92: + Belgrano (solo con Belgrano) · v94: + Gallego Emilio (solo San Lorenzo)   // v63: + El Chivo (solo San Lorenzo)   // v60: + Cabeza de Poronga y El Abuelo (solo Boca)   // v59: + Cacho (solo Racing)   // v58: + El Gallego (solo Independiente: ver REFERENTES_POR_CLUB)
-  const REEMPLAZO_RETIRADO = 'alan';     // si una partida guardada tiene uno retirado, se usa este
+  const IDS_SELECCIONABLES = ['william', 'matute', 'el_gallego', 'cacho', 'cdp', 'abuelo', 'el_chivo', 'el_loco_tito', 'gitano', 'lucas', 'gallego_emilio_san_lorenzo', 'el_capo_talleres', 'el_toro_talleres', 'el_viejo_talleres', 'pillin_central', 'el_rana_central', 'chapero_central', 'pimpi_newells', 'el_panadero_newells', 'manzanita', 'corea', 'el_abuelo_moron', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_chacarita', 'chuky_chacarita', 'pajarito_chacarita', 'el_armenio', 'el_tuerto', 'el_manco'];   // v104: + Laferrere   // v103: + El Armenio (Racing) · v102: + Chacarita (sin animaciones todavía)   // v101: + Morón y Chicago   // v97: + Newell's · v98: + Manzanita (Boca)   // v95: + Talleres y Central · v92: + Belgrano (solo con Belgrano) · v94: + Gallego Emilio (solo San Lorenzo)   // v63: + El Chivo (solo San Lorenzo)   // v60: + Cabeza de Poronga y El Abuelo (solo Boca)   // v59: + Cacho (solo Racing)   // v58: + El Gallego (solo Independiente: ver REFERENTES_POR_CLUB)
+  const REEMPLAZO_RETIRADO = 'william';   // v308 (antes Alan)     // si una partida guardada tiene uno retirado, se usa este
 
   // ---- Cálculos --------------------------------------------------------
   const referentePorId = id => REFERENTES.find(r => r.id === id) || null;
@@ -377,7 +370,7 @@
      La clave es el club DEL JUGADOR (el elegido en el selector de barras), no el rival ni el estadio.
      Cada referente aparece solo en su club. Los clubes con lista vacía todavía no tienen referentes: el selector lo
      muestra y no deja jugar (no se usa un personaje de respaldo). */
-  const REFERENTES_POR_CLUB = { river: ['william', 'alan', 'matute'], boca: ['cdp', 'abuelo', 'manzanita', 'corea'], racing: ['cacho', 'el_armenio'], independiente: ['el_gallego'], san_lorenzo: ['el_chivo', 'gallego_emilio_san_lorenzo'], belgrano: ['el_loco_tito', 'gitano', 'lucas'], talleres: ['el_capo_talleres', 'el_toro_talleres', 'el_viejo_talleres'], central: ['pillin_central', 'el_rana_central', 'chapero_central'], newells: ['pimpi_newells', 'el_panadero_newells'], moron: ['el_abuelo_moron', 'el_gordo_cadena'], chicago: ['el_paraguayo', 'el_colo', 'el_tarta'], chacarita: ['muchinga_chacarita', 'chuky_chacarita', 'pajarito_chacarita'], laferrere: ['el_tuerto', 'el_manco'] };   // v102   // v101   // v97: Newell's   // v95   // v92: Belgrano, en este orden   // v58: El Gallego, único de Independiente · v59: Cacho, único de Racing · v60: Boca = Cabeza de Poronga y El Abuelo · v63: San Lorenzo = El Chivo · v96: River = William + Alan + Matute
+  const REFERENTES_POR_CLUB = { river: ['william', 'matute'], boca: ['cdp', 'abuelo', 'manzanita', 'corea'], racing: ['cacho', 'el_armenio'], independiente: ['el_gallego'], san_lorenzo: ['el_chivo', 'gallego_emilio_san_lorenzo'], belgrano: ['el_loco_tito', 'gitano', 'lucas'], talleres: ['el_capo_talleres', 'el_toro_talleres', 'el_viejo_talleres'], central: ['pillin_central', 'el_rana_central', 'chapero_central'], newells: ['pimpi_newells', 'el_panadero_newells'], moron: ['el_abuelo_moron', 'el_gordo_cadena'], chicago: ['el_paraguayo', 'el_colo', 'el_tarta'], chacarita: ['muchinga_chacarita', 'chuky_chacarita', 'pajarito_chacarita'], laferrere: ['el_tuerto', 'el_manco'] };   // v102   // v101   // v97: Newell's   // v95   // v92: Belgrano, en este orden   // v58: El Gallego, único de Independiente · v59: Cacho, único de Racing · v60: Boca = Cabeza de Poronga y El Abuelo · v63: San Lorenzo = El Chivo · v96: River = William + Alan + Matute
   const clubNormal = club => String(club || '').replace(/-/g, '_');
   const idsDelClub = club => (REFERENTES_POR_CLUB[clubNormal(club)] || []).filter(id => IDS_SELECCIONABLES.includes(id));
   const referentesDelClub = club => idsDelClub(club).map(referentePorId).filter(Boolean);
@@ -459,7 +452,7 @@
      index.html, juego.html y batalla.html antes que el resto) se reescriben UNA vez, en el almacenamiento del navegador, los datos
      que lo nombran: selección del referente (se conserva el nombre del jugador), selección de Batalla Campal, campaña en curso
      (se conservan trofeos, nivel y puntaje) y el nombre del referente en el ranking. Todo pasa al reemplazo indicado. */
-  const RETIRADOS = [{ id: 'he_man', reemplazo: 'alan' }];
+  const RETIRADOS = [{ id: 'he_man', reemplazo: 'william' }, { id: 'alan', reemplazo: 'william' }];   // v308: Alan retirado (se crea uno nuevo)
   const clave = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const reemplazoDe = id => { const r = RETIRADOS.find(x => clave(x.id) === clave(id)); return r ? r.reemplazo : null; };
   (function migrarGuardados() {

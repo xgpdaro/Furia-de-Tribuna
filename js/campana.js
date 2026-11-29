@@ -109,7 +109,6 @@
      src: la imagen (transparente, recortada al cuerpo, pies en el borde de abajo). Hoy NINGUNO de los tres la tiene → src: null. */
   const REPOSO = {
     william: { src: null, falta: 'animaciones_nuevas/william/william_brazos_cruzados_perfil_derecha.png' },
-    alan:    { src: null, falta: 'animaciones_nuevas/alan/alan_brazos_cruzados_perfil_derecha.png' },
     matute:  { src: null, falta: 'animaciones_nuevas/matute/matute_brazos_cruzados_perfil_derecha.png' }
   };
   /* v144 — GALPONES DOBLES de BOCA, SAN LORENZO, INDEPENDIENTE y RACING (TROFEOS_DE_GUERRA/<CLUB>: BOCA/ENTREGA_v3, SAN_LORENZO/ENTREGA_v2,
@@ -139,7 +138,7 @@
      ya sentado en la silla izquierda (conRef: sin capa de mate, sin pose de pie ni de reposo, sin capas viejas de trofeos en esta sala).
      Alineadas al encuadre del juego por los botones dibujados (2 por ciento más grandes); la «completa» se arma con los 4 recortes (sin el aviso TRUCO ACTIVADO
      que traía el PNG con trofeos). William: river-sala-principal-{sin,con}-trofeos-acero. */
-  SALAS[0].porRef = Object.fromEntries(Object.entries({"alan": {"boca": [228, 258], "racing": [530, 258], "independiente": [877, 258], "san_lorenzo": [1227, 258]}, "matute": {"boca": [228, 258], "racing": [532, 258], "independiente": [878, 258], "san_lorenzo": [1227, 258]}, "william": {"boca": [228, 258], "racing": [540, 258], "independiente": [878, 258], "san_lorenzo": [1225, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,
+  SALAS[0].porRef = Object.fromEntries(Object.entries({"matute": {"boca": [228, 258], "racing": [532, 258], "independiente": [878, 258], "san_lorenzo": [1227, 258]}, "william": {"boca": [228, 258], "racing": [540, 258], "independiente": [878, 258], "san_lorenzo": [1225, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,
     fondo: `assets/galpon/river_sala1_${rid}_vacia_acero.webp`, radio: { src: null, parlante: { x: 66, y: 686, r: 16 } },
     sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
   GALPONES.boca = { salas: SALAS_DE('boca', [75, 703]), trofeos: TROFEOS_DE('boca'), mate: MATES_CLUBES.boca, reposo: {}, botones: BOTONES, descanso: true };   // v144
