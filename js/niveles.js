@@ -428,21 +428,8 @@
     ['06_lateral_solo_vereda_v1.webp', 'El lateral', 655],
     ['07_dentro_predio_columnas_v1.webp', 'Dentro del predio', { yMin: 640, escala: [0.78, 1.06] }],
     ['08_pasillo_bajo_tribunas_v2_invertida.webp', 'Bajo las tribunas', EN_PROFUNDIDAD(600, [200, 60], [1480, 1612], [0.66, 1.06], FONDO_Y_ABAJO(600, 910))]];
-  const PANTALLAS_SL_BOCA = nivelesDe('san_lorenzo', [...SL_1_8,
-    ['09_popular_abuelo_v1.webp', 'La popular', { yMin: 390, ...POPULAR_9, oleadas: OLEADAS[9].slice() }],   // El Abuelo mira: ya está en el fondo
-    ['10_popular_final_sin_abuelo_v1.webp', '¡Por los trapos de la 12!', { yMin: 400, ...POPULAR_10, entradas: [ { x: 1300, y: 330 } ], oleadas: [], jefe: 'el_abuelo',
-      frase: '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»' }]], 'san_lorenzo', 'san_lorenzo');
-  const PANTALLAS_SL_RIVER = nivelesDe('san_lorenzo', [...SL_1_8,
-    ['09_alternativa_river_matute_v1.webp', 'La popular', { yMin: 390, ...POPULAR_9, oleadas: OLEADAS[9].slice() }],   // Matute mira: ya está en el fondo
-    ['10_alternativa_river_sin_matute_v1.webp', '¡Por los trapos del Tablón!', { yMin: 400, ...POPULAR_10, entradas: [ { x: 1300, y: 330 } ], oleadas: [], jefe: 'matute',
-      frase: '«Los trapos del Tablón no se tocan. Vas a tener que pasar por encima mío.»' }]], 'san_lorenzo', 'san_lorenzo');
-  // las miniaturas 9 y 10 de la rama River tienen su propio archivo
-  PANTALLAS_SL_RIVER[8].mini = 'assets/escenarios/mini/san_lorenzo_river_09.webp'; PANTALLAS_SL_RIVER[9].mini = 'assets/escenarios/mini/san_lorenzo_river_10.webp';
   /* ---- v64 — CAMPAÑA DE RIVER: cuatro bloques de 10 pantallas (ver js/campana.js) ----------------------------------
      Sede (escenarios) y rival (barras y jefe) son decisiones separadas. Cada set clona las 10 pantallas de su sede.
-     · campana_river_vs_san_lorenzo: escenarios de RIVER con barras de San Lorenzo y El Chivo de jefe. Se quitan los personajes
-       de Boca del recorrido de River (Cabeza de Poronga, Gordo Escoba, el Abuelo espectador, policía y Abuelo jefe).
-       v65: la 9 y la 10 usan los fondos propios de River vs San Lorenzo (ver CAMPANA_SL).
      · campana_racing / campana_independiente: sus 10 pantallas y sus barras; en la 10, solo su referente de jefe (Cacho / El Gallego).
      · campana_boca: las 10 de BOCA con el plantel de Boca (los hinchas de siempre); en la 7 Cabeza de Poronga, en la 8 el Gordo
        Escoba y en la 10 policía + El Abuelo, como en el recorrido original contra Boca. La 9 usa la versión SIN Matute
@@ -450,15 +437,7 @@
   const JEFE_10 = (lista, jefe, frase, extra = {}) => lista.map(P => P.n === 10 ? { ...P, oleadas: [], jefe, frase,
     entradas: [ { x: 1300, y: (P.piso.yMin || 400) - 70 } ], ...extra } : P);
   const sinBoca = P => { const { especialAlFinal, espectador, guardaespaldas, jefe, frase, ...resto } = P; return resto; };
-  // v65 — RIVER VS SAN LORENZO, pantallas 9 y 10 propias (escenarios/RIVER_VS_SAN_LORENZO): tribuna de River con banderas de San Lorenzo.
-  //   9: El Chivo YA está dibujado en el fondo (arriba a la derecha, brazos cruzados, mirando abajo a la izquierda): es solo un espectador
-  //      del dibujo — no pelea, no recibe daño, no tiene colisión y no cuenta para terminar. Se pelea contra las oleadas de barras.
-  //  10: fondo sin personajes; mano a mano contra El Chivo (jefe): sin policía, sin oleadas y sin otro jefe.
-  const RVSL = 'assets/escenarios/river_vs_san_lorenzo/';
-  const CAMPANA_SL = JEFE_10(PANTALLAS_RIVER.map(sinBoca).map(P =>
-      P.n === 9 ? { ...P, escenario: RVSL + '09_tribuna_chivo_escalones_mirada_abajo_izquierda_v4.webp', mini: 'assets/escenarios/mini/river_vs_san_lorenzo_09.webp' }
-    : P.n === 10 ? { ...P, escenario: RVSL + '10_duelo_banderas_san_lorenzo_sin_personajes_v1.webp', mini: 'assets/escenarios/mini/river_vs_san_lorenzo_10.webp' } : P),
-    'el_chivo', '«Los trapos del Cuervo no se tocan. Vas a tener que pasar por encima mío.»');
+  const RVSL = 'assets/escenarios/river_vs_san_lorenzo/';   // fondos 9 y 10 de San Lorenzo con El Chivo (los usa VISITA_SL)
   // v66: finales nuevos de Racing, Independiente y Boca (9 = referente dibujado mirando, 10 = mismo sector y mismos trapos, sin personas).
   //      Las 10 son SOLO jugador contra el referente: sin policía, sin oleadas y sin otro jefe (JEFE_10 deja oleadas: []).
   const CF = 'assets/escenarios/campana/', MINI = 'assets/escenarios/mini/';
@@ -483,16 +462,6 @@
     .map(FINAL('boca', 'boca_09_barra_jose_cuatro_trapos_abuelo_v3.webp', 'boca_10_barra_jose_cuatro_trapos_sin_personajes_v3.webp', BOCA_POP, BOCA_POP)),
     'el_abuelo', '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
       ? { ...P, nombre: '¡Por los trapos de la 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
-  /* v92 — BELGRANO (Los Piratas). Todavía NO hay escenarios de Belgrano en el proyecto (escenarios/ no tiene carpeta BELGRANO):
-     PROVISORIO, recorre las 10 pantallas del Monumental sin los personajes de Boca (como la campaña de River) y pelea contra SUS
-     barras (belgrano_01…10, sin el 8), igual que Racing e Independiente pelean contra los suyos. Sin jefe; en la 10, dos camadas.
-     TODO(arte): cuando lleguen los escenarios de Belgrano, reemplazar PANTALLAS_BELGRANO con nivelesDe('belgrano', [...]). */
-  const PANTALLAS_BELGRANO = PANTALLAS_RIVER.map(sinBoca).map(P => ({ ...P, club: 'belgrano' })).map(P => P.n === 10 ? { ...P, oleadas: OLEADAS[10].slice(),
-    entradas: LADOS(470, 680, 885) } : P);
-  // v95 — TALLERES y ROSARIO CENTRAL: tampoco hay escenarios propios todavía → mismo recorrido PROVISORIO que Belgrano (Monumental
-  // sin los personajes de Boca, contra sus propias barras, sin jefe). TODO(arte): reemplazar cuando lleguen sus escenarios.
-  const PROVISORIO = club => PANTALLAS_RIVER.map(sinBoca).map(P => ({ ...P, club })).map(P => P.n === 10 ? { ...P, oleadas: OLEADAS[10].slice(),
-    entradas: LADOS(470, 680, 885) } : P);
   /* v106 — BELGRANO COMO LOCAL (otro club visita Alberdi). Fondos 1–8 en el ORDEN DEFINIDO POR DARÍO (escenarios/BELGRANO/
      NIVELES_01_08_ORDEN_USUARIO_v2: 01.png … 08.png, ver ORDEN_DEFINITIVO.json). 9 = popular con El Loco Tito dibujado mirando
      (decorativo: sin colisión, vida ni ataques); 10 = la misma popular SIN Tito: mano a mano contra Tito animado (JEFE_10: sin oleadas).
@@ -597,22 +566,6 @@
     'el_chivo', '«Los trapos del Cuervo no se tocan. Vas a tener que pasar por encima mío.»')
     .map(P => P.n === 6 ? { ...P, especialAlFinal: 'chuequi_de_copello' } : P.n === 7 ? { ...P, especialAlFinal: 'nappe' } : P);   // v267: personajes al final
   const SETS = {
-    river:             { nombre: 'River Plate',   corto: 'RIVER',         niveles: PANTALLAS_RIVER },
-    talleres:          { nombre: 'Talleres',      corto: 'TALLERES',      niveles: PROVISORIO('talleres') },   // v95
-    central:           { nombre: 'Rosario Central', corto: 'CENTRAL',     niveles: PROVISORIO('central') },    // v95 (no se usa: desde v142 su estadio es visita_central)
-    newells:           { nombre: "Newell's",      corto: 'NEWELLS',       niveles: PROVISORIO('newells') },    // v97 (no se usa: desde v143 su estadio es visita_newells)
-    moron:             { nombre: 'Morón',         corto: 'MORÓN',         niveles: PROVISORIO('moron') },      // v101 (no se usa: desde v141 su estadio es visita_moron)
-    chicago:           { nombre: 'Nueva Chicago', corto: 'CHICAGO',       niveles: PROVISORIO('chicago') },    // v101 (no se usa: desde v140 su estadio es visita_chicago)
-    chacarita:         { nombre: 'Chacarita',     corto: 'CHACARITA',     niveles: PROVISORIO('chacarita') },  // v103 (no se usa: desde v139 su estadio es visita_chacarita)
-    laferrere:         { nombre: 'Laferrere',     corto: 'LAFERRERE',     niveles: PROVISORIO('laferrere') },  // v104: sin estadio propio todavía
-    belgrano:          { nombre: 'Belgrano',      corto: 'BELGRANO',      niveles: PANTALLAS_BELGRANO },   // v92
-    racing:            { nombre: 'Racing Club',   corto: 'RACING',        niveles: PANTALLAS_RACING },
-    independiente:     { nombre: 'Independiente', corto: 'INDEPENDIENTE', niveles: PANTALLAS_INDEPENDIENTE },
-    boca:              { nombre: 'Boca Juniors',  corto: 'BOCA',          niveles: PANTALLAS_BOCA },
-    san_lorenzo_boca:  { nombre: 'San Lorenzo',   corto: 'SAN LORENZO',   niveles: PANTALLAS_SL_BOCA,  pestana: 'VS BOCA',  enemigos: 'boca',  rival: 'Boca' },
-    san_lorenzo_river: { nombre: 'San Lorenzo',   corto: 'SAN LORENZO',   niveles: PANTALLAS_SL_RIVER, pestana: 'VS RIVER', enemigos: 'river', rival: 'River' },
-    // v64 — campaña de River (sede ≠ rival)
-    campana_river_vs_san_lorenzo: { nombre: 'River Plate',   corto: 'RIVER',         niveles: CAMPANA_SL,            enemigos: 'san_lorenzo',   rival: 'San Lorenzo' },
     campana_racing:               { nombre: 'Racing Club',   corto: 'RACING',        niveles: CAMPANA_RACING,        enemigos: 'racing',        rival: 'Racing' },
     campana_independiente:        { nombre: 'Independiente', corto: 'INDEPENDIENTE', niveles: CAMPANA_INDEPENDIENTE, enemigos: 'independiente', rival: 'Independiente' },
     campana_boca:                 { nombre: 'Boca Juniors',  corto: 'BOCA',          niveles: CAMPANA_BOCA,          enemigos: 'boca',          rival: 'Boca', sede: 'boca' },
@@ -642,21 +595,21 @@
                   laferrere: poolClub('laferrere', 'Villero', NUMEROS_FIEL_GUERREROS),
                   chacarita: poolClub('chacarita', 'Funebrero', NUMEROS_FIEL_GUERREROS) };   // v139: Funebreros 1–8 y 10   // v104: Villeros 1–8 y 10   // v101: Gallos y Toreros 1–8 y 10
   const CLUBES = {
-    river:         { nombre: 'River Plate',   corto: 'RIVER',         enemigos: 'boca',          rival: 'Boca',          sets: ['river'],
-                     campana: ['campana_river_vs_san_lorenzo', 'campana_racing', 'campana_independiente', 'campana_boca'] },   // v64
-    boca:          { nombre: 'Boca Juniors',  corto: 'BOCA',          enemigos: 'river',         rival: 'River',         sets: ['boca'] },
-    racing:        { nombre: 'Racing Club',   corto: 'RACING',        enemigos: 'racing',        rival: 'Racing',        sets: ['racing'] },
-    independiente: { nombre: 'Independiente', corto: 'INDEPENDIENTE', enemigos: 'independiente', rival: 'Independiente', sets: ['independiente'] },
-    san_lorenzo:   { nombre: 'San Lorenzo',   corto: 'SAN LORENZO',   enemigos: 'boca',          rival: 'Boca',          sets: ['san_lorenzo_boca', 'san_lorenzo_river'] },
-    belgrano:      { nombre: 'Belgrano',      corto: 'BELGRANO',      enemigos: 'belgrano',      rival: 'Belgrano',      sets: ['belgrano'] },   // v92
-    talleres:      { nombre: 'Talleres',      corto: 'TALLERES',      enemigos: 'talleres',      rival: 'Talleres',      sets: ['talleres'] },   // v95: la Fiel
-    central:       { nombre: 'Rosario Central', corto: 'CENTRAL',     enemigos: 'central',       rival: 'Rosario Central', sets: ['central'] },   // v95: los Guerreros
-    newells:       { nombre: "Newell's Old Boys", corto: 'NEWELLS',     enemigos: 'newells',       rival: "Newell's",      sets: ['newells'] },   // v97: los Leprosos
-    moron:         { nombre: 'Deportivo Morón', corto: 'MORÓN',       enemigos: 'moron',         rival: 'Morón',         sets: ['moron'] },     // v101: Los Borrachos de Morón
-    chicago:       { nombre: 'Nueva Chicago', corto: 'CHICAGO',       enemigos: 'chicago',       rival: 'Nueva Chicago', sets: ['chicago'] },    // v101: La Banda de Chicago
+    river:         { nombre: 'River Plate',   corto: 'RIVER',         enemigos: 'boca',          rival: 'Boca',          sets: [],
+                     campana: [] },   // v64 (se arma sola con sus destinos visitantes)
+    boca:          { nombre: 'Boca Juniors',  corto: 'BOCA',          enemigos: 'river',         rival: 'River',         sets: [] },
+    racing:        { nombre: 'Racing Club',   corto: 'RACING',        enemigos: 'racing',        rival: 'Racing',        sets: [] },
+    independiente: { nombre: 'Independiente', corto: 'INDEPENDIENTE', enemigos: 'independiente', rival: 'Independiente', sets: [] },
+    san_lorenzo:   { nombre: 'San Lorenzo',   corto: 'SAN LORENZO',   enemigos: 'boca',          rival: 'Boca',          sets: [] },
+    belgrano:      { nombre: 'Belgrano',      corto: 'BELGRANO',      enemigos: 'belgrano',      rival: 'Belgrano',      sets: [] },   // v92
+    talleres:      { nombre: 'Talleres',      corto: 'TALLERES',      enemigos: 'talleres',      rival: 'Talleres',      sets: [] },   // v95: la Fiel
+    central:       { nombre: 'Rosario Central', corto: 'CENTRAL',     enemigos: 'central',       rival: 'Rosario Central', sets: [] },   // v95: los Guerreros
+    newells:       { nombre: "Newell's Old Boys", corto: 'NEWELLS',     enemigos: 'newells',       rival: "Newell's",      sets: [] },   // v97: los Leprosos
+    moron:         { nombre: 'Deportivo Morón', corto: 'MORÓN',       enemigos: 'moron',         rival: 'Morón',         sets: [] },     // v101: Los Borrachos de Morón
+    chicago:       { nombre: 'Nueva Chicago', corto: 'CHICAGO',       enemigos: 'chicago',       rival: 'Nueva Chicago', sets: [] },    // v101: La Banda de Chicago
     // v103 — CHACARITA (Funebreros). v139: sus barras ya están en el juego (chacarita_NN) y su estadio es destino de campaña (visita_chacarita).
-    chacarita:     { nombre: 'Chacarita',     corto: 'CHACARITA',     enemigos: 'chacarita',     rival: 'Chacarita',     sets: ['chacarita'] },
-    laferrere:     { nombre: 'Deportivo Laferrere', corto: 'LAFERRERE', enemigos: 'laferrere',   rival: 'Laferrere',     sets: ['laferrere'] }   // v104: Los Villeros (recorrido provisorio)
+    chacarita:     { nombre: 'Chacarita',     corto: 'CHACARITA',     enemigos: 'chacarita',     rival: 'Chacarita',     sets: [] },
+    laferrere:     { nombre: 'Deportivo Laferrere', corto: 'LAFERRERE', enemigos: 'laferrere',   rival: 'Laferrere',     sets: [] }   // v104: Los Villeros (recorrido provisorio)
   };
   /* v106 — REGLA GENERAL: EL JUGADOR SIEMPRE ES VISITANTE. Elegir una barra = a quién representa el jugador, NO dónde empieza.
      DESTINOS = clubes locales con recorrido completo (sus 10 escenarios, sus barras y su jefe), en el orden vigente de la campaña
