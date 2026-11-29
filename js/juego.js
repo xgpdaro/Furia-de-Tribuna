@@ -876,7 +876,9 @@
 
   /* ---- Defensa: una sola regla para todos los golpes (de frente o por la espalda) ---- */
   const protegeEnemigo = e => e.st === 'defensa' && e.t >= DC.ia.entrada && e.t < e.defT - DC.ia.salida;
-  const pctContra = e => D.porcentajeDanio({ esJugador: false, idEnemigo: e.luch.def.id, nivel, cubriendose: protegeEnemigo(e) });
+  // v300: los POLICÍAS (nivel 5 de todas las campañas) tienen protección (chaleco, casco, escudo): reciben 20 % menos de daño de todo golpe del jugador
+  const PROTECCION_POLICIA = 0.8;
+  const pctContra = e => D.porcentajeDanio({ esJugador: false, idEnemigo: e.luch.def.id, nivel, cubriendose: protegeEnemigo(e) }) * (e.iaPolicia ? PROTECCION_POLICIA : 1);
   const pctJugador = () => D.porcentajeDanio({ esJugador: true, nivel, cubriendose: jugador.st === 'defensa' });
 
   // Reacción del enemigo a un golpe del jugador (ya aplicado el daño una sola vez).
