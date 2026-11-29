@@ -407,7 +407,7 @@
     ['01_barrio_conventillos_lejana_v1.webp', 'Caminito', 660],
     ['02_barrio_acercamiento_v1.webp', 'Los conventillos', 660],
     ['03_barrio_estadio_cercano_v1.webp', 'A la sombra de la Bombonera', 660],
-    ['04_pasillo_vertical_v2.webp', 'El pasaje', EN_PROFUNDIDAD(590, [560, 60], [1110, 1612], [0.6, 1.06], FONDO_Y_ABAJO(590, 840))],
+    ['04_pasillo_vertical_v2.webp', 'El pasaje', EN_PROFUNDIDAD(610, [560, 60], [1110, 1612], [0.6, 1.06], FONDO_Y_ABAJO(610, 840))],   // v291: fondo hasta el poste de luz de la vereda izquierda (antes 590)
     // v68: 5–8 con PERSPECTIVA (js/perspectiva.js: el tamaño sale del perfil de cada fondo, no de «escala»). Pisos recalibrados:
     //   5: corredor que se angosta hacia el fondo de la calle (sin subir a las veredas lejanas ni a las rejas del estadio).
     //   6: frente del lateral: vereda + calle a todo lo ancho.  7: la esquina; a la izquierda, el árbol y la casa quedan afuera.
@@ -747,7 +747,7 @@
     'boca/01_barrio_conventillos_lejana_v1': [700, 180, 260],
     'boca/02_barrio_acercamiento_v1': [700, 175, 260],
     'boca/03_barrio_estadio_cercano_v1': [700, 160, 256],
-    'boca/04_pasillo_vertical_v2': [590, 110, 176],
+    'boca/04_pasillo_vertical_v2': [610, 110, 176],   // v291: cordón = base del poste de luz izquierdo (antes 590)
     'boca/05_calle_lateral_estadio_v1': [735, 131, 210],
     'boca/06_lateral_blanco_frontal_v1': [670, 150, 240],
     'boca/07_esquina_estadio_v1': [730, 120, 192],
@@ -845,6 +845,10 @@
     'newells/09': [0, 200, 260],
     'newells/10': [0, 200, 260]
   };
+  /* v291 — alturas fijas por fondo (pisan el cálculo de calibrar). Boca 4 «El pasaje»: barras y referentes +15 % (quedaban enanos al lado
+     de las casas). Base: la recta de antes (lejos 138 en y 590, cerca 304 en y 925) evaluada en el nuevo fondo y 610 → 148 × 1,15 = 170;
+     cerca 304 × 1,15 = 350. */
+  const PERSP_FIJA = { 'boca/04_pasillo_vertical_v2': { farHeight: 170, nearHeight: 350 } };
   const calibrar = P => {
     const id = String(P.escenario || '').replace(/^assets\/escenarios\//, '').replace(/\.[a-z0-9]+$/i, ''), c = CALIBRACION[id];
     if (!c || !P.piso) return P;
@@ -858,6 +862,7 @@
     // (perspectiva del suelo moderada; ni gigantes ni diminutos). Una sola reducción: este perfil reemplaza a NIV.escala.
     const lejos = Math.round(lejosPuerta * 1.25), cerca = Math.max(300, Math.min(380, Math.round(lejos * 2.2)));
     const Q = { ...P, piso, persp: { farY: piso.yMin, nearY: piso.yMax, farHeight: lejos, nearHeight: cerca } };
+    if (PERSP_FIJA[id]) Q.persp = { ...Q.persp, ...PERSP_FIJA[id] };   // v291
     if (cordon) {   // entradas e inicio siempre en la calle (los que entran por el costado no caminan por la vereda)
       Q.entradas = (P.entradas || []).map(e => e.y < cordon + 12 ? { ...e, y: cordon + 12 } : e);
       if (P.inicio && P.inicio.y < cordon + 30) Q.inicio = { ...P.inicio, y: cordon + 30 };
