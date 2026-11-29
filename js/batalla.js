@@ -433,6 +433,7 @@
     const paso = Math.min(vel * dt, d), x0 = e.x, y0 = e.y;
     e.x += dx / d * paso; e.y += dy / d * paso; e.face = Math.abs(dx) > 2 ? (dx > 0 ? 1 : -1) : e.face;
     const dd = Math.hypot(e.x - x0, e.y - y0); e.recorrido += dd; e.mx = e.x - x0; e.my = e.y - y0; pasoReloj(e, dd, dt);
+    if (dd > 0.01) paso8(e, e.x - x0, e.y - y0);   // v281: caminata en 8 direcciones (William)
   }
   /* v92 — RELOJ DE CAMINATA por entidad (referentes con «pasoMs»): suma tiempo de juego SOLO mientras se desplaza (la pausa no corre),
      no se reinicia al cambiar de rumbo. Eje dominante con histéresis: pasa a vertical si |dy| > 1,3·|dx| y vuelve a lateral si
@@ -796,6 +797,7 @@
       let ax = 0, ay = 0; if (tipo !== pref) { const P = puesto(e, w); [ax, ay] = moverHacia(e, P.x, P.y, vel * 0.5, dt); }
       const [sx, sy] = separacion(e, dt, true); e.x += ax + sx; e.y += ay + sy; encerrar(e);
       const paso = Math.hypot(ax, ay); e.recorrido += paso; pasoReloj(e, paso, dt, ax, ay);
+      if (paso > 0.01) paso8(e, ax, ay);   // v281
       e.st = paso > 0.02 ? 'ajustar' : 'esperar'; diag(e, paso > 0.02 ? 'medio paso para ' + (pref === 'pina' ? 'la piña' : 'la patada') : motivo); return;
     }
     if (w) {
@@ -813,6 +815,7 @@
     e.recorrido += recorrido;
     if (recorrido > 0.05) { e.mx = e.x - x0; e.my = e.y - y0; }
     pasoReloj(e, recorrido, dt);
+    if (recorrido > 0.01) paso8(e, e.x - x0, e.y - y0);   // v281: IA (acercarse/ajustar)
     e.st = Math.hypot(mx, my) > 0.02 ? (motivo === 'desalineado' ? 'ajustar' : 'acercarse') : 'esperar';
     if (e.st === 'acercarse') e.tFinRec = null;                // si tuvo que caminar, la pausa ya no mide el ritmo de golpe
     if (w && Math.hypot(mx, my) > 0.02 && recorrido < vel * dt * 0.15) e.sinProgreso += dt; else e.sinProgreso = Math.max(0, e.sinProgreso - dt);
@@ -877,9 +880,10 @@
       const my = (teclas.has('s') || teclas.has('arrowdown') ? 1 : 0) - (teclas.has('w') || teclas.has('arrowup') ? 1 : 0);
       const v = VEL.jugador * R.modificadorVelocidad(p.luch) * escalaEn(p.y);
       if (mx || my) {
-        if (p.st !== 'camina') { p.recorrido = 0; if (!(tiempo - (p.ultPaso ?? -9) < 0.25)) p.relojPaso = 0; }   // v92: el reloj de pasos solo vuelve a 0 tras frenar de verdad (no al darse vuelta)
+        if (p.st !== 'camina') { p.recorrido = 0; if (!(tiempo - (p.ultPaso ?? -9) < 0.25)) { p.relojPaso = 0; p.paso8 = 0; } }   // v92: el reloj de pasos solo vuelve a 0 tras frenar de verdad (no al darse vuelta)
         const n = Math.hypot(mx, my), x0 = p.x, y0 = p.y; p.x += mx / n * v * dt; p.y += my / n * v * 0.62 * dt; p.st = 'camina';
         encerrar(p); const dd = Math.hypot(p.x - x0, p.y - y0); p.recorrido += dd; if (dd > 0.01) { p.relojPaso = (p.relojPaso || 0) + dt; p.ultPaso = tiempo; }
+        if (dd > 0.01) paso8(p, p.x - x0, p.y - y0);   // v281
         p.rumbo = mx ? 'lado' : (my > 0 ? 'abajo' : 'arriba'); if (mx) p.face = mx;
       } else p.st = 'quieto';
     }
@@ -1067,6 +1071,15 @@
   }
 
   /* ---------------- Dibujo ---------------- */
+  // v281 — caminata en 8 direcciones (William): dirección por el desplazamiento real, cuadro por distancia caminada (no se reinicia al
+  // cambiar de dirección; vuelve a 0 si estuvo más de 0,25 s sin caminar)
+  const DIR8_REF = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+  function paso8(e, dx, dy) {
+    if (tiempo - (e.ult8 ?? -9) > 0.25) e.paso8 = 0;
+    e.ult8 = tiempo; const gy = dy / 0.62;
+    e.paso8 = (e.paso8 || 0) + Math.hypot(dx, gy) / escalaEn(e.y);
+    e.dir8 = DIR8_REF[((Math.round(Math.atan2(gy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+  }
   function frameRef(e, A) {
     const an = A.def.anim;
     if (e.st === 'damajuana' && an.damajuana) {
@@ -1086,6 +1099,9 @@
       return (e.varIdx != null && an[tc + 'Seq']) ? an[tc + 'Seq'][e.varIdx % an[tc + 'Seq'].length] : an[tc][0]; }
     if (e.st === 'defensa' || e.st === 'bloquear') return an.bloqueo[0];
     const camina = e.st === 'camina' || e.st === 'acercarse' || e.st === 'ajustar';
+    if (camina && an.camina8 && e.dir8 && an.camina8[e.dir8] && tiempo - (e.ult8 ?? -9) < 0.15) {   // v281: William, 8 direcciones
+      const L = an.camina8[e.dir8]; return L[Math.floor((e.paso8 || 0) / (A.def.ciclo8 / L.length)) % L.length];
+    }
     if (camina) {
       const vertical = e === jugador ? e.rumbo !== 'lado' : A.def.pasoMs ? !!e.ejeV : Math.abs(e.my) > Math.abs(e.mx) * 1.3;   // v92: eje con histéresis (pasoReloj)
       const msP = nombre => !A.def.pasoMs ? 0 : typeof A.def.pasoMs === 'number' ? A.def.pasoMs : (A.def.pasoMs[nombre] || 0);   // v93: número o por animación

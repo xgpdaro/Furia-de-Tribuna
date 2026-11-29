@@ -834,9 +834,10 @@
       const my = (teclas.has('s') || teclas.has('arrowdown') ? 1 : 0) - (teclas.has('w') || teclas.has('arrowup') ? 1 : 0);
       const v = VEL_JUGADOR * R.modificadorVelocidad(p.luch);
       if (mx || my) {
-        if (p.st !== 'camina') { p.recorrido = 0; if (!(tiempo - (p.ultPaso ?? -9) < 0.25)) p.relojPaso = 0; }   // v46: cada caminata arranca por el 1.er cuadro del ciclo · v92: el reloj de pasos solo vuelve a 0 tras frenar de verdad (> 0,25 s), no al darse vuelta
+        if (p.st !== 'camina') { p.recorrido = 0; if (!(tiempo - (p.ultPaso ?? -9) < 0.25)) { p.relojPaso = 0; p.paso8 = 0; } }   // v46: cada caminata arranca por el 1.er cuadro del ciclo · v92: el reloj de pasos solo vuelve a 0 tras frenar de verdad (> 0,25 s), no al darse vuelta
         const n = Math.hypot(mx, my), x0 = p.x, y0 = p.y; p.x += mx / n * v * dt; p.y += my / n * v * 0.62 * dt; p.st = 'camina';
         encerrar(p); const dd = Math.hypot(p.x - x0, p.y - y0); p.recorrido = (p.recorrido || 0) + dd;   // contra la pared no avanza el paso
+        if (dd > 0.01) { p.paso8 = (p.paso8 || 0) + Math.hypot(p.x - x0, (p.y - y0) / 0.62) / escalaEn(p.y); p.dir8 = dir8De(p.x - x0, (p.y - y0) / 0.62); }   // v281: caminata en 8 direcciones (William)
         if (dd > 0.01) { p.relojPaso = (p.relojPaso || 0) + dt; p.ultPaso = tiempo; }   // v92: reloj PROPIO de la caminata (s de juego; la pausa no corre; cambiar de rumbo no lo reinicia)
         p.rumbo = mx ? 'lado' : (my > 0 ? 'abajo' : 'arriba');
         if (mx) p.face = mx;
@@ -1853,6 +1854,9 @@
   }
 
   /* ---------------- Dibujo: referentes (js/sprites_referentes.js) ---------------- */
+  // v281 — dirección de 8 sectores a partir del desplazamiento real (dy ya llevado al plano del piso)
+  const DIR8_REF = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+  const dir8De = (dx, dy) => DIR8_REF[((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
   function frameDe(ent, A) {
     const an = A.def.anim, ciclo = (lista, fps) => lista[Math.floor(tiempo * fps) % lista.length];
     if (ent.st === 'damajuana' && an.damajuana) {                     // v44: recoger → sostener → beber
@@ -1881,6 +1885,9 @@
     if (ent.st === 'ataque' && an[ent.tecnica + 'Seq']) return an[ent.tecnica + 'Seq'][(ent.paso || 0) % an[ent.tecnica + 'Seq'].length];   // v83: A → B → la de siempre
     if (ent.st === 'ataque') return (ent.variante === 'der' && an[ent.tecnica + 'Der']) ? an[ent.tecnica + 'Der'][0] : an[ent.tecnica][0];   // v43: 3.er golpe = derecha
     if (ent.st === 'defensa') return bloqueoCargadoRef(A) ? an.bloqueo[0] : an.quieto[0];   // sin la imagen: guardia   // v24: pose de bloqueo (a la izquierda, su par propio)
+    if (ent.st === 'camina' && an.camina8 && ent.dir8 && an.camina8[ent.dir8]) {   // v281: William — 8 direcciones, cuadro por distancia caminada
+      const L = an.camina8[ent.dir8]; return L[Math.floor((ent.paso8 || 0) / (A.def.ciclo8 / L.length)) % L.length];
+    }
     if (ent.st === 'camina') {
       const f = A.def.fps.camina;
       const z = A.def.zancada ? A.def.zancada * escalaEn(ent.y) : 0;
