@@ -23,5 +23,6 @@
     Object.assign(D.frames, P.frames);
     D.anim.camina8 = P.camina8; D.camina8v2 = true; D.ms8 = MS8.slice(); D.fase8 = { ...FASE0 };
     D.anim.recuperacion = ['carton1', 'carton2', 'carton3', 'carton4'];
+    if (D.frames.suelo) D.frames.suelo = { ...D.frames.suelo, ref: +(D.frames.suelo.ref / 1.1).toFixed(1) };   // v295: muertos +10 %
   }
 })();
