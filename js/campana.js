@@ -70,8 +70,12 @@
       radio: { src: null, parlante: { x: 66, y: 686, r: 16 } },   // v224: radio dibujada en las escenas acero
       referente: { pie: { x: 300, y: 905 }, alto: 460, mira: 1 } },               // de pie junto a la silla vacía (arranca y vuelve acá)
     // v197: sala derecha con DEPÓSITO PROPIO abajo (TROFEOS_DE_GUERRA/PRIMERA_DEPOSITOS_PROPIOS_v1/RIVER). Original: river_sala2.webp (respaldo).
-    { id: 'derecha', nombre: 'Sala derecha', fondo: 'assets/galpon/river_sala2_deposito.webp',
-      ocluye: { src: 'assets/galpon/river_sala2_ocluye_deposito.webp', x: 1430, y: 491 },   // hinchas parados delante del cuarto sector de abajo (recortados del fondo nuevo)
+    // v312 — sala TRASERA v3 (river_galpon_trasero_{sin,con}_trofeos_v3.png), compartida por Alan, William y Matute. Arriba, de izquierda a derecha:
+    // Belgrano, Talleres, Rosario Central y Newell's (cada uno se revela recortado del fondo completo cuando se vence a ese rival). El depósito de
+    // abajo (banderas y bombos de River) ya viene en el fondo y no cuenta como trofeo. Personas, mesas, fernet, mate y utilería: del dibujo.
+    { id: 'derecha', nombre: 'Sala derecha', fondo: 'assets/galpon/river_sala2_v3.webp', conRef: true, completo: 'assets/galpon/river_sala2_v3_completa.webp',
+      sectores: Object.fromEntries(Object.entries({ belgrano: [728, 262], talleres: [940, 262], central: [1150, 262], newells: [1378, 262] })
+        .map(([r, [x, y]]) => [r, { src: `assets/galpon/river_sala2_${r}_v3.webp`, x, y }])),
       referente: { pie: { x: 680, y: 800 }, alto: 302, pose: 'quietoEspalda' } }  // primer plano libre, de espaldas mirando los trofeos
   ];
   const BOTON = { x: 1436, y: 855, w: 210, h: 53, k: 0.7 };   // v115: botones del galpón al 70 % (mismo borde derecho e inferior que antes)
@@ -85,17 +89,17 @@
     racing:        { sala: 0, capa: null,        x: 560,  y: 262, banderas: ['villa_corina', 'dock_sud', 'berazategui', 'villa_lugano'] },
     independiente: { sala: 0, capa: null, x: 895,  y: 262, banderas: ['avellaneda', 'dock_sud', 'quilmes', 'moreno', 'merlo', 'pineyro'] },
     san_lorenzo:   { sala: 0, capa: null,   x: 1243, y: 262, banderas: ['boedo', 'almagro', 'bajo_flores', 'villa_lugano', 'barrio_rivadavia'] },
-    belgrano:      { sala: 1, capa: 'assets/galpon/river_sala2_belgrano.webp',      x: 743,  y: 277, banderas: ['barrio_alberdi', 'villa_paez', 'barrio_san_martin', 'barrio_yofre', 'barrio_guinazu', 'villa_el_libertador', 'lejos_la_mas_popular'] },
-    talleres:      { sala: 1, capa: 'assets/galpon/river_sala2_talleres.webp',      x: 948,  y: 277, banderas: ['barrio_jardin', 'las_violetas', 'barrio_jose_ignacio_diaz', 'villa_el_libertador', 'barrio_guemes', 'villa_boedo', 'villa_revol'] },
+    belgrano:      { sala: 1, capa: null,      x: 743,  y: 277, banderas: ['barrio_alberdi', 'villa_paez', 'barrio_san_martin', 'barrio_yofre', 'barrio_guinazu', 'villa_el_libertador', 'lejos_la_mas_popular'] },
+    talleres:      { sala: 1, capa: null,      x: 948,  y: 277, banderas: ['barrio_jardin', 'las_violetas', 'barrio_jose_ignacio_diaz', 'villa_el_libertador', 'barrio_guemes', 'villa_boedo', 'villa_revol'] },
     // v133 — River como rival de las DEMÁS barras (BANDERAS/RIVER/v1: 13 barrios). River no tiene vitrina en su propio galpón (nunca es su rival).
     river:     { sala: -1, capa: null, banderas: ['nunez', 'belgrano', 'constitucion', 'palermo', 'ramos_mejia', 'beccar', 'moreno', 'merlo', 'villa_caraza', 'solano', 'budge', 'ciudadela', 'almagro'] },
     // Vitrinas ya dibujadas en la sala derecha, sin banderas originales todavía (y hoy no son destinos de River): TODO(arte)
-    central:   { sala: 1, capa: 'assets/galpon/river_sala2_central.webp', x: 1160, y: 271, banderas: ['los_guerreros', 'arroyito', 'barrio_tablada', 'empalme_graneros'] },   // v142 (BANDERAS/ROSARIO_CENTRAL/ENTREGA_4_BANDERAS_v2; Cristalería descartada)
-    newells:   { sala: 1, capa: 'assets/galpon/river_sala2_newells.webp', x: 1381, y: 268, banderas: ['villa_la_lata', 'fonavi', 'las_flores', 'saladillo', 'la_tablada', 'larrea', 'villa_la_ceramica', 'villa_gobernador_galvez'] },   // v143 (BANDERAS/NEWELLS/v1)
-    chicago:   { sala: 1, capa: 'assets/galpon/river_sala2_chicago.webp', x: 743, y: 461, banderas: ['ciudad_oculta', 'los_perales', 'las_antenas', 'mataderos', 'la_tablada', 'la_pireli', 'villa_madero'] },   // v140 (BANDERAS/CHICAGO/v1, Ciudad Oculta y Los Perales principales)
-    chacarita: { sala: 1, capa: 'assets/galpon/river_sala2_chacarita.webp', x: 948, y: 461, banderas: ['la_famosa_banda_de_san_martin', 'villa_maipu', 'barrio_libertador', 'loyola', 'jose_leon_suarez', 'villa_la_carcova', 'billinghurst', 'villa_martelli'] },   // v139 (BANDERAS/CHACARITA/v1, La Famosa Banda de San Martín principal)
-    laferrere: { sala: 1, capa: 'assets/galpon/river_sala2_laferrere.webp', x: 1160, y: 461, banderas: ['la_79', 'la_familia_villera', 'ruta_21', 'san_pedro', 'la_palangana', 'altos_de_laferrere'] },   // v138 (BANDERAS/LAFERRERE/v1, La 79 principal)
-    moron:     { sala: 1, capa: 'assets/galpon/river_sala2_moron.webp', x: 1381, y: 461, banderas: ['los_borrachos_de_moron', 'barrio_santa_laura', 'villa_san_jose', 'barrio_texalar', 'haedo', 'castelar', 'barrios_blanco', 'san_francisco'] }   // v141 (BANDERAS/MORON/v1, Los Borrachos de Morón principal)
+    central:   { sala: 1, capa: null, x: 1160, y: 271, banderas: ['los_guerreros', 'arroyito', 'barrio_tablada', 'empalme_graneros'] },   // v142 (BANDERAS/ROSARIO_CENTRAL/ENTREGA_4_BANDERAS_v2; Cristalería descartada)
+    newells:   { sala: 1, capa: null, x: 1381, y: 268, banderas: ['villa_la_lata', 'fonavi', 'las_flores', 'saladillo', 'la_tablada', 'larrea', 'villa_la_ceramica', 'villa_gobernador_galvez'] },   // v143 (BANDERAS/NEWELLS/v1)
+    chicago:   { sala: 1, capa: null, x: 743, y: 461, banderas: ['ciudad_oculta', 'los_perales', 'las_antenas', 'mataderos', 'la_tablada', 'la_pireli', 'villa_madero'] },   // v140 (BANDERAS/CHICAGO/v1, Ciudad Oculta y Los Perales principales)
+    chacarita: { sala: 1, capa: null, x: 948, y: 461, banderas: ['la_famosa_banda_de_san_martin', 'villa_maipu', 'barrio_libertador', 'loyola', 'jose_leon_suarez', 'villa_la_carcova', 'billinghurst', 'villa_martelli'] },   // v139 (BANDERAS/CHACARITA/v1, La Famosa Banda de San Martín principal)
+    laferrere: { sala: 1, capa: null, x: 1160, y: 461, banderas: ['la_79', 'la_familia_villera', 'ruta_21', 'san_pedro', 'la_palangana', 'altos_de_laferrere'] },   // v138 (BANDERAS/LAFERRERE/v1, La 79 principal)
+    moron:     { sala: 1, capa: null, x: 1381, y: 461, banderas: ['los_borrachos_de_moron', 'barrio_santa_laura', 'villa_san_jose', 'barrio_texalar', 'haedo', 'castelar', 'barrios_blanco', 'san_francisco'] }   // v141 (BANDERAS/MORON/v1, Los Borrachos de Morón principal)
   };
   // Desbloqueo por pantalla: preparado pero APAGADO (hoy se gana el lote entero del rival al completar su bloque).
   const DESBLOQUEO_POR_PANTALLA = null;
