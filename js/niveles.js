@@ -849,6 +849,10 @@
      de las casas). Base: la recta de antes (lejos 138 en y 590, cerca 304 en y 925) evaluada en el nuevo fondo y 610 → 148 × 1,15 = 170;
      cerca 304 × 1,15 = 350. */
   const PERSP_FIJA = { 'boca/04_pasillo_vertical_v2': { farHeight: 170, nearHeight: 350 } };
+  /* v296 — AGRANDAR TODO por fondo (barras, referentes, personajes): multiplica el alto lejos y cerca que sale de calibrar.
+     Racing 1–3 +15 % · 4 +10 % · 5 y 6 +5 % (quedaban petisos al lado del cordón y las casas). Vale en toda campaña que use ese fondo. */
+  const ESCALA_EXTRA = { 'racing/01_calle_lejana_v1': 1.15, 'racing/02_plazoleta_barrio_v1': 1.15, 'racing/03_tanque_copa_intercontinental_v1': 1.15,
+                         'racing/04_acercamiento_estadio_v1': 1.10, 'racing/05_calle_lateral_estadio_v1': 1.05, 'racing/06_lateral_cercano_sin_torre_v1': 1.05 };
   const calibrar = P => {
     const id = String(P.escenario || '').replace(/^assets\/escenarios\//, '').replace(/\.[a-z0-9]+$/i, ''), c = CALIBRACION[id];
     if (!c || !P.piso) return P;
@@ -863,6 +867,7 @@
     const lejos = Math.round(lejosPuerta * 1.25), cerca = Math.max(300, Math.min(380, Math.round(lejos * 2.2)));
     const Q = { ...P, piso, persp: { farY: piso.yMin, nearY: piso.yMax, farHeight: lejos, nearHeight: cerca } };
     if (PERSP_FIJA[id]) Q.persp = { ...Q.persp, ...PERSP_FIJA[id] };   // v291
+    if (ESCALA_EXTRA[id]) Q.persp = { ...Q.persp, farHeight: Math.round(Q.persp.farHeight * ESCALA_EXTRA[id]), nearHeight: Math.round(Q.persp.nearHeight * ESCALA_EXTRA[id]) };   // v296
     if (cordon) {   // entradas e inicio siempre en la calle (los que entran por el costado no caminan por la vereda)
       Q.entradas = (P.entradas || []).map(e => e.y < cordon + 12 ? { ...e, y: cordon + 12 } : e);
       if (P.inicio && P.inicio.y < cordon + 30) Q.inicio = { ...P.inicio, y: cordon + 30 };
