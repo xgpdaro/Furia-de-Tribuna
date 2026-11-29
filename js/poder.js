@@ -33,11 +33,10 @@
   const SENIAS = {
     // pose 0 = mano arriba · pose 1 = da la orden. La lluvia (y el resultado, una sola vez) arranca al entrar en la pose 1.
     matute: { orden: 0.45, fin: 1.10 },   // tiempos ya ajustados en la v35 (se conservan)
-    william: { orden: 0.25, fin: 0.45 },   // v308: los tiempos que tenía Alan   // pedido: ~250 ms la primera pose y ~200 ms la segunda
+    alan:   { orden: 0.25, fin: 0.45 },   // pedido: ~250 ms la primera pose y ~200 ms la segunda
     el_gallego: { orden: 0.25, fin: 0.45 }   // v58: = Alan
   };
-  // v308: Alan retirado; William conserva sus tiempos (arriba)
-  //   // v82: William reutiliza el poder de Alan con sus poses 29 (preparar) y 30 (golpe)
+  SENIAS.william = { ...SENIAS.alan };   // v82: William reutiliza el poder de Alan con sus poses 29 (preparar) y 30 (golpe)
   const SENIA_SIN_POSES = { orden: 0.25, fin: 0.45 };   // personaje sin poses de poder: su propia guardia
   /* v95 — CARGA DE HOMBRO en 4 poses (preparar → impulso → impacto → recuperar), referentes de Talleres y Central. Mismas reglas de carga,
      objetivos y efecto que los demás: el resultado se aplica UNA vez, al entrar en la pose de IMPACTO (fases[1] = fin del impulso). */

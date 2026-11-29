@@ -119,9 +119,10 @@
      TODO(Darío): confirmar si la Fuerza también multiplica el combo. */
   const COMBO_AGARRE = {
     porDefecto: { pina: 7, cabezazo: 10, ventana: 1.0, aplicaFuerza: false },  // TODO(diseño): valores de los otros referentes
-    william:    { pina: 7, cabezazo: 10, ventana: 1.0, aplicaFuerza: false },   // v308: los valores que tenía Alan
+    alan:       { pina: 7, cabezazo: 10, ventana: 1.0, aplicaFuerza: false },
     el_gallego: { pina: 7, cabezazo: 10, ventana: 1.0, aplicaFuerza: false }   // v58: = Alan
   };
+  COMBO_AGARRE.william = { ...COMBO_AGARRE.alan };   // v82: William = Alan (copia: no comparte el objeto)
   const comboDe = ref => COMBO_AGARRE[(ref && ref.id)] || COMBO_AGARRE.porDefecto;
 
   // Aplica un golpe del combo (paso = 'pina' | 'cabezazo') y devuelve el detalle.
