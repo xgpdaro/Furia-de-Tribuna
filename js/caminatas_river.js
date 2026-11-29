@@ -47,5 +47,6 @@
     D.anim.camina8 = ANIM; D.pasoMs8 = 110;   // 110 ms por fotograma · ciclo de 880 ms (ritmo aprobado)
     // v192 — fluidez (js/juego.js → andar8 / pose8v2). Para volver al comportamiento v190: poner FLUIDEZ.activa = false.
     if (FLUIDEZ.activa) { D.camina8v2 = true; D.ms8 = FLUIDEZ.ms8.slice(); D.fase8 = FLUIDEZ.fase8[id]; }
+    if (D.frames.suelo) D.frames.suelo = { ...D.frames.suelo, ref: +(D.frames.suelo.ref / 1.1).toFixed(1) };   // v302: muertos de los barras comunes de River +10 %
   }
 })();
