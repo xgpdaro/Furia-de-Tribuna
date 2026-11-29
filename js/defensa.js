@@ -69,6 +69,14 @@
         duracion: [0.80, 1.20],
         enfriamiento: [1.8, 2.8]
       },
+      // v305 — JEFE FINAL del NIVEL 10 (1 contra 1): se cubre mucho más, reacciona antes y casi no descansa entre guardias
+      jefeFinal: {
+        distanciaAmenaza: 280,
+        probabilidad: 0.70,
+        reaccion: [0.06, 0.14],
+        duracion: [0.70, 1.00],
+        enfriamiento: [0.50, 1.00]
+      },
       entrada: 0.12,             // s que tarda en levantar la guardia (todavía NO protege)
       salida: 0.15,              // s que tarda en bajarla (ya NO protege: se lo puede golpear)
       contraataqueTras: 0.35     // s mínimos después de bajar la guardia antes de poder preparar un golpe
@@ -80,9 +88,17 @@
        si no puede cubrirse). Después, `enfriamiento` s sin poder volver a usarla. */
     cadena: {
       jefe:  { impactos: 3, ventana: 1.6, enfriamiento: 3.0 },
+      jefeFinal: { impactos: 2, ventana: 1.6, enfriamiento: 1.2 },   // v305: con 2 golpes seguidos ya sale cubriéndose
       comun: { impactos: 4, ventana: 1.6, enfriamiento: 4.0 },   // solo desde el nivel en que los comunes se cubren
       retirada: { duracion: 0.45, velocidad: 220 }               // si no puede cubrirse: retrocede (px/s)
-    }
+    },
+
+    /* ---- v305: AGUANTE del jefe final del nivel 10 (le pegás, pero devuelve) ----
+       · si lo golpeás mientras prepara o tira su golpe, NO lo interrumpís: recibe el daño y su golpe sale igual
+       · con probabilidad `contragolpe` (o siempre al `forzarTras` golpe seguido sin contestar) no se queda en la reacción:
+         recibe el daño y contesta enseguida con una preparación más corta (`prepCorta` × la suya; se ve el «!» y se puede cubrir)
+       · después de cubrirse contraataca casi de inmediato; entre ataques descansa `pausaFactor` de lo normal */
+    aguante: { contragolpe: 0.40, forzarTras: 3, prepCorta: 0.55, contraataqueTras: 0.10, pausaFactor: 0.5 }
   };
 
   const esJefeDefensa = id => Object.prototype.hasOwnProperty.call(CONFIG.jefesPct, id);

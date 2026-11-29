@@ -316,7 +316,8 @@
       // No aplica a especiales, policías ni jefes/referentes, ni del nivel 5 en adelante. El daño solo entra al terminar la preparación.
       tiempos: { preparacion: (st.preparacion || TIEMPO.preparacion) + (nivel <= 4 && !def.especial && !def.jefe ? EXTRA_AVISO_N1_4 : 0),
                  recuperacion: st.recuperacion || TIEMPO.recuperacion },
-      jefe: !!def.jefe, especial: !!def.especial, agarrable: st.agarrable, dolor: st.dolor,
+      jefe: !!def.jefe, duro: !!def.jefe && nivel === 10, sinContestar: 0, especial: !!def.especial,   // v305: duro = jefe final del nivel 10 (1 contra 1)
+      agarrable: st.agarrable, dolor: st.dolor,
       // v193: velocidad de caminata propia (px/s a escala 1). Barras comunes (tipo 'comun', no jefes ni especiales) × 0,85;
       // referentes/jefes, policías y especiales sin cambio. velRefPaso = la velocidad con la que se diseñó su cadencia (la anterior).
       velCaminar: VEL_ENEMIGO * (def.jefe ? 0.8 : 1) * (esBarraComun(def) ? FACTOR_CAMINATA_BARRAS : 1) * (def.velFactor || 1), velRefPaso: VEL_ENEMIGO * (def.jefe ? 0.8 : 1) * (def.velFactor || 1),   // v228: velFactor (El Tano / EL FLACO: velocidad sincronizada con su paso)
@@ -892,11 +893,12 @@
     }
     chispa(e);
     if (e.luch.estaKO) { tumbar(e); return; }
+    if (e.duro && aguanteJefe(e, dir)) return;          // v305: el jefe final aguanta y devuelve
     soltarFicha(e);
     if (e.iaPolicia) e.golpesSinAccion++;               // v32: el pedido de bloqueo espera al próximo punto válido (no se borra por el golpe)
     else e.defPendiente = null;
     // cadena de golpes: pasado el límite, los golpes siguientes ya no reinician la reacción
-    const cad = e.jefeDefensa ? DC.cadena.jefe : DC.cadena.comun;
+    const cad = e.duro ? DC.cadena.jefeFinal : e.jefeDefensa ? DC.cadena.jefe : DC.cadena.comun;   // v305
     const aplica = e.jefeDefensa || e.puedeCubrirse;
     e.impactos = e.impactos.filter(t => tiempo - t <= cad.ventana); e.impactos.push(tiempo);
     if (aplica && !e.salidaCadena && e.cadenaEnfriar <= 0 && e.impactos.length >= cad.impactos) {
@@ -1071,7 +1073,7 @@
     if (e.st === 'defensa') {                              // entrada → mantiene → salida. No camina ni ataca mientras se cubre
       if (e.t >= e.defT) {
         e.st = 'acercarse'; e.t = 0; e.enfriarDef = azar(cfgIA(e).enfriamiento);
-        e.enfriar = Math.max(e.enfriar, DC.ia.contraataqueTras);     // contraataque normal y anticipable, no inmediato
+        e.enfriar = Math.max(e.enfriar, e.duro ? DC.aguante.contraataqueTras : DC.ia.contraataqueTras);     // contraataque normal y anticipable, no inmediato (v305: jefe final, casi inmediato)
         console.info('[Defensa]', e.luch.nombreHUD, 'baja la guardia');
       }
       return;
@@ -1143,7 +1145,7 @@
       }
       return;
     }
-    if (e.st === 'golpear') { if (e.t > (e.golpe === 'especial' ? DC.policia.especial.recuperacion : e.tiempos.recuperacion)) { e.st = 'acercarse'; e.t = 0; e.ficha = false; e.golpesSinAccion = 0; e.enfriar = PAUSA_ENTRE_ATAQUES[0] + Math.random() * (PAUSA_ENTRE_ATAQUES[1] - PAUSA_ENTRE_ATAQUES[0]);
+    if (e.st === 'golpear') { if (e.t > (e.golpe === 'especial' ? DC.policia.especial.recuperacion : e.tiempos.recuperacion)) { e.st = 'acercarse'; e.t = 0; e.ficha = false; e.golpesSinAccion = 0; e.enfriar = (PAUSA_ENTRE_ATAQUES[0] + Math.random() * (PAUSA_ENTRE_ATAQUES[1] - PAUSA_ENTRE_ATAQUES[0])) * (e.duro ? DC.aguante.pausaFactor : 1); e.sinContestar = 0;
         // v83: los referentes rivales con golpes A/B a veces ENCADENAN (piña-piña, piña-patada, patada-piña): un solo golpe extra, con
         // la misma preparación (se puede bloquear o esquivar) y sin quedarse con la ficha de ataque.
         if (variantesDe(e) && !variantesDe(e).sinCombo && !e.encadenado && Math.random() < COMBO_RIVAL.prob) { e.encadenado = true; e.enfriar = COMBO_RIVAL.pausa; e.ficha = true; } else e.encadenado = false;
@@ -1288,7 +1290,7 @@
     for (let k = 0; k < n; k++) { const v = D.variantes[(i0 + k) % n]; if (dist < alcanceEnemigo(e, e.golpe, v) * (e.jefe ? 1.1 : 1) * 0.95) { e.var = v; return; } }
     e.var = D.variantes[i0 % n];
   }
-  const cfgIA = e => e.iaPolicia ? DC.policia.defensa : e.jefeDefensa ? DC.ia.jefe : DC.ia.comun;
+  const cfgIA = e => e.iaPolicia ? DC.policia.defensa : e.duro ? DC.ia.jefeFinal : e.jefeDefensa ? DC.ia.jefe : DC.ia.comun;   // v305
   // v32: ¿el jugador amenaza a este enemigo? cerca, en la misma línea y mirándolo
   const amenaza = (e, ia) => { const p = jugador, s0 = escalaEn(e.y);
     return Math.abs(p.x - e.x) < ia.distanciaAmenaza * s0 && Math.abs(p.y - e.y) < PROF_GOLPE * factorProf(e.y) * 1.5 && (e.x - p.x) * p.face > 0; };
@@ -1302,6 +1304,23 @@
     return true;
   }
 
+  /* v305 — AGUANTE del jefe final del nivel 10 (js/defensa.js → aguante). Devuelve true si NO entra en la reacción de dolor. */
+  function aguanteJefe(e, dir) {
+    const A = DC.aguante, p = jugador;
+    if (e.st === 'preparar' || e.st === 'golpear') { e.x += dir * 6; console.info(`[Aguante] ${e.luch.nombreHUD} recibe el golpe sin soltar el suyo`); return true; }
+    if (!['acercarse', 'esperar', 'ajustar', 'dolor'].includes(e.st) || p.st === 'ko') return false;
+    e.sinContestar = (e.sinContestar || 0) + 1;
+    if (!(Math.random() < A.contragolpe || e.sinContestar >= A.forzarTras)) return false;
+    const s = escalaEn(e.y), d = Math.abs(p.x - e.x);
+    if (d > ALCANCE.patada * s * 1.05) return false;   // lejos: reacción normal
+    e.sinContestar = 0; e.x += dir * 10; e.face = p.x >= e.x ? 1 : -1;
+    e.golpe = d > ALCANCE.pina * s * 0.9 || Math.random() < 0.35 ? 'patada' : 'pina';
+    elegirVariante(e, d / s);
+    e.ficha = true; e.enfriar = 0; e.defPendiente = null; e.salidaCadena = false;
+    e.st = 'preparar'; e.t = e.tiempos.preparacion * (1 - A.prepCorta);   // arranca más avanzado: preparación más corta, pero con «!»
+    console.info(`[Aguante] ${e.luch.nombreHUD} aguanta y contesta con ${e.golpe}`);
+    return true;
+  }
   function duracionDolorEnemigo(e) { return e.dolor || (animEnemigos[e.luch.def.id] ? 0.34 : TIEMPO.dolorEnemigo); }
 
   /* ---------------- v35: PODER (tecla L) — lógica compartida por los tres personajes ---------------- */
