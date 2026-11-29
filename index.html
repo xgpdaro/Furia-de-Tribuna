@@ -214,6 +214,13 @@
       border-radius:3px; box-shadow:0 2px 4px rgba(0,0,0,.6); text-shadow:none; }
     .barra.cat.en-desarrollo[aria-pressed=true] { transform:none; box-shadow:0 0 0 3px rgba(var(--fdt-dorado-rgb),0.25); }
     .barras-zona > .barra.cat + .barra.cat { margin-left:clamp(12px,1.8vw,28px); }   /* v284: PRIMERA y ASCENSO un poco más separados */
+    /* v286 — «← CATEGORÍAS» más grande y con forma propia (no de tarjeta de barra): ancho, flecha y texto en fila, separado de las barras */
+    .barras-zona > .barra.volver-cat { width:calc(var(--w) * 2.1); aspect-ratio:auto; height:calc(var(--w) * 105 / 95); margin-right:clamp(6px,1.2vw,18px);
+      display:flex; flex-direction:row; align-items:center; justify-content:center; gap:clamp(4px,.7vw,12px); padding:0 clamp(6px,.9vw,14px); box-sizing:border-box;
+      border-radius:clamp(14px,2.6vw,26px); background:linear-gradient(180deg, rgba(40,30,12,.85), rgba(0,0,0,.8));
+      font:bold clamp(10px,1.08vw,16px)/1 Verdana,Geneva,sans-serif; letter-spacing:.06em; white-space:nowrap; }
+    .barras-zona > .barra.volver-cat span { font:bold clamp(22px,2.9vw,40px)/1 Verdana,Geneva,sans-serif; transform:translateY(-.06em); }
+    .barras-zona > .barra.volver-cat small { font:inherit; }
     @keyframes sacudir { 0%,100%{translate:0} 20%{translate:-5px} 40%{translate:5px} 60%{translate:-3px} 80%{translate:3px} }
     .barra.cat.sacudir { animation:sacudir .3s; }
     .barra.volver-cat { color:var(--fdt-dorado-claro); font:bold clamp(10px,1.1vw,14px)/1.2 Verdana,Geneva,sans-serif; letter-spacing:.06em; grid-template-rows:auto auto; align-content:center; gap:4px; }
