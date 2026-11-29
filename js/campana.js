@@ -65,7 +65,7 @@
      · El referente elegido se dibuja aparte: sentado tomando mate en la silla vacía (capa propia) o parado observando en la otra sala.
      Coordenadas en el mundo 1672 × 941. */
   const SALAS = [
-    { id: 'principal', nombre: 'Sala principal', fondo: 'assets/galpon/river_sala1_william_vacia_acero.webp',   // v224: fondo de respaldo = escena acero (los tres referentes tienen la suya)
+    { id: 'principal', nombre: 'Sala principal', fondo: 'assets/galpon/river_sala1_william_v4.webp',   // v224: fondo de respaldo = escena acero (los tres referentes tienen la suya)
       // v121: radio vieja sobre la mesa, al lado del termo (recortada de galpon_river_sala_principal_con_radio_v1, misma cámara). Decoración fija.
       radio: { src: null, parlante: { x: 66, y: 686, r: 16 } },   // v224: radio dibujada en las escenas acero
       referente: { pie: { x: 300, y: 905 }, alto: 460, mira: 1 } },               // de pie junto a la silla vacía (arranca y vuelve acá)
@@ -135,19 +135,15 @@
   // v145 — referentes SENTADOS TOMANDO MATE en la silla de la izquierda (TROFEOS_DE_GUERRA/<CLUB>/MATE/*.png, recortados solo en la zona de la silla)
   const MATES_CLUBES = {"boca":{"cdp":{"src":"assets/galpon/boca/mate_cdp.webp","x":182,"y":572},"abuelo":{"src":"assets/galpon/boca/mate_abuelo.webp","x":173,"y":566},"manzanita":{"src":"assets/galpon/boca/mate_manzanita.webp","x":170,"y":568},"corea":{"src":"assets/galpon/boca/mate_corea.webp","x":173,"y":564}},"san_lorenzo":{"el_chivo":{"src":"assets/galpon/san_lorenzo/mate_el_chivo.webp","x":144,"y":534},"gallego_emilio_san_lorenzo":{"src":"assets/galpon/san_lorenzo/mate_gallego_emilio_san_lorenzo.webp","x":147,"y":529}},"independiente":{"el_gallego":{"src":"assets/galpon/independiente/mate_el_gallego.webp","x":146,"y":542}},"racing":{"cacho":{"src":"assets/galpon/racing/mate_cacho.webp","x":144,"y":540},"el_armenio":{"src":"assets/galpon/racing/mate_el_armenio.webp","x":179,"y":527}}};
   const GALPONES = { river: { salas: SALAS, trofeos: TROFEOS, mate: MATE, reposo: REPOSO, botones: BOTONES } };
-  /* v221 — RIVER, sala principal ACERO para ALAN, MATUTE y WILLIAM (river-sala-principal-<ref>-{sin,con}-trofeos-acero): escena propia con el referente
-     ya sentado en la silla izquierda (conRef: sin capa de mate, sin pose de pie ni de reposo, sin capas viejas de trofeos en esta sala).
-     Alineadas al encuadre del juego por los botones dibujados (2 por ciento más grandes); la «completa» se arma con los 4 recortes (sin el aviso TRUCO ACTIVADO
-     que traía el PNG con trofeos). William: river-sala-principal-{sin,con}-trofeos-acero. */
-  SALAS[0].porRef = Object.fromEntries(Object.entries({"matute": {"boca": [228, 258], "racing": [532, 258], "independiente": [878, 258], "san_lorenzo": [1227, 258]}, "william": {"boca": [228, 258], "racing": [540, 258], "independiente": [878, 258], "san_lorenzo": [1225, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,
-    fondo: `assets/galpon/river_sala1_${rid}_vacia_acero.webp`, radio: { src: null, parlante: { x: 66, y: 686, r: 16 } },
-    sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
-  // v310 — ALAN NUEVO: escena acero propia (alan_river_galpon_{sin,con}_trofeos_v2.png, 1670 × 941 → 1672 × 941 en proporción). Alan ya viene
-  // SENTADO tomando mate en la silla izquierda (conRef: sin sprite de pie, sin capa de mate). Sectores = cada vitrina recortada de la versión con
-  // trofeos; los personajes de adelante quedan transparentes en el recorte (se ven los del fondo, sin duplicar). Radio: el parlante dibujado.
-  SALAS[0].porRef.alan = { conRef: true, completo: null, fondo: 'assets/galpon/river_sala1_alan_vacia_acero.webp', radio: { src: null, parlante: { x: 74, y: 697, r: 15 } },
-    sectores: Object.fromEntries(Object.entries({ boca: [232, 250], racing: [556, 250], independiente: [886, 250], san_lorenzo: [1236, 250] })
-      .map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_alan_${r}_acero.webp`, x, y }])) };
+  /* v311 — RIVER, sala delantera v4 (river_galpon_v4: <ref>_river_galpon_{sin,con}_trofeos_v4.png, 1672 × 941) para ALAN, WILLIAM y MATUTE.
+     Cada fondo ya trae al referente SENTADO tomando mate a la izquierda, la radio, el termo, los tres de la mesa y la utilería (cuchillos, cadena,
+     bates): conRef = sin sprite de pie, sin capa de mate y sin capas de trofeos viejas. Sin trofeos → fondo sin trofeos; los cuatro → fondo completo
+     tal cual; parcial → fondo sin trofeos + el sector de cada vitrina ganada recortado del completo (personas y muebles de adelante transparentes). */
+  SALAS[0].porRef = Object.fromEntries(['alan', 'william', 'matute'].map(rid => [rid, { conRef: true,
+    fondo: `assets/galpon/river_sala1_${rid}_v4.webp`, completo: `assets/galpon/river_sala1_${rid}_v4_completa.webp`,
+    radio: { src: null, parlante: { x: 73, y: 692, r: 15 } },
+    sectores: Object.fromEntries(Object.entries({ boca: [228, 240], racing: [552, 240], independiente: [888, 240], san_lorenzo: [1238, 240] })
+      .map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_${rid}_${r}_v4.webp`, x, y }])) }]));
   GALPONES.boca = { salas: SALAS_DE('boca', [75, 703]), trofeos: TROFEOS_DE('boca'), mate: MATES_CLUBES.boca, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.san_lorenzo = { salas: SALAS_DE('san_lorenzo', [81, 703]), trofeos: TROFEOS_DE('san_lorenzo'), mate: MATES_CLUBES.san_lorenzo, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.independiente = { salas: SALAS_DE('independiente', [74, 705]), trofeos: TROFEOS_DE('independiente'), mate: MATES_CLUBES.independiente, reposo: {}, botones: BOTONES, descanso: true };   // v144
