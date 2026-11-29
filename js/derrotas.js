@@ -47,6 +47,6 @@
     }
   }
   // v302: Matute como RIVAL (jefe del nivel 10): su derrota final 15 % más grande (Darío)
-  if (E.matute && E.matute.frames.muertoFinal) E.matute.frames.muertoFinal.ref = +(E.matute.frames.muertoFinal.ref / 1.15).toFixed(1);
+  if (E.matute && E.matute.frames.muertoFinal) E.matute.frames.muertoFinal.ref = +(E.matute.frames.muertoFinal.ref / (1.15 * 1.10)).toFixed(1);   // v304: +10 % más
   window.Derrotas = { POSES, ENEMIGO, aplicados, total: Object.keys(POSES).length };
 })();
