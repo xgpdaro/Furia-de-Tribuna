@@ -995,17 +995,17 @@
          imagen, nombre, club, contador y el id que usa COMENZAR BATALLA se actualizan juntos (bcMostrar). Una pulsación = un paso
          (sin repetición de tecla; el teclado se escucha una sola vez mientras la pantalla está abierta; las flechas solo por 'click'). */
       const BC_CLAVE='batallaCampal.selectedReferentId';
-      const BC_REFERENTES=[
+      const BC_REFERENTES=[   // v335: orden pedido por Darío
         { id:'pistola_gamez', nombre:'Pistola Gamez',     club:'Vélez',         img:'assets/referentes/pistola_gamez/pistola_gamez_tarjeta.webp' },
-        { id:'abuelo',        nombre:'El Abuelo',         club:'Boca',          img:'assets/enemigos/especiales/el_abuelo/abuelo_guardia_combate.webp', espejo:true },   // su guardia mira a la izquierda
-        { id:'el_gallego',    nombre:'El Gallego',        club:'Independiente', img:'assets/referentes/el_gallego/el_gallego_guardia_derecha.webp' },
-        { id:'cacho',         nombre:'Cacho',             club:'Racing',        img:'assets/referentes/cacho/cacho_guardia_derecha.webp' },
-        { id:'matute',        nombre:'Matute',            club:'River',         img:'assets/05_matute.webp' },
-        { id:'cdp',           nombre:'Cabeza de Poronga', club:'Boca',          img:'assets/enemigos/especiales/cabeza_de_poronga/cdp_guardia_original.webp', espejo:true },
-        { id:'muchinga_chacarita', nombre:'Muchinga',      club:'Chacarita',     img:'assets/referentes/muchinga_chacarita/muchinga_base_v1.webp' },   // v137
-        { id:'manzanita',     nombre:'Manzanita',         club:'Boca',          img:'assets/referentes/manzanita/manzanita_01_guardia_derecha.webp' },   // v137
         { id:'corea',         nombre:'Corea',             club:'Peronista de Lugano', img:'assets/referentes/corea/corea_01_guardia_derecha.webp' },   // v333: en este modo, «Peronista» (no Boca)
-        { id:'el_gordo_cadena', nombre:'El Gordo Cadena', club:'Morón',         img:'assets/referentes/el_gordo_cadena/el_gordo_cadena_01_guardia_derecha.webp' }   // v333
+        { id:'abuelo',        nombre:'El Abuelo',         club:'Boca',          img:'assets/enemigos/especiales/el_abuelo/abuelo_guardia_combate.webp', espejo:true },   // su guardia mira a la izquierda
+        { id:'matute',        nombre:'Matute',            club:'River',         img:'assets/05_matute.webp' },
+        { id:'el_gallego',    nombre:'El Gallego',        club:'Independiente', img:'assets/referentes/el_gallego/el_gallego_guardia_derecha.webp' },
+        { id:'muchinga_chacarita', nombre:'Muchinga',      club:'Chacarita',     img:'assets/referentes/muchinga_chacarita/muchinga_base_v1.webp' },   // v137
+        { id:'cacho',         nombre:'Cacho',             club:'Racing',        img:'assets/referentes/cacho/cacho_guardia_derecha.webp' },
+        { id:'cdp',           nombre:'Cabeza de Poronga', club:'Boca',          img:'assets/enemigos/especiales/cabeza_de_poronga/cdp_guardia_original.webp', espejo:true },
+        { id:'el_gordo_cadena', nombre:'El Gordo Cadena', club:'Morón',         img:'assets/referentes/el_gordo_cadena/el_gordo_cadena_01_guardia_derecha.webp' },   // v333
+        { id:'manzanita',     nombre:'Manzanita',         club:'Boca y de Lugano', img:'assets/referentes/manzanita/manzanita_01_guardia_derecha.webp' }   // v137
       ];
       const bc=document.getElementById('batalla'), bcEstado=document.getElementById('bcEstado'), bcImg=document.getElementById('bcImg'),
             bcNombre=document.getElementById('bcNombre'), bcClub=document.getElementById('bcClub'), bcPos=document.getElementById('bcPos'),

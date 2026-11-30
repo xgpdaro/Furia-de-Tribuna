@@ -102,19 +102,17 @@
   /* v81 — los NUEVE elegibles del selector (mismo orden). `original` = los seis referentes de la batalla acordada.
      En la pelea siempre hay 6 referentes argentinos: el elegido (jugador) + 5 originales sin duplicar. Si el elegido es William o
      Alan, entra él y se completan 5 de los originales: queda afuera Cabeza de Poronga (último original del selector y segundo de Boca). */
-  const REFERENTES = [
+  const REFERENTES = [   // v335: orden pedido por Darío (también define quiénes entran a ayudar: los 4 siguientes al elegido en esta lista)
     { id: 'pistola_gamez', nombre: 'Pistola Gamez', club: 'Vélez', item: 'carton_vino', original: true },
+    { id: 'corea', nombre: 'Corea', club: 'Peronista de Lugano', item: 'choripan' },   // su recuperación dibujada: choripán
     { id: 'abuelo', nombre: 'El Abuelo', club: 'Boca', item: 'choripan', original: true },
-    { id: 'el_gallego', nombre: 'El Gallego', club: 'Independiente', item: 'fernet', original: true },
-    { id: 'cacho', nombre: 'Cacho', club: 'Racing', item: 'hamburguesa', original: true },
     { id: 'matute', nombre: 'Matute', club: 'River', item: 'damajuana', original: true },
-    { id: 'cdp', nombre: 'Cabeza de Poronga', club: 'Boca', item: 'choripan', original: true },
-    // v137 — se retiraron de ESTE modo William, Alan y El Chivo (siguen en sus clubes y en la campaña) y entraron Muchinga y Manzanita
+    { id: 'el_gallego', nombre: 'El Gallego', club: 'Independiente', item: 'fernet', original: true },
     { id: 'muchinga_chacarita', nombre: 'Muchinga', club: 'Chacarita', item: 'vino' },   // su recuperación de Chacarita: vino de cartón
-    { id: 'manzanita', nombre: 'Manzanita', club: 'Boca', item: 'choripan' },            // su recuperación de Boca: choripán
-    // v333 — pedido de Darío: Corea (en este modo figura como «Peronista», no Boca) y El Gordo Cadena (Morón)
-    { id: 'corea', nombre: 'Corea', club: 'Peronista de Lugano', item: 'choripan' },              // su recuperación dibujada: choripán
-    { id: 'el_gordo_cadena', nombre: 'El Gordo Cadena', club: 'Morón', item: 'damajuana' }   // Morón = damajuana
+    { id: 'cacho', nombre: 'Cacho', club: 'Racing', item: 'hamburguesa', original: true },
+    { id: 'cdp', nombre: 'Cabeza de Poronga', club: 'Boca', item: 'choripan', original: true },
+    { id: 'el_gordo_cadena', nombre: 'El Gordo Cadena', club: 'Morón', item: 'damajuana' },   // Morón = damajuana
+    { id: 'manzanita', nombre: 'Manzanita', club: 'Boca y de Lugano', item: 'choripan' }   // su recuperación de Boca: choripán
   ];
   const FUERA_SI_EXTRA = 'cdp';
   const CLAVE_SEL = 'batallaCampal.selectedReferentId';
