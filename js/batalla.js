@@ -1330,18 +1330,12 @@
     // centro: logo y contadores (sobrevivientes / total)
     const cx = PANT.w / 2;
     if (imgLogo) { const lw = 200, lh = lw * imgLogo.height / imgLogo.width; g.drawImage(imgLogo, cx - lw / 2, 8, lw, lh); }
-    // v84: por equipo, supervivientes totales (activos + ingresando + reserva) · en cancha (máx. 10) · en reserva
+    // v339: solo cuántos ARGENTINOS e INGLESES quedan (pedido de Darío: el resto del tablero, afuera)
     const yC = 120;
-    g.fillStyle = ID.carbonA(0.7); g.fillRect(cx - 560, yC - 32, 1120, 100);
+    g.fillStyle = ID.carbonA(0.7); g.fillRect(cx - 330, yC - 32, 660, 46);
     texto(`ARGENTINA ${vivos.ARG}/${totales.ARG}`, cx - 20, yC, 28, '#8fd0ff', 'right');
     texto('·', cx, yC, 28, ID.hueso, 'center');
     texto(`${vivos.ING}/${totales.ING} INGLATERRA`, cx + 20, yC, 28, '#ff8f8f', 'left');
-    const cm = f => { let a = 0, r = 0, ref = 0; for (const e of entidades) { if (e.faccion !== f || e.contado) continue;
-        if (e.clase === 'npc' && !e.jefeH) { if (e.fase === 'activo' || e.fase === 'ingresando') a++; else if (e.fase === 'reserva') r++; } else ref++; } return { a, r, ref }; };
-    const cA = cm('ARG'), cI = cm('ING');
-    texto(`Comunes ${cA.a + cA.r}/${COMPOSICION.comunesARG} (${cA.a} en cancha · ${cA.r} en reserva) · Referentes ${cA.ref}/${COMPOSICION.referentes}`, cx - 20, yC + 32, 16, '#cfe8ff', 'right');
-    texto(`Comunes ${cI.a + cI.r}/${COMPOSICION.comunesING} (${cI.a} en cancha · ${cI.r} en reserva) · Referentes ${cI.ref}/${JEFES_ING.length}`, cx + 20, yC + 32, 16, '#ffd0d0', 'left');
-    texto(`Hooligans abatidos ${bajasComunesING}/${COMPOSICION.comunesING} · Referentes ingleses vencidos ${entidades.filter(x => x.jefeH && x.contado).length}/${JEFES_ING.length}`, cx, yC + 60, 16, '#ffd0d0', 'center');   // v164
     if (espectador && estado === 'jugando') { g.fillStyle = ID.carbonA(0.7); g.fillRect(cx - 360, PANT.h - 92, 720, 56);
       texto(`${INFO_J.nombre.toUpperCase()} QUEDÓ FUERA · MIRANDO LA BATALLA · ESC: salir`, cx, PANT.h - 54, 24, ID.doradoClaro, 'center'); }
     texto('BATALLA CAMPAL · PRUEBA', PANT.w - 40, 54, 22, ID.dorado, 'right');
