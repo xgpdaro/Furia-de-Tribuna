@@ -1082,6 +1082,15 @@
     e.ult8 = tiempo; const gy = dy / 0.62;
     e.paso8 = (e.paso8 || 0) + Math.hypot(dx, gy) / escalaEn(e.y);
     e.dir8 = DIR8_REF[((Math.round(Math.atan2(gy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+    // v338 — rumbo CON HISTÉRESIS para los hooligans de 8 direcciones (como los barras de River): vector suavizado y cambia recién a
+    // más de 30° del centro del rumbo actual (las correcciones chicas y los empujones no lo hacen parpadear); tras frenar, toma el nuevo.
+    if (e.hool) {
+      const n = Math.hypot(dx, gy) || 1, ux = dx / n, uy = gy / n, idx = (x, y) => ((Math.round(Math.atan2(y, x) / (Math.PI / 4)) % 8) + 8) % 8;
+      if (e.paso8 <= Math.hypot(dx, gy) / escalaEn(e.y) + 1e-6 || e.h8d == null) { e.h8x = ux; e.h8y = uy; e.h8d = idx(ux, uy); }
+      else { e.h8x += (ux - e.h8x) * 0.35; e.h8y += (uy - e.h8y) * 0.35; const ang = Math.atan2(e.h8y, e.h8x) * 180 / Math.PI;
+        let dif = Math.abs(ang - e.h8d * 45) % 360; if (dif > 180) dif = 360 - dif; if (dif > 30) e.h8d = idx(e.h8x, e.h8y); }
+      e.dir8h = DIR8_REF[e.h8d];
+    }
   }
   function frameRef(e, A) {
     const an = A.def.anim;
@@ -1186,7 +1195,14 @@
       return an.quieto[lado];
     }
     if (e.st === 'bloquear') return an.bloqueo[lado];
-    if (e.st === 'acercarse' || e.st === 'ajustar' || e.fase === 'ingresando') {
+    const anda = e.st === 'acercarse' || e.st === 'ajustar' || e.fase === 'ingresando';
+    if (an.camina8) {   // v338: caminata en 8 direcciones (12 comunes): por distancia, fase común; quieto o frenado → guardia
+      const reciente = tiempo - (e.ult8 ?? -9) < 0.15;
+      if (anda && reciente && e.dir8h && an.camina8[e.dir8h]) { const L = an.camina8[e.dir8h], c = A.ciclo8 || 248; return L[Math.floor(((e.paso8 || 0) % c) / c * L.length) % L.length]; }
+      if (!anda && tiempo - (e.ult8 ?? -9) < 0.5 && (e.dir8h === 'S' || e.dir8h === 'N')) return e.dir8h === 'S' ? an.quietoFrente : an.quietoEspalda;   // frena mirando hacia donde caminaba
+      if (anda) return an.quieto[lado];
+    }
+    if (anda) {
       const s = escalaEn(e.y), vert = !!e.ejeV;
       if (vert) { const L = (e.my || 0) > 0 ? an.caminaFrente : an.caminaEspalda; return L[Math.floor(e.recorrido / (A.zancada * s)) % L.length]; }
       const L = e.face < 0 ? an.caminaIzq : an.caminaDer; return L[Math.floor(e.recorrido / (A.zancadaLado * s)) % L.length];
