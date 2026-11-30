@@ -11,11 +11,12 @@
     factorDanio: 1,                               // v323: daño completo (pedido de Darío: romperlo en el menor tiempo posible)
     puntos: { completo: 1000, porSegundo: 20 },
     vida: { tr: 12, pt: 13, pd: 15, rt: 10, rd: 10, fr: 14, ca: 12, su: 14 },
-    /* v323 — SECTORES (pedido de Darío): el golpe ya no apunta a una de las 8 partes. Cuenta el LADO del auto donde cae (atrás o
-       adelante, frontera = borde entre las dos puertas) y rompe sus partes EN ORDEN; lo que sobra pasa a la siguiente. Con ese lado
-       roto, el golpe va al chasis (parabrisas y sirena) y, si eso también está roto, al otro lado. Ningún golpe que toque el auto se pierde. */
+    /* v324 — SECTORES (pedido de Darío). El golpe cuenta por el LADO del auto donde cae (a cualquier altura) y rompe SOLO las partes
+       de ese sector, en orden; lo que sobra pasa a la siguiente DEL MISMO sector, nunca a otro. Sector roto = ahí ya no pasa nada.
+       El chasis (parabrisas y sirena) recién se puede romper con los dos sectores rotos, y solo pegándole al CENTRO del auto. */
     sectores: { atras: ['tr', 'rt', 'pt'], adelante: ['fr', 'ca', 'rd', 'pd'], chasis: ['su'] },
-    fronteraSector: 548,                          // x del lienzo del auto: < atrás · ≥ adelante
+    fronteraSector: 548,                          // x del lienzo del auto: < atrás · ≥ adelante (borde entre las dos puertas)
+    centro: [640, 1100],                          // x del lienzo del auto: el medio (parabrisas), único lugar que rompe el chasis
     radioContacto: 7,                             // celdas de grilla (6 px del lienzo c/u) alrededor del punto de contacto
     profundidad: 110                              // px del mundo: distancia máxima entre los pies y la línea del auto
   };
@@ -62,8 +63,7 @@
     if (ataqueId != null && P.ataques.has(ataqueId)) { P.repetidos++; return { tipo: 'repetido' }; }
     if (ataqueId != null) P.ataques.add(ataqueId);
     if (!sector) { P.aire++; P.registro.push({ ataqueId, boton, tipo: 'aire' }); return { tipo: 'aire' }; }
-    const S = cfg.sectores, otro = sector === 'atras' ? 'adelante' : 'atras';
-    const cadena = [...S[sector], ...S.chasis, ...S[otro]].filter(z => P.zonas[z].vida > 0);
+    const cadena = (cfg.sectores[sector] || []).filter(z => P.zonas[z].vida > 0);   // solo las partes de ESE sector
     let resto = (cfg.danio[boton] || 0) * (cfg.factorDanio || 1); const cambios = []; let total = 0;
     for (const z of cadena) {
       if (resto <= 1e-9) break;
@@ -71,12 +71,13 @@
       Z.vida = +(Z.vida - d).toFixed(4); Z.golpes++; resto = +(resto - d).toFixed(4); total += d; Z.estado = estadoVisual(Z);
       cambios.push({ zona: z, danio: d, de, a: Z.estado, zonaDestruida: Z.vida <= 0 });
     }
-    if (!cambios.length) { P.agotados++; return { tipo: 'agotada' }; }
+    if (!cambios.length) { P.agotados++; P.registro.push({ ataqueId, boton, sector, tipo: 'agotada' }); return { tipo: 'agotada', sector }; }
     P.validos++;
     const completo = destruido(P); if (completo) { P.fin = 'completo'; P.congelado = P.restante; }
     P.registro.push({ ataqueId, boton, sector, tipo: 'danio', danio: total, cambios: cambios.map(c => c.zona) });
     return { tipo: 'danio', sector, zona: cambios[0].zona, danio: total, cambios, completo };
   }
+  const sectorRoto = (P, sector, cfg = CONFIG) => cfg.sectores[sector].every(z => P.zonas[z].vida <= 0);
   // Avanza el reloj (solo mientras se juega). Devuelve true si se agotó en este paso.
   function avanzar(P, dt) {
     if (P.fin) return false;
@@ -103,5 +104,5 @@
     }
     return mejor;
   }
-  global.BonusYuta = { CONFIG, ORDEN, nuevaPartida, estadoVisual, golpe, golpeSector, avanzar, resultado, porcentaje, vidaTotal, destruido, zonaEnGrilla };
+  global.BonusYuta = { CONFIG, ORDEN, nuevaPartida, estadoVisual, golpe, golpeSector, sectorRoto, avanzar, resultado, porcentaje, vidaTotal, destruido, zonaEnGrilla };
 })(typeof window !== 'undefined' ? window : globalThis);

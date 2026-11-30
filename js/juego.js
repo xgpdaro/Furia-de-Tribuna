@@ -796,7 +796,9 @@
     const frente = p.y - lineaAuto(p.x); if (frente > BY.CONFIG.profundidad * escalaEn(p.y) / 1.25) return { sector: null, motivo: 'lejos del auto' };
     const cx = (c.x - AUTO.ox) / AUTO.E, margen = BY.CONFIG.radioContacto * BYD.grilla.paso;
     if (cx < 20 - margen || cx > 1720 + margen) return { sector: null, cx, motivo: 'al aire' };
-    return { sector: cx < BY.CONFIG.fronteraSector ? 'atras' : 'adelante', cx };
+    const C = BY.CONFIG, P = bonus.P, lados = BY.sectorRoto(P, 'atras') && BY.sectorRoto(P, 'adelante');
+    if (lados && cx >= C.centro[0] && cx <= C.centro[1]) return { sector: 'chasis', cx };   // v324: el chasis, solo al final y en el medio
+    return { sector: cx < C.fronteraSector ? 'atras' : 'adelante', cx };
   }
   function bonusConectar() {
     const B = bonus, p = jugador; if (!B || B.fase !== 'juego') return;
@@ -918,7 +920,7 @@
   }
   /* v323 — HUMO Y VAPOR DEL MOTOR: al quedar destruido el patrullero sale humo del hueco del capó (sube, se agranda y se desvanece)
      mientras se ve el auto roto. Dibujado por el juego (sin imágenes). */
-  const HUMO = { zona: [980, 1460, 385, 455], porSeg: 34, vida: 3.4 };   // x0, x1, y0, y1 del lienzo (motor a la vista)
+  const HUMO = { zona: [980, 1460, 385, 455], porSeg: 17, vida: 3.4 };   // v324: la mitad de humo   // x0, x1, y0, y1 del lienzo (motor a la vista)
   function actualizarHumo(dt) {
     const B = bonus; if (!B.humo) B.humo = [];
     if (B.P && B.P.fin === 'completo') {
@@ -1059,7 +1061,7 @@
       velo(0.55);
       texto('BONUS YUTA', MUNDO.w / 2, 330, 110, ID.dorado, 'center');
       texto(`Hacé pedazos el patrullero en ${BY.CONFIG.duracion} segundos`, MUNDO.w / 2, 410, 36, ID.hueso, 'center');
-      texto('J piña · K patada · pegale atrás o adelante: se rompe solo, parte por parte', MUNDO.w / 2, 470, 26, ID.huesoSuave, 'center');
+      texto('J piña · K patada · rompé la parte de atrás y la de adelante; al final, pegale al medio', MUNDO.w / 2, 470, 26, ID.huesoSuave, 'center');
       texto('ENTER: empezar', MUNDO.w / 2, 540, 28, ID.doradoClaro, 'center');
     }
     if (B.fase === 'resultado') dibujarResultadoBonus();
@@ -1088,7 +1090,8 @@
       else { const [[ex, ey], [rx, ry]] = Zd.elipse, p = mundo(ex, ey); g.ellipse(p.x, p.y, rx * AUTO.E, ry * AUTO.E, 0, 0, 7); c = p; }
       g.stroke(); texto(`${z.toUpperCase()} ${Math.max(0, Z.vida)}/${Z.max}`, c.x, c.y, 16, col[z], 'center');
     }
-    { const a = mundo(BY.CONFIG.fronteraSector, 60), b = mundo(BY.CONFIG.fronteraSector, 880); g.strokeStyle = '#ffeb3b'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); texto('ATRÁS', a.x - 70, a.y + 20, 18, '#ffeb3b', 'center'); texto('ADELANTE', a.x + 80, a.y + 20, 18, '#ffeb3b', 'center'); g.lineWidth = 2; }
+    { const a = mundo(BY.CONFIG.fronteraSector, 60), b = mundo(BY.CONFIG.fronteraSector, 880); g.strokeStyle = '#ffeb3b'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); texto('ATRÁS', a.x - 70, a.y + 20, 18, '#ffeb3b', 'center'); texto('ADELANTE', a.x + 80, a.y + 20, 18, '#ffeb3b', 'center');
+      const c0 = mundo(BY.CONFIG.centro[0], 120), c1 = mundo(BY.CONFIG.centro[1], 120); g.fillStyle = 'rgba(79,195,255,0.12)'; g.fillRect(c0.x, c0.y, c1.x - c0.x, 420); texto('CENTRO (al final)', (c0.x + c1.x) / 2, c0.y - 8, 16, '#4fc3ff', 'center'); g.lineWidth = 2; }
     g.strokeStyle = '#fff'; g.setLineDash([6, 6]); g.beginPath(); BYD.piso.forEach(([x, y], i) => { const p = mundo(x, y); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.stroke(); g.setLineDash([]);
     const u = B.ultimo; if (u && tiempo - u.t < 1.5) { g.fillStyle = u.zona ? '#ffeb3b' : '#ff5252'; g.beginPath(); g.arc(u.x, u.y, 7, 0, 7); g.fill(); texto(`${u.boton} ${u.zona || u.motivo || u.tipo}`, u.x, u.y - 14, 16, '#fff', 'center'); }
     g.restore();
