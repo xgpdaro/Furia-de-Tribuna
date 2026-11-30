@@ -1331,11 +1331,13 @@
     const cx = PANT.w / 2;
     if (imgLogo) { const lw = 200, lh = lw * imgLogo.height / imgLogo.width; g.drawImage(imgLogo, cx - lw / 2, 8, lw, lh); }
     // v339: solo cuántos ARGENTINOS e INGLESES quedan (pedido de Darío: el resto del tablero, afuera)
-    const yC = 120;
-    g.fillStyle = ID.carbonA(0.7); g.fillRect(cx - 330, yC - 32, 660, 46);
-    texto(`ARGENTINA ${vivos.ARG}/${totales.ARG}`, cx - 20, yC, 28, '#8fd0ff', 'right');
+    // v341: más abajo (no se pisa con el % de la barra) y el fondo se mide con el texto, así lo tapa entero
+    const yC = 150, tA = `ARGENTINA ${vivos.ARG}/${totales.ARG}`, tI = `${vivos.ING}/${totales.ING} INGLATERRA`;
+    g.font = 'bold 28px Verdana, sans-serif'; const mA = Math.max(g.measureText(tA).width, g.measureText(tI).width) + 20 + 26;
+    g.fillStyle = ID.carbonA(0.7); g.fillRect(cx - mA, yC - 34, 2 * mA, 48);
+    texto(tA, cx - 20, yC, 28, '#8fd0ff', 'right');
     texto('·', cx, yC, 28, ID.hueso, 'center');
-    texto(`${vivos.ING}/${totales.ING} INGLATERRA`, cx + 20, yC, 28, '#ff8f8f', 'left');
+    texto(tI, cx + 20, yC, 28, '#ff8f8f', 'left');
     if (espectador && estado === 'jugando') { g.fillStyle = ID.carbonA(0.7); g.fillRect(cx - 360, PANT.h - 92, 720, 56);
       texto(`${INFO_J.nombre.toUpperCase()} QUEDÓ FUERA · MIRANDO LA BATALLA · ESC: salir`, cx, PANT.h - 54, 24, ID.doradoClaro, 'center'); }
     texto('BATALLA CAMPAL · PRUEBA', PANT.w - 40, 54, 22, ID.dorado, 'right');
