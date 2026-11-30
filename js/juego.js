@@ -464,6 +464,7 @@
     poderCargaInicioNivel = poderCarga;
     nivel = n; usarNivel(n);
     jugador = nuevoJugador(); enemigos = []; objetivoHUD = null; efectos = []; oleada = 0;
+    if (partida === 'reintento') jugador.levantaHasta = tiempo + 0.9;   // v336: tras perder, el referente arranca levantándose (si tiene la pose)
     // v31: las camadas se arman completas acá (cantidad exacta, sin pares incompatibles) y quedan guardadas en la cola:
     // no se vuelven a sortear al dibujar. Mismo camino para campaña, entrada directa y reintento.
     cola = colaNueva;                                    // v45: sorteada en prepararNivel (sus recursos ya están cargados)
@@ -1242,7 +1243,7 @@
     const p = jugador;
     const combinacion = teclas.has('j') && atrasApretada(p);
     if (p.st === 'defensa') {
-      if (!combinacion) { p.st = 'quieto'; p.t = 0; }  // al soltar, sale de defensa
+      if (!combinacion) { p.st = 'quieto'; p.t = 0; p.salidaDef = tiempo; }  // al soltar, sale de defensa (v336: con su salida de bloqueo, si la tiene)
       return p.st === 'defensa';
     }
     if (combinacion && libre(p)) {                    // solo cuando el estado de combate lo permite (no cancela un golpe comprometido)
@@ -2406,7 +2407,8 @@
     }
     if (estado === 'conteo' && an.quietoFrente) return an.quietoFrente[0];   // v39: de frente (guardia frontal) mientras cuenta
     if (estado === 'superado' || estado === 'final') return an.victoria[0];
-    if (ent.st === 'ko') return an.koCaida && ent.t < 0.45 ? an.koCaida[0] : an.ko[0];   // v58: con caída dibujada (El Gallego): cae y queda tendido
+    if (ent.st === 'ko') return an.koCaida && ent.t < 0.45 ? an.koCaida[Math.min(an.koCaida.length - 1, Math.floor(ent.t / 0.45 * an.koCaida.length))] : an.ko[0];   // v58: cae y queda tendido · v336: caída → ko → tendido (si trae las dos)
+    if (ent.levantaHasta && tiempo < ent.levantaHasta && an.levantarse) return an.levantarse[0];   // v336: al reintentar tras perder, arranca levantándose
     if (ent.st === 'dolor') {
       const ts = A.def.tiempos && A.def.tiempos.dolor;
       if (!ts || an.dolor.length < 2) return an.dolor[0];
@@ -2422,7 +2424,8 @@
     }
     if (ent.st === 'ataque' && an[ent.tecnica + 'Seq']) {   // v83: A → B → la de siempre
       const id = an[ent.tecnica + 'Seq'][(ent.paso || 0) % an[ent.tecnica + 'Seq'].length], FG = A.def.fasesGolpe && A.def.fasesGolpe[id];
-      if (FG) { if (ent.t < TIEMPO.ataque * 0.30) return FG[0]; if (ent.t > TIEMPO.ataque * 0.73) return FG[1]; }   // v307: preparación → impacto → recuperación (solo dibujo)
+      const ladoOk = f => { if (!A.def.salidaSoloLado) return true; const m = A.def.frames[f], P = A.def.pares || {}; return !m || (m.mira !== 'der' && m.mira !== 'izq') || P[f] || Object.values(P).includes(f) || (m.mira === 'der') === (ent.face > 0); };   // v336: Pistola: un cuadro de un solo lado no se espeja (remera)
+      if (FG) { if (ent.t < TIEMPO.ataque * 0.30 && ladoOk(FG[0])) return FG[0]; if (ent.t > TIEMPO.ataque * 0.73 && ladoOk(FG[1])) return FG[1]; }   // v307: preparación → impacto → recuperación (solo dibujo)
       return id;
     }
     if (ent.st === 'ataque') return (ent.variante === 'der' && an[ent.tecnica + 'Der']) ? an[ent.tecnica + 'Der'][0] : an[ent.tecnica][0];   // v43: 3.er golpe = derecha
@@ -2445,7 +2448,15 @@
     }
     if (ent.rumbo === 'abajo') return an.quietoFrente[0];
     if (ent.rumbo === 'arriba') return an.quietoEspalda[0];
+    if (salidaBloqueoVale(ent, A)) return an.salidaBloqueo[0];   // v336: vuelta a guardia al soltar la defensa
     return an.quieto[0];
+  }
+  // v336 — SALIDA DE BLOQUEO: 0,16 s después de soltar la defensa, con su dibujo (solo del lado al que mira: no se espeja, así un
+  // objeto en la mano —la remera de Pistola— no cambia de mano)
+  const SALIDA_BLOQUEO = 0.16;
+  function salidaBloqueoVale(ent, A) {
+    const an = A.def.anim; if (!an.salidaBloqueo || ent.st !== 'quieto' || !(tiempo - (ent.salidaDef ?? -9) < SALIDA_BLOQUEO)) return false;
+    const m = A.def.frames[an.salidaBloqueo[0]]; return !!m && (!A.def.salidaSoloLado || (m.mira === 'der' ? ent.face > 0 : m.mira === 'izq' ? ent.face < 0 : true));   // salidaSoloLado: no se espeja (Pistola)
   }
 
   const faltasAvisadas = new Set();

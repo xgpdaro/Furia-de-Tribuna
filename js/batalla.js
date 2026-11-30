@@ -308,6 +308,7 @@
   }
   const jefeEnCancha = () => entidades.some(x => x.jefeH && (x.fase === 'activo' || x.fase === 'ingresando'));
   function crearPartida() {
+    const veniaDeCaer = !!(jugador && (jugador.st === 'ko' || jugador.st === 'fuera'));   // v336: revancha después de caer → se levanta
     partidaN++; cortarPoder();
     entidades = []; efectos = []; dama = null; damaArmada = true; poderCarga = 0; resultado = null; pausado = false; teclas.clear();
     bajasContadas = 0; tiempo = 0; estadoT = 0; registroGolpes.length = 0;
@@ -322,6 +323,7 @@
       luch: new C.Luchador({ nombreHUD: INFO_J.nombre, referente: refPorId(refJugadorId), vidaMax: R.BALANCE.vidaBaseJugador, esJugador: true }),
       seq: { A: 0, B: 0 }, finAtaque: { A: -Infinity, B: -Infinity }, buffer: null, jPendiente: null, giroPendiente: null, tecnica: null, variante: null, extra: 1, ataqueId: 0 });
     entidades.push(jugador);
+    if (veniaDeCaer) jugador.levantaHasta = 0.9;   // v336: tiempo vuelve a 0 en cada partida
     const npc = (f, i, arte, nombre) => nuevaEntidad({ id: `${f}-N-${String(i + 1).padStart(3, '0')}`, faccion: f, clase: 'npc', arte, nombre, face: f === 'ARG' ? 1 : -1,
       luch: new C.Luchador({ nombreHUD: nombre, vidaMax: stNpc.vida }), golpes: { pina: stNpc.pina, patada: stNpc.patada } });
     const racing = [...Array(COMPOSICION.racing)].map((_, i) => npc('ARG', i, RACING[i % RACING.length], `Racing ${i + 1}`));
@@ -871,7 +873,7 @@
     if (p.st === 'dolor') { if (p.t > TIEMPO.dolorJugador) { p.st = 'quieto'; p.t = 0; } else return; }
     // defensa: mantener J + ATRÁS
     const combinacion = teclas.has('j') && atras(p);
-    if (p.st === 'defensa') { if (!combinacion) { p.st = 'quieto'; p.t = 0; } else return; }
+    if (p.st === 'defensa') { if (!combinacion) { p.st = 'quieto'; p.t = 0; p.salidaDef = tiempo; } else return; }   // v336: salida de bloqueo
     else if (combinacion && libre(p)) { p.st = 'defensa'; p.t = 0; p.jPendiente = null; p.giroPendiente = null; return; }
     if (p.jPendiente !== null && tiempo - p.jPendiente >= TOL) { p.jPendiente = null; boton('A'); }
     if (p.giroPendiente && tiempo - p.giroPendiente.t >= TOL) p.giroPendiente = null;
@@ -1088,7 +1090,8 @@
       if (i === 2 && an.damajuana.length > 3) { const fr = (A.def.tiempos && A.def.tiempos.tomar) || 0.5; return an.damajuana[e.t < T.recoger + T.sostener + T.beber * fr ? 2 : 3]; }
       return an.damajuana[i];
     }
-    if (e.st === 'ko' || e.st === 'fuera') return an.koCaida && e.t < 0.45 && e.st === 'ko' ? an.koCaida[0] : an.ko[0];
+    if (e.st === 'ko' || e.st === 'fuera') return an.koCaida && e.t < 0.45 && e.st === 'ko' ? an.koCaida[Math.min(an.koCaida.length - 1, Math.floor(e.t / 0.45 * an.koCaida.length))] : an.ko[0];   // v336: caída → ko → tendido
+    if (e.levantaHasta && tiempo < e.levantaHasta && an.levantarse) return an.levantarse[0];   // v336: revancha tras caer: arranca levantándose
     if (e.st === 'dolor') {
       const ts = A.def.tiempos && A.def.tiempos.dolor; if (!ts || an.dolor.length < 2) return an.dolor[0];
       let acc = 0; for (let i = 0; i < an.dolor.length; i++) { acc += ts[i] || 0; if (e.t < acc) return an.dolor[i]; } return an.dolor[an.dolor.length - 1];
@@ -1096,7 +1099,8 @@
     if (e.st === 'poder') { const P = poderActivo && poderActivo.pres, l = an.poder; if (!l || !P) return an.quieto[0]; const fase = P.poses.find(x => poderActivo.t < x.hasta) || P.poses[P.poses.length - 1]; return l[fase.pose] || an.quieto[0]; }
     if (e.st === 'ataque' && an[e.tecnica + 'Seq']) {   // v83
       const id = an[e.tecnica + 'Seq'][(e.paso || 0) % an[e.tecnica + 'Seq'].length], FG = A.def.fasesGolpe && A.def.fasesGolpe[id];
-      if (FG) { if (e.t < TIEMPO.ataque * 0.30) return FG[0]; if (e.t > TIEMPO.ataque * 0.73) return FG[1]; }   // v307: preparación → impacto → recuperación
+      const ladoOk = f => { if (!A.def.salidaSoloLado) return true; const m = A.def.frames[f], P = A.def.pares || {}; return !m || (m.mira !== 'der' && m.mira !== 'izq') || P[f] || Object.values(P).includes(f) || (m.mira === 'der') === (e.face > 0); };   // v336: Pistola: un cuadro de un solo lado no se espeja (remera)
+      if (FG) { if (e.t < TIEMPO.ataque * 0.30 && ladoOk(FG[0])) return FG[0]; if (e.t > TIEMPO.ataque * 0.73 && ladoOk(FG[1])) return FG[1]; }   // v307: preparación → impacto → recuperación
       return id;
     }
     if (e.st === 'ataque') return (e.variante === 'der' && an[e.tecnica + 'Der']) ? an[e.tecnica + 'Der'][0] : an[e.tecnica][0];
@@ -1119,6 +1123,9 @@
     }
     if (e === jugador && e.rumbo === 'abajo' && e.st === 'quieto') return an.quietoFrente[0];
     if (e === jugador && e.rumbo === 'arriba' && e.st === 'quieto') return an.quietoEspalda[0];
+    if (e === jugador && e.st === 'quieto' && an.salidaBloqueo && tiempo - (e.salidaDef ?? -9) < 0.16) {   // v336: vuelta a guardia al soltar la defensa
+      const m = A.def.frames[an.salidaBloqueo[0]]; if (m && (!A.def.salidaSoloLado || (m.mira === 'der' ? e.face > 0 : m.mira === 'izq' ? e.face < 0 : true))) return an.salidaBloqueo[0];
+    }
     return an.quieto[0];
   }
   const sombra = (e, alpha, ancho = 30) => { if (perf.sinSombras) return; const f = relCerca(e.y); g.save(); g.globalAlpha = 0.33 * alpha; g.fillStyle = '#000'; g.beginPath(); g.ellipse(e.x, e.y, ancho * f, 6 * f, 0, 0, 7); g.fill(); g.restore(); };
