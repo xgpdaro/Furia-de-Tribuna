@@ -25,14 +25,14 @@
     2:  [{ src: 'nivel_2.mp4', tipo: 'audio/mp4', ganancia: 1.00 }],   // -17.5
     3:  [{ src: 'nivel_3.mp4', tipo: 'audio/mp4', ganancia: 0.99 }],   // -17.1
     4:  [{ src: 'nivel_4.mp4', tipo: 'audio/mp4', ganancia: 0.93 }],   // -16.4
-    5:  [{ src: 'nivel_5.mp4', tipo: 'audio/mp4', ganancia: 0.97 }],   // -16.7
+    5:  [{ src: 'nivel_5_barricada_policial.m4a', tipo: 'audio/mp4', ganancia: 0.78 }],   // v325: «Barricada policial» desde el 0:04 (m4a aportado, cortado sin recodificar, sin el silencio final) · -14.9 · en loop (antes nivel_5.mp4)
     6:  [{ src: 'nivel_6.mp4', tipo: 'audio/mp4', ganancia: 0.94 }],   // -16.5
     7:  [{ src: 'nivel_7_compatible.mp4', tipo: 'audio/mp4', ganancia: 0.41 }], // -9.2 (copia MP3 · v104: se quitó el .ogg duplicado para hacer lugar en la versión web)
     8:  [{ src: 'nivel_8.mp4', tipo: 'audio/mp4', ganancia: 0.39 }],   // -8.7
     9:  [{ src: 'nivel_9.mp4', tipo: 'audio/mp4', ganancia: 0.68 }],   // -13.7
     10: [{ src: 'nivel_10.mp4', tipo: 'audio/mp4', ganancia: 0.32 }],   // -7.1
-    // v322: BONUS YUTA — «Barricada policial» (m4a aportado, cortado sin recodificar: arranca en el 3,8 s del original, donde empieza el sonido, y sin los 4 s de silencio del final → 1:10). -14,8 LUFS → 0,78. EN LOOP.
-    bonus_yuta: [{ src: 'bonus_yuta_barricada_policial_v3.m4a', tipo: 'audio/mp4', ganancia: 0.78 }],
+    // v325: BONUS YUTA — «Nunca seré policía» del 0:55 al 2:12 (m4a aportado, cortado sin recodificar, 1:17). -6,2 LUFS → 0,29. SIN loop: suena una vez.
+    bonus_yuta: [{ src: 'bonus_yuta_nunca_sere_policia.m4a', tipo: 'audio/mp4', ganancia: 0.29, sinLoop: true }],
     // v68: galpón TROFEOS DE GUERRA — «Sangre maleva» (De Angelis / Larroca), archivo aportado. -20.1 LUFS → ganancia 1 (tope).
     //      M4A original primero; si el navegador no lo reproduce, copia MP3 convertida desde ese mismo archivo.
     galpon: [{ ruta: 'assets/audio/menus/galpon_sangre_maleva.mp4', tipo: 'audio/mp4', ganancia: 1.00 }],   // v104: solo la copia MP3 (el .mp4 duplicado se quitó por espacio)
