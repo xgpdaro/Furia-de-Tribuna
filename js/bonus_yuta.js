@@ -16,7 +16,9 @@
        de ese sector, en orden; lo que sobra pasa a la siguiente DEL MISMO sector, nunca a otro. Sector roto = ahí ya no pasa nada.
        El chasis (parabrisas y sirena) recién se puede romper con los dos sectores rotos, y solo pegándole al CENTRO del auto. */
     sectores: { atras: ['tr', 'rt', 'pt'], adelante: ['fr', 'ca', 'rd', 'pd'], chasis: ['su'] },
-    fronteraSector: 548,                          // x del lienzo del auto: < atrás · ≥ adelante (borde entre las dos puertas)
+    fronteraSector: 548,                          // x del lienzo del auto: < atrás · ≥ adelante (borde entre las dos puertas). v327: se mide en el CUERPO del referente
+    // v327: x (lienzo) de cada parte para romper primero la MÁS CERCANA al golpe dentro de su sector
+    xParte: { tr: 110, rt: 262, pt: 430, pd: 670, rd: 960, ca: 1230, fr: 1560, su: 990 },
     centro: [560, 1350],                          // v326: x del lienzo del auto: el medio (puertas, techo y parabrisas), único lugar que rompe el chasis
     radioContacto: 7,                             // celdas de grilla (6 px del lienzo c/u) alrededor del punto de contacto
     profundidad: 110                              // px del mundo: distancia máxima entre los pies y la línea del auto
@@ -59,12 +61,13 @@
     return { tipo: 'danio', zona, danio: d, de, a: Z.estado, zonaDestruida: Z.vida <= 0, completo };
   }
   // v323: golpe a un SECTOR (atrás / adelante). Reparte el daño en orden por las partes vivas; devuelve cada cambio de estado.
-  function golpeSector(P, { ataqueId, boton, sector }, cfg = CONFIG) {
+  function golpeSector(P, { ataqueId, boton, sector, cx }, cfg = CONFIG) {
     if (P.fin) return { tipo: 'cerrado' };
     if (ataqueId != null && P.ataques.has(ataqueId)) { P.repetidos++; return { tipo: 'repetido' }; }
     if (ataqueId != null) P.ataques.add(ataqueId);
     if (!sector) { P.aire++; P.registro.push({ ataqueId, boton, tipo: 'aire' }); return { tipo: 'aire' }; }
-    const cadena = (cfg.sectores[sector] || []).filter(z => P.zonas[z].vida > 0);   // solo las partes de ESE sector
+    let cadena = (cfg.sectores[sector] || []).filter(z => P.zonas[z].vida > 0);   // solo las partes de ESE sector
+    if (cx != null && cfg.xParte) cadena = cadena.map((z, i) => [z, Math.abs(cfg.xParte[z] - cx), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);   // v327: la más cercana primero
     let resto = (cfg.danio[boton] || 0) * (cfg.factorDanio || 1); const cambios = []; let total = 0;
     for (const z of cadena) {
       if (resto <= 1e-9) break;

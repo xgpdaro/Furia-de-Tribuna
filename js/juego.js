@@ -799,12 +799,13 @@
     const C = BY.CONFIG, P = bonus.P, lados = BY.sectorRoto(P, 'atras') && BY.sectorRoto(P, 'adelante');
     const cuerpo = (p.x - AUTO.ox) / AUTO.E, enCentro = x => x >= C.centro[0] && x <= C.centro[1];
     if (lados && (enCentro(cx) || enCentro(cuerpo))) return { sector: 'chasis', cx };   // v324: el chasis, solo al final y en el medio (golpe o referente en el medio)
-    return { sector: cx < C.fronteraSector ? 'atras' : 'adelante', cx };
+    return { sector: cuerpo < C.fronteraSector ? 'atras' : 'adelante', cx, cuerpo };   // v327: el sector lo decide DÓNDE está parado (no hasta dónde llega el golpe)
   }
   function bonusConectar() {
     const B = bonus, p = jugador; if (!B || B.fase !== 'juego') return;
     const c = contactoGolpe(p), boton = p.botonAtaque === 'A' ? 'J' : 'K', Sc = sectorDelContacto(c, p);
-    const r = BY.golpeSector(B.P, { ataqueId: p.ataqueId, boton, sector: Sc.sector });
+    const punto = Sc.cuerpo != null ? Sc.cuerpo + (Sc.cx - Sc.cuerpo) * 0.4 : Sc.cx;   // v327: lo que tiene ENFRENTE (entre el cuerpo y el puño)
+    const r = BY.golpeSector(B.P, { ataqueId: p.ataqueId, boton, sector: Sc.sector, cx: punto });
     const Zc = { zona: r.zona || null, cx: Sc.cx, cy: null, motivo: Sc.motivo };
     B.ultimo = { x: c.x, y: c.y, cx: Zc.cx, cy: Zc.cy, cuadro: c.id, boton, sector: Sc.sector, zona: Zc.zona, tipo: r.tipo, motivo: Zc.motivo, t: tiempo };
     if (r.tipo === 'danio' || r.tipo === 'agotada') {
@@ -1091,7 +1092,7 @@
       else { const [[ex, ey], [rx, ry]] = Zd.elipse, p = mundo(ex, ey); g.ellipse(p.x, p.y, rx * AUTO.E, ry * AUTO.E, 0, 0, 7); c = p; }
       g.stroke(); texto(`${z.toUpperCase()} ${Math.max(0, Z.vida)}/${Z.max}`, c.x, c.y, 16, col[z], 'center');
     }
-    { const a = mundo(BY.CONFIG.fronteraSector, 60), b = mundo(BY.CONFIG.fronteraSector, 880); g.strokeStyle = '#ffeb3b'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); texto('ATRÁS', a.x - 70, a.y + 20, 18, '#ffeb3b', 'center'); texto('ADELANTE', a.x + 80, a.y + 20, 18, '#ffeb3b', 'center');
+    { const a = mundo(BY.CONFIG.fronteraSector, 60), b = mundo(BY.CONFIG.fronteraSector, 880); g.strokeStyle = '#ffeb3b'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); texto('ATRÁS (parado acá)', a.x - 100, a.y + 20, 18, '#ffeb3b', 'center'); texto('ADELANTE', a.x + 80, a.y + 20, 18, '#ffeb3b', 'center');
       const c0 = mundo(BY.CONFIG.centro[0], 120), c1 = mundo(BY.CONFIG.centro[1], 120); g.fillStyle = 'rgba(79,195,255,0.12)'; g.fillRect(c0.x, c0.y, c1.x - c0.x, 420); texto('CENTRO (al final)', (c0.x + c1.x) / 2, c0.y - 8, 16, '#4fc3ff', 'center'); g.lineWidth = 2; }
     g.strokeStyle = '#fff'; g.setLineDash([6, 6]); g.beginPath(); BYD.piso.forEach(([x, y], i) => { const p = mundo(x, y); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.stroke(); g.setLineDash([]);
     const u = B.ultimo; if (u && tiempo - u.t < 1.5) { g.fillStyle = u.zona ? '#ffeb3b' : '#ff5252'; g.beginPath(); g.arc(u.x, u.y, 7, 0, 7); g.fill(); texto(`${u.boton} ${u.zona || u.motivo || u.tipo}`, u.x, u.y - 14, 16, '#fff', 'center'); }
