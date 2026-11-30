@@ -162,6 +162,15 @@
   function relegarAlta(salvo = new Set()) {
     for (let i = colaAlta.length - 1; i >= 0; i--) { const r = colaAlta[i]; if (!salvo.has(r.src)) { colaAlta.splice(i, 1); r.prioridad = 'baja'; colaBaja.unshift(r); } }
   }
+  // v332: pone estos archivos al frente de la cola alta (los que todavía no empezaron a bajar)
+  function adelantar(srcs) {
+    for (const src of [...srcs].reverse()) {
+      const r = registro.get(src); if (!r || r.estado !== 'cola') continue;
+      for (const q of [colaAlta, colaBaja]) { const i = q.indexOf(r); if (i >= 0) q.splice(i, 1); }
+      r.prioridad = 'alta'; colaAlta.unshift(r);
+    }
+    bombear();
+  }
   const imgDe = src => { const r = registro.get(src); return r && r.estado === 'listo' ? r.img : null; };
   const listo = src => { const r = registro.get(src); return !!r && r.estado === 'listo'; };
   const cargar = src => pedir(src, 'alta');
@@ -718,7 +727,10 @@
     // v331: pantalla de carga como la de los niveles (barra dorada); primero el fondo y el patrullero sano, que es el que avanza en la barra
     const primero = new Set(cargaBonusPrimero()), lista = [...new Set([...archivosBonus(), ...archivosJugador()])].sort((x, y) => (primero.has(y) ? 1 : 0) - (primero.has(x) ? 1 : 0)), b = bonus;
     b.carga = { total: lista.length, hechos: 0 };
-    Promise.all(lista.map(f => pedir(f, 'alta').then(im => { b.carga.hechos++; return im; }))).then(() => { if (bonus !== b || b.fase !== 'carga' || estado !== 'bonus') return; armarBonus(); });
+    relegarAlta(new Set(lista)); relegarPrecarga();   // v332: lo que el menú o el galpón tenían en cola no compite con el bonus
+    const promesas = lista.map(f => pedir(f, 'alta').then(im => { b.carga.hechos++; return im; }));
+    adelantar([...primero]);                          // v332: el fondo y el patrullero sano se bajan ANTES que todo (aunque ya estuvieran en cola)
+    Promise.all(promesas).then(() => { if (bonus !== b || b.fase !== 'carga' || estado !== 'bonus') return; armarBonus(); });
     return true;
   }
   function armarBonus() {
