@@ -694,7 +694,7 @@
   const BONUS_NIV = { nombre: 'BONUS YUTA', jefe: null, inicio: { x: 190, y: 850 }, piso: { yMin: 700, yMax: 925, xMin: 50, xMax: 1625 }, escala: [1.12, 1.38] };
   const BONUS_FONDO = 'assets/bonus_yuta/estacionamiento.webp';
   let bonus = null;
-  const archivosBonus = () => !BYD ? [] : [BONUS_FONDO, ...Object.values(BYD.zonas).flatMap(Z => Z.estados.map(e => e.src)), ...Object.values(BYD.piezas).filter(p => p.src).map(p => p.src)];
+  const archivosBonus = () => !BYD ? [] : [BONUS_FONDO, ...Object.values(BYD.zonas).flatMap(Z => Z.estados.map(e => e.src)), ...Object.values(BYD.piezas).filter(p => p.src).map(p => p.src), ...Object.values(BYD.piezas).flatMap(p => (p.cuadros || []).map(c => c.src))];
   const pisoLienzo = cx => { const L = BYD.piso; if (cx <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (cx <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (cx - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L[L.length - 1][1]; };
   const lineaAuto = x => AUTO.oy + pisoLienzo((x - AUTO.ox) / AUTO.E) * AUTO.E;   // y del mundo del apoyo del auto a esa x
   function usarBonusNivel() {
@@ -847,7 +847,8 @@
   const mundo = (cx, cy) => ({ x: AUTO.ox + cx * AUTO.E, y: AUTO.oy + cy * AUTO.E });
   function soltarPieza(nombre, opc) {
     const D = BYD.piezas[nombre], x0 = AUTO.ox + D.cx, y0 = AUTO.oy + D.cy;
-    bonus.piezas.push({ nombre, img: bonus.imgs[D.src], w: D.w, h: D.h, x0, y0, rot0: D.giro, t: 0, ...opc(x0, y0, D) });
+    const cuadros = (D.cuadros || []).map(c => ({ ...c, img: bonus.imgs[c.src] }));   // v328: secuencia de cuadros (transiciones_por_parte)
+    bonus.piezas.push({ nombre, img: bonus.imgs[D.src], w: D.w, h: D.h, x0, y0, rot0: D.giro, t: 0, cuadros, ...opc(x0, y0, D, cuadros) });
   }
   function fragmentos(tipo, cx, cy, n, abre = 1) {
     const D = BYD.piezas[tipo], o = mundo(cx, cy), suelo = lineaAuto(o.x) + 30;
@@ -890,19 +891,29 @@
     for (let s = de + 1; s <= a; s++) {
       const k = z + s; if (B.ev.has(k)) continue; B.ev.add(k);
       if (z === 'tr' && s === 2) fragmentosFarol();   // v321: en el mismo cuadro en que se ve trasera_farol_roto
-      if (z === 'pt' && s === 2) fragmentos('vidrio', 470, 300, 8);
-      if (z === 'pd' && s === 2) fragmentos('vidrio', 650, 300, 8);
-      // puertas: 1) se abren desde las bisagras (giro corto, se angostan) · 2) se desprenden y caen al piso
-      if (z === 'pt' && s === 3) soltarPieza('puerta_trasera', (x0, y0, D) => ({ bis: { dur: 0.2, giro: 0.1, sx: 0.78 }, x1: x0 - 55, y1: lineaAuto(x0) + 72 - D.w * 0.42, rot1: D.giro - 1.25, elev: 14, dur: 0.75, piso: lineaAuto(x0) + 72 }));
-      if (z === 'pd' && s === 3) soltarPieza('puerta_delantera', (x0, y0, D) => ({ bis: { dur: 0.2, giro: 0.1, sx: 0.78 }, x1: x0 + 60, y1: lineaAuto(x0) + 78 - D.w * 0.42, rot1: D.giro + 1.18, elev: 14, dur: 0.8, piso: lineaAuto(x0) + 78 }));
-      if (z === 'rt' && s === 2) soltarPieza('rueda_trasera', (x0, y0, D) => ({ x1: x0 - 85, y1: y0 + 46, rot1: 0, bamboleo: -0.55, elev: 22, rebote: 12, dur: 0.95, piso: y0 + 46 + D.h / 2 }));
-      if (z === 'rd' && s === 2) soltarPieza('rueda_delantera', (x0, y0, D) => ({ x1: x0 + 70, y1: y0 + 50, rot1: 0, bamboleo: 0.55, elev: 24, rebote: 12, dur: 0.95, piso: y0 + 50 + D.h / 2 }));
+      // v328 — puertas (5 estados): 1 bollo leve + vidrio rajado · 2 chapa más abollada + agujero (vidrios saltan DEL MARCO) · 3 restos en el marco ·
+      // 4 la bisagra cede (cuadros 01→02), se desprende (03) y queda tirada en el piso (04). Romper el vidrio nunca suelta la puerta.
+      if (z === 'pt' && s === 2) fragmentos('vidrio', 440, 300, 8);
+      if (z === 'pd' && s === 2) fragmentos('vidrio', 660, 300, 8);
+      if (z === 'pt' && s === 4) soltarPieza('puerta_trasera', (x0, y0, D, C) => cayendoPuerta(x0, D, C, -55, 72));
+      if (z === 'pd' && s === 4) soltarPieza('puerta_delantera', (x0, y0, D, C) => cayendoPuerta(x0, D, C, 60, 78));
+      // ruedas (variante PERFIL): pinchada → se suelta centrada en el cubo (01) → cae y rueda → queda tumbada (02) en el mismo piso
+      if (z === 'rt' && s === 2) soltarPieza('rueda_trasera', (x0, y0, D) => ({ x1: x0 - 85, y1: y0 + 46, rot1: 0, bamboleo: -0.55, elev: 22, rebote: 12, dur: 0.95, piso: y0 + 46 + D.h / 2, cuadro: t => t < 0.96 ? 0 : 1 }));
+      if (z === 'rd' && s === 2) soltarPieza('rueda_delantera', (x0, y0, D) => ({ x1: x0 + 70, y1: y0 + 50, rot1: 0, bamboleo: 0.55, elev: 24, rebote: 12, dur: 0.95, piso: y0 + 50 + D.h / 2, cuadro: t => t < 0.96 ? 0 : 1 }));
       if (z === 'fr' && s === 1) { fragmentos('fragmento_faro', 1250, 560, 5); fragmentos('fragmento_faro', 1590, 560, 4); }
-      // capó: 1) se levanta desde la bisagra del parabrisas · 2) sale volando y cae detrás del auto
-      if (z === 'ca' && s === 3) soltarPieza('capot', (x0, y0, D) => ({ bis: { dur: 0.22, giro: -0.32, sx: 1 }, x1: x0 + 190, y1: 668, rot1: -0.42, elev: 150, dur: 0.95, piso: 668, detras: true }));
-      if (z === 'su' && s === 2) fragmentos('vidrio', 990, 285, 9);
-      if (z === 'su' && s === 3) { fragmentos('fragmento_sirena', 590, 105, 4, 0.7); fragmentos('fragmento_sirena', 905, 105, 4, 0.7); }
+      // capó: borde levantado (01) → la bisagra cede (02) → gira en el aire (03) → posición final detrás del auto (04). El motor queda a la vista.
+      if (z === 'ca' && s === 3) soltarPieza('capot', (x0, y0, D, C) => ({ bis: { dur: 0.22, giro: -0.12, sx: 1 }, x1: x0 + 190, y1: 676 - C[3].oy, rot1: 0, giroAire: -0.55, elev: 150, dur: 0.95, piso: 668, detras: true,
+        cuadro: (t, enBis) => enBis ? 0 : t < 0.2 ? 1 : t < 0.72 ? 2 : 3 }));
+      // parabrisas y sirena (6 estados): 1 parabrisas rajado · 2 sirena rajada · 3 parabrisas con el agujero grande (vidrios desde el punto del impacto) ·
+      // 4 sirena sin partes (trozos de la barra) · 5 destruido
+      if (z === 'su' && s === 3) fragmentos('vidrio', 1030, 280, 9);
+      if (z === 'su' && s === 4) { fragmentos('fragmento_sirena', 640, 110, 4, 0.7); fragmentos('fragmento_sirena', 880, 110, 4, 0.7); }
     }
+  }
+  // v328: puerta que cae. Cuadros: 01–02 durante la bisagra, 03 en el aire, 04 (tumbada) apoyada en el piso
+  function cayendoPuerta(x0, D, C, dx, dpiso) {
+    const piso = lineaAuto(x0) + dpiso, c4 = C[3] || { oy: 0, h: D.w };
+    return { bis: { dur: 0.24, giro: 0.05, sx: 1 }, x1: x0 + dx, y1: piso - c4.oy - c4.h / 2, rot1: 0, elev: 14, dur: 0.75, piso, cuadro: (t, enBis) => enBis ? (t < 0.5 ? 0 : 1) : t < 0.62 ? 2 : 3 };
   }
   // pose al terminar el giro desde la bisagra (o la montada, si la pieza no tiene bisagra)
   function poseBisagra(q, e) {
@@ -914,11 +925,11 @@
   }
   function posPieza(q) {
     const tb = q.bis ? q.bis.dur : 0;
-    if (q.t < tb) { const e = q.t / tb, P0 = poseBisagra(q, e * e * (3 - 2 * e)); return { ...P0, fin: false, t: 0 }; }
+    if (q.t < tb) { const e = q.t / tb, P0 = poseBisagra(q, e * e * (3 - 2 * e)); return { ...P0, fin: false, t: 0, enBis: true, e }; }
     const P1 = poseBisagra(q, 1), t = Math.min(1, (q.t - tb) / q.dur), av = 1 - (1 - t) * (1 - t);
     const reb = q.rebote && t > 0.6 ? Math.sin(Math.PI * (t - 0.6) / 0.4) * q.rebote : 0;
     const bam = q.bamboleo ? q.bamboleo * Math.sin(Math.PI * 2 * t) * (1 - t) : 0;   // ruedas: ruedan un poco y quedan apoyadas sobre la goma aplastada
-    return { x: P1.x + (q.x1 - P1.x) * av, y: P1.y + (q.y1 - P1.y) * t - Math.sin(Math.PI * t) * q.elev - reb, rot: P1.rot + (q.rot1 - P1.rot) * av + bam, sx: P1.sx + (1 - P1.sx) * av, fin: t >= 1, t };
+    return { x: P1.x + (q.x1 - P1.x) * av, y: P1.y + (q.y1 - P1.y) * t - Math.sin(Math.PI * t) * q.elev - reb, rot: P1.rot + (q.rot1 - P1.rot) * av + bam + (q.giroAire ? q.giroAire * Math.sin(Math.PI * Math.min(1, t / 0.72)) : 0), sx: P1.sx + (1 - P1.sx) * av, fin: t >= 1, t };
   }
   /* v323 — HUMO Y VAPOR DEL MOTOR: al quedar destruido el patrullero sale humo del hueco del capó (sube, se agranda y se desvanece)
      mientras se ve el auto roto. Dibujado por el juego (sin imágenes). */
@@ -1006,7 +1017,10 @@
   // herramientas de DESARROLLADOR (solo con la entrada de desarrollador): cajas, vida por zona y saltos de daño
   function devGolpeBonus(z, hastaDestruir) {
     const B = bonus; if (!B || !B.dev || B.fase !== 'juego') return;
-    do { const r = BY.golpe(B.P, { ataqueId: 'dev' + Math.random(), boton: 'K', zona: z }); if (r.tipo !== 'danio') break; if (r.a !== r.de) encolarVisual(z, r.de, r.a); } while (hastaDestruir && B.P.zonas[z].vida > 0);
+    // v328: Mayús + número = avanzar EXACTAMENTE un estado de esa pieza (golpes de 1 punto hasta que cambie lo que se ve); número solo = romperla entera
+    const Z = B.P.zonas[z], e0 = Z.estado;
+    do { const r = BY.golpe(B.P, { ataqueId: 'dev' + Math.random(), boton: 'K', zona: z }, hastaDestruir ? BY.CONFIG : { ...BY.CONFIG, danio: { J: 1, K: 1 } }); if (r.tipo !== 'danio') break; if (r.a !== r.de) encolarVisual(z, r.de, r.a); }
+    while (Z.vida > 0 && (hastaDestruir || Z.estado === e0));
   }
   function teclaBonus(k, e) {
     const B = bonus; if (!B) { estado = 'menu'; return; }
@@ -1029,7 +1043,12 @@
   }
   // ---- dibujo ----
   function dibujarPiezaBonus(q) {
-    const P = posPieza(q); if (!q.img) return;
+    const P = posPieza(q);
+    if (q.cuadros && q.cuadros.length && q.cuadro) {   // v328: el cuadro que toca (el último queda a la vista)
+      const c = q.cuadros[Math.min(q.cuadros.length - 1, q.cuadro(P.enBis ? P.e : P.t, !!P.enBis))]; if (!c || !c.img) return;
+      g.save(); g.translate(P.x, P.y); g.rotate(P.rot); g.scale(P.sx || 1, 1); g.drawImage(c.img, c.ox - c.w / 2, c.oy - c.h / 2, c.w, c.h); g.restore(); return;
+    }
+    if (!q.img) return;
     g.save(); g.translate(P.x, P.y); g.rotate(P.rot); g.scale(P.sx || 1, 1); g.drawImage(q.img, -q.w / 2, -q.h / 2, q.w, q.h); g.restore();
   }
   function dibujarBonus() {
@@ -3125,7 +3144,7 @@
                        continuarCampana, nuevaCampana,
                        get bonus() { const B = bonus; return B && { fase: B.fase, origen: B.origen, dev: B.dev, acredita: B.acredita, acreditado: B.acreditado, restante: B.P && B.P.restante, congelado: B.P && B.P.congelado, fin: B.P && B.P.fin,
                          porcentaje: B.P && BY.porcentaje(B.P), zonas: B.P && Object.fromEntries(BY.ORDEN.map(z => [z, { ...B.P.zonas[z] }])), validos: B.P && B.P.validos, aire: B.P && B.P.aire, agotados: B.P && B.P.agotados, repetidos: B.P && B.P.repetidos,
-                         ultimo: B.ultimo && { ...B.ultimo }, franjas: B.franjas, piezas: B.piezas.map(q => { const P = posPieza(q); return { nombre: q.nombre, x: +P.x.toFixed(1), y: +P.y.toFixed(1), rot: +P.rot.toFixed(3), fin: P.fin, x0: +q.x0.toFixed(1), y0: +q.y0.toFixed(1), rot0: q.rot0 }; }),
+                         ultimo: B.ultimo && { ...B.ultimo }, franjas: B.franjas, piezas: B.piezas.map(q => { const P = posPieza(q); return { nombre: q.nombre, cuadro: q.cuadro ? Math.min(q.cuadros.length - 1, q.cuadro(P.enBis ? P.e : P.t, !!P.enBis)) : null, cuadros: q.cuadros.length, cargados: q.cuadros.filter(c => c.img && c.img.naturalWidth).length, ww: q.cuadros.map(c => c.w), x: +P.x.toFixed(1), y: +P.y.toFixed(1), rot: +P.rot.toFixed(3), fin: P.fin, x0: +q.x0.toFixed(1), y0: +q.y0.toFixed(1), rot0: q.rot0 }; }),
                          parts: B.parts.length, humo: (B.humo || []).length, partsFarol: B.parts.filter(f => f.fijo).map(f => ({ n: f.nombre, x: +f.x.toFixed(1), y: +f.y.toFixed(1), w: +f.w.toFixed(1), h: +f.h.toFixed(1), quieta: f.quieta, cargada: !!(f.img && f.img.naturalWidth) })), ev: [...B.ev], res: B.res && { ...B.res }, cuenta: B.cuenta && { ...B.cuenta }, t: B.t, tv: B.tv, vis: { ...B.vis }, cola: B.cola.map(c => ({ ...c })), linea: x => lineaAuto(x) }; },
                        iniciarBonus, bonusEmpezar: empezarBonusJuego, bonusTecla(k, shift) { teclaBonus(k, { code: /^[1-8]$/.test(k) ? 'Digit' + k : '', shiftKey: !!shift, repeat: false, preventDefault() {} }); },
                        bonusCajas(v) { if (bonus) bonus.cajas = !!v; }, bonusConfig: BY && BY.CONFIG,

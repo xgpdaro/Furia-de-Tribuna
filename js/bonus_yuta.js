@@ -30,13 +30,13 @@
     for (const z of ORDEN) { const v = cfg.vida[z] * (cfg.multVida || 1); zonas[z] = { vida: v, max: v, estado: 0, estados: estadosPorZona[z] || 4, golpes: 0 }; }
     return { zonas, restante: cfg.duracion, congelado: null, fin: null, ataques: new Set(), validos: 0, aire: 0, agotados: 0, repetidos: 0, registro: [] };
   }
-  // estado visual de una zona según SU daño: 0 intacto · 1 dañado · 2 dañado fuerte (solo zonas de 4 estados) · último = destruido
+  // estado visual de una zona según SU daño: 0 intacto · 1 … N−2 intermedios (umbrales parejos) · último = destruido
   function estadoVisual(Z) {
     const perdido = Z.max - Z.vida, n = Z.estados;
     if (Z.vida <= 0) return n - 1;
     if (perdido <= 0) return 0;
-    if (n >= 4 && perdido / Z.max >= 0.5) return 2;
-    return 1;
+    // v328: N estados (puertas 5, parabrisas y sirena 6): los intermedios se reparten parejo → 1 + piso(fracción · (N − 2))
+    return Math.min(n - 2, 1 + Math.floor(perdido / Z.max * (n - 2)));
   }
   const totalMax = P => ORDEN.reduce((a, z) => a + P.zonas[z].max, 0);
   const totalPerdido = P => ORDEN.reduce((a, z) => a + (P.zonas[z].max - Math.max(0, P.zonas[z].vida)), 0);
