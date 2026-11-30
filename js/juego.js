@@ -715,8 +715,10 @@
     bonus = { origen, dev, acredita: !dev && bonusCorresponde(), fase: 'carga', t: 0, tv: 0, vis: {}, cola: [], P: null, imgs: {}, piezas: [], parts: [], ev: new Set(), sacude: 0, cajas: false, ultimo: null, res: null, acreditado: false };
     estado = 'bonus'; estadoT = 0;
     console.info(`[Bonus Yuta] entrada (${origen}${dev ? ', desarrollador: no suma a la campaña' : ''}) · ${sel.id}`);
-    const lista = [...archivosBonus(), ...archivosJugador()], b = bonus;
-    Promise.all(lista.map(f => pedir(f, 'alta'))).then(() => { if (bonus !== b || b.fase !== 'carga' || estado !== 'bonus') return; armarBonus(); });
+    // v331: pantalla de carga como la de los niveles (barra dorada); primero el fondo y el patrullero sano, que es el que avanza en la barra
+    const primero = new Set(cargaBonusPrimero()), lista = [...new Set([...archivosBonus(), ...archivosJugador()])].sort((x, y) => (primero.has(y) ? 1 : 0) - (primero.has(x) ? 1 : 0)), b = bonus;
+    b.carga = { total: lista.length, hechos: 0 };
+    Promise.all(lista.map(f => pedir(f, 'alta').then(im => { b.carga.hechos++; return im; }))).then(() => { if (bonus !== b || b.fase !== 'carga' || estado !== 'bonus') return; armarBonus(); });
     return true;
   }
   function armarBonus() {
@@ -1052,6 +1054,46 @@
     if (dir) pulsarDireccion(dir);
   }
   // ---- dibujo ----
+  /* v331 — CARGA DEL BONUS: igual que la de los niveles (fondo del estacionamiento velado, «CARGANDO NIVEL» y la barra dorada).
+     En la punta de la barra, en vez del referente, avanza el PATRULLERO SANO con las luces de la sirena prendidas (sin sonido). */
+  const cargaBonusPrimero = () => !BYD ? [] : [BONUS_FONDO, ...BY.ORDEN.map(z => BYD.zonas[z].estados[0].src)];
+  function dibujarPatrulleroCarga(xp, yp, ancho) {   // xp, yp = punta de la trompa sobre la barra
+    const im0 = BY.ORDEN.map(z => [BYD.zonas[z].estados[0], imgDe(BYD.zonas[z].estados[0].src)]);
+    if (im0.some(([, im]) => !im)) return;
+    const f = ancho / (1755 * AUTO.E), t = performance.now() / 1000, bote = Math.abs(Math.sin(t * 9)) * 1.5;
+    const ox = xp - 1700 * AUTO.E * f, oy = yp - 868 * AUTO.E * f - bote;   // la defensa toca la punta; las ruedas, la barra
+    g.save(); g.globalAlpha = 0.35; g.fillStyle = '#000'; g.filter = 'blur(4px)'; g.beginPath(); g.ellipse(xp - ancho * 0.5, yp + 2, ancho * 0.48, 7, 0, 0, 7); g.fill(); g.filter = 'none'; g.restore();
+    for (const [e, im] of im0) g.drawImage(im, ox + e.x * f, oy + e.y * f, e.w * f, e.h * f);
+    // luces de la barra de sirenas: izquierda y derecha alternadas (azul / blanco), con destellos dobles
+    const ciclo = t % 0.8, lado = ciclo < 0.4 ? 0 : 1, fase = (ciclo % 0.4) / 0.4, on = fase < 0.18 || (fase > 0.3 && fase < 0.48);
+    const P = (cx, cy) => [ox + cx * AUTO.E * f, oy + cy * AUTO.E * f];
+    g.save(); g.globalCompositeOperation = 'lighter';
+    [[610, 112], [880, 112]].forEach(([cx, cy], i) => {
+      const [x, y] = P(cx, cy), act = i === lado && on, col = i === 0 ? '70,130,255' : '120,175,255';
+      // lente encendida (siempre un poco) + halo grande y destello horizontal cuando le toca
+      g.fillStyle = `rgba(${col},${act ? 0.95 : 0.12})`; g.beginPath(); g.ellipse(x, y, ancho * 0.1, ancho * 0.022, 0, 0, 7); g.fill();
+      if (!act) return;
+      const r = ancho * 0.34, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(235,245,255,1)'); gr.addColorStop(0.12, `rgba(${col},0.85)`); gr.addColorStop(0.45, `rgba(${col},0.25)`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      const fl = g.createLinearGradient(x - ancho * 0.5, y, x + ancho * 0.5, y);
+      fl.addColorStop(0, `rgba(${col},0)`); fl.addColorStop(0.5, 'rgba(230,240,255,0.9)'); fl.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = fl; g.fillRect(x - ancho * 0.5, y - 1.5, ancho, 3);
+    });
+    g.restore();
+  }
+  function dibujarCargaBonus() {
+    const B = bonus, f = imgDe(BONUS_FONDO);
+    if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
+    velo(0.55);
+    const C = B && B.carga; if (!C) return;
+    const W = 900, x = (MUNDO.w - W) / 2, y = 600, frac = C.total ? Math.min(1, C.hechos / C.total) : 1;
+    texto('CARGANDO NIVEL', MUNDO.w / 2, y + 90, 40, ID.hueso, 'center');
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x, y, W, 22);
+    g.fillStyle = ID.dorado; g.fillRect(x, y, W * frac, 22);
+    g.strokeStyle = ID.doradoA(0.8); g.lineWidth = 3; g.strokeRect(x, y, W, 22);
+    dibujarPatrulleroCarga(x + W * frac, y - 4, 280);
+  }
   function dibujarPiezaBonus(q) {
     const P = posPieza(q);
     if (q.cuadros && q.cuadros.length && q.cuadro) {   // v328: el cuadro que toca (el último queda a la vista)
@@ -1064,7 +1106,7 @@
   function dibujarBonus() {
     const B = bonus, f = B && B.imgs[BONUS_FONDO];
     if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
-    if (!B || B.fase === 'carga') { velo(0.6); texto('BONUS YUTA', MUNDO.w / 2, MUNDO.h / 2 - 10, 84, ID.dorado, 'center'); texto('Cargando…', MUNDO.w / 2, MUNDO.h / 2 + 56, 30, ID.hueso, 'center'); return; }
+    if (!B || B.fase === 'carga') { dibujarCargaBonus(); return; }
     const atras = q => q.detras && q.t >= (q.bis ? q.bis.dur : 0) + q.dur * 0.45;             // el capó sale DESDE su lugar (delante) y cae detrás del auto (y se sigue viendo)
     for (const q of B.piezas) if (atras(q)) dibujarPiezaBonus(q);
     // v318: sombra con la forma del auto: el borde de adelante pasa por donde APOYAN las ruedas (trasera y=776, delantera y=861 del lienzo) y la defensa
