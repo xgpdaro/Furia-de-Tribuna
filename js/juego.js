@@ -850,7 +850,8 @@
   const piezasQuietas = () => bonus.piezas.every(q => q.t >= q.dur) && bonus.parts.every(f => f.quieta);
   function actualizarBonus(dt) {
     const B = bonus; if (!B) return; B.t += dt; B.sacude = Math.max(0, B.sacude - dt * 6);
-    if (B.fase === 'carga' || B.fase === 'resultado') { if (B.fase === 'resultado') actualizarPiezasBonus(dt); return; }
+    if (B.fase === 'carga') return;
+    if (B.fase === 'resultado') { actualizarPiezasBonus(dt); actualizarCuentaBonus(dt); return; }
     if (B.fase === 'intro') { if (B.t > 3) empezarBonusJuego(); return; }
     if (B.fase === 'juego') {
       if (BY.avanzar(B.P, dt)) console.info(`[Bonus Yuta] tiempo agotado · ${BY.porcentaje(B.P)} %`);
@@ -863,12 +864,30 @@
   }
   function mostrarResultadoBonus() {
     const B = bonus; B.res = BY.resultado(B.P); B.fase = 'resultado'; B.t = 0;
+    // v316: cuenta a la vista (sin tablero que tape el auto): primero +1000 y después el reloj baja de a un segundo sumando 20 c/u
+    B.cuenta = { base: puntajeVisible(), sumado: 0, seg: B.res.segundos, bono: false, tic: 0, listoT: B.res.total > 0 ? null : 0 };
     // se suma UNA sola vez: la campaña marca el bonus como cerrado en el mismo guardado que el puntaje
     if (B.acredita && !B.acreditado && CAMP.cerrarBonusYuta(B.res.total, puntaje + B.res.total)) { puntaje += B.res.total; B.acreditado = true; }
     else if (B.dev && bonusCorresponde()) CAMP.cerrarBonusYuta(0, CAMP.estado.puntaje);   // partida de prueba (clave «.dev»): se cierra sin puntos
     B.acredita = false;
     console.info(`[Bonus Yuta] resultado · ${B.res.porcentaje} % · ${B.res.segundos} s sobrantes · tiempo ${B.res.ptsTiempo} · completo ${B.res.ptsCompleto} · total ${B.res.total}${B.acreditado ? ' (sumado a la campaña)' : B.dev ? ' (desarrollador: no suma)' : ''}`);
   }
+  const CUENTA_BONUS = { espera: 0.8, bono: 0.45, porSegundo: 0.075, verAuto: 8 };   // s: arranque · pausa tras el +1000 · cada segundo del reloj · tiempo total a la vista
+  function actualizarCuentaBonus(dt) {
+    const B = bonus, K = B.cuenta, R = B.res; if (!K) return;
+    if (K.listoT === null) {
+      if (!K.bono && B.t >= CUENTA_BONUS.espera) { K.bono = true; K.sumado += R.ptsCompleto; K.flash = 0.9; sonidoConteo('fin'); }
+      if (K.bono && B.t >= CUENTA_BONUS.espera + CUENTA_BONUS.bono && K.seg > 0) {
+        K.tic -= dt;
+        while (K.tic <= 0 && K.seg > 0) { K.tic += CUENTA_BONUS.porSegundo; K.seg--; K.sumado += BY.CONFIG.puntos.porSegundo; sonidoConteo('tick'); }
+      }
+      if (K.bono && K.seg <= 0 && B.t >= CUENTA_BONUS.espera + CUENTA_BONUS.bono) { K.listoT = B.t; sonidoConteo('fin'); }
+    }
+    K.flash = Math.max(0, (K.flash || 0) - dt);
+    // en la campaña sigue sola al Nivel 6 después de dejar ver el auto destruido (ENTER lo adelanta)
+    if (!(B.dev && B.origen === 'dev') && K.listoT !== null && B.t >= Math.max(CUENTA_BONUS.verAuto, K.listoT + 1.5)) continuarTrasBonus();
+  }
+  function terminarCuentaBonus() { const B = bonus, K = B && B.cuenta; if (!K || K.listoT !== null) return false; K.bono = true; K.seg = 0; K.sumado = B.res.total; K.listoT = B.t; sonidoConteo('fin'); return true; }
   function salirBonus() { bonus = null; soltarTodo(); pausado = false; estado = 'menu'; estadoT = 0; if (window.Musica) Musica.detener(false); }
   function continuarTrasBonus() {
     const B = bonus; if (!B || B.fase !== 'resultado') return;
@@ -882,9 +901,9 @@
   }
   function teclaBonus(k, e) {
     const B = bonus; if (!B) { estado = 'menu'; return; }
-    if (k === 'escape') { e.preventDefault(); if (B.fase === 'resultado') continuarTrasBonus(); else salirBonus(); return; }
+    if (k === 'escape') { e.preventDefault(); if (B.fase === 'resultado') { if (!terminarCuentaBonus()) continuarTrasBonus(); } else salirBonus(); return; }
     if (B.fase === 'intro') { if ((k === 'enter' || k === ' ') && B.t > 0.4) empezarBonusJuego(); return; }
-    if (B.fase === 'resultado') { if (k === 'enter' && B.t > 0.5) continuarTrasBonus(); if (k === 'r' && B.dev) reiniciarBonus(); return; }
+    if (B.fase === 'resultado') { if (k === 'enter' && B.t > 0.5 && !terminarCuentaBonus()) continuarTrasBonus(); if (k === 'r' && B.dev) reiniciarBonus(); return; }
     if (B.dev) {
       if (k === 'b' && !e.repeat) { B.cajas = !B.cajas; return; }
       if (k === 'r' && !e.repeat) { reiniciarBonus(); return; }
@@ -939,8 +958,13 @@
     if (B.dev) texto('DESARROLLADOR · B: cajas · 1-8: destruir zona · Mayús+1-8: un golpe · R: reiniciar · ESC: salir', MUNDO.w / 2, MUNDO.h - 18, 18, ID.huesoSuave, 'center');
   }
   function hudBonus() {
-    const B = bonus, P = B.P, seg = Math.ceil(P.fin === 'completo' ? P.congelado : P.restante);
+    const B = bonus, P = B.P, K = B.fase === 'resultado' && B.cuenta, seg = K ? K.seg : Math.ceil(P.fin === 'completo' ? P.congelado : P.restante);
     texto('BONUS YUTA', MUNDO.w / 2, 64, 54, ID.dorado, 'center');
+    if (K) {   // puntaje acumulado arriba al centro, como en los niveles (en DESARROLLADOR se ve igual pero no se guarda)
+      const tam = 34 + Math.round(10 * (K.flash || 0));
+      texto(`PUNTAJE: ${(K.base + K.sumado).toLocaleString('es-AR')}`, MUNDO.w / 2, 112, tam, K.flash > 0 ? ID.doradoClaro : ID.hueso, 'center');
+      if (K.flash > 0 && B.res.ptsCompleto) { g.save(); g.globalAlpha = Math.min(1, K.flash * 1.6); texto(`+${B.res.ptsCompleto.toLocaleString('es-AR')}`, MUNDO.w / 2, 158 - (0.9 - K.flash) * 30, 34, ID.doradoClaro, 'center'); g.restore(); }
+    }
     texto('TIEMPO', 40, 52, 24, ID.huesoSuave); texto(String(seg), 40, 118, 64, seg <= 10 && !P.fin ? '#ff6b5e' : ID.hueso);
     const vida = BY.vidaTotal(P);
     texto('CHRYSLER SPIRIT', MUNDO.w - 430, 52, 22, ID.huesoSuave); barra(MUNDO.w - 430, 66, 390, 26, vida, ['#7fc4ff', '#2b5fa8']);
@@ -960,16 +984,13 @@
     const u = B.ultimo; if (u && tiempo - u.t < 1.5) { g.fillStyle = u.zona ? '#ffeb3b' : '#ff5252'; g.beginPath(); g.arc(u.x, u.y, 7, 0, 7); g.fill(); texto(`${u.boton} ${u.zona || u.motivo || u.tipo}`, u.x, u.y - 14, 16, '#fff', 'center'); }
     g.restore();
   }
-  function dibujarResultadoBonus() {
-    const R = bonus.res, B = bonus; velo(0.74); const fmt = n => n.toLocaleString('es-AR'), x = MUNDO.w / 2;
-    texto(R.completo ? '¡PATRULLERO DESTRUIDO!' : 'TIEMPO AGOTADO', x, 220, 70, R.completo ? ID.dorado : '#ff6b5e', 'center');
-    const filas = [['Destruido', `${R.porcentaje} %`], ['Segundos sobrantes', String(R.segundos)], ['Puntos por tiempo', fmt(R.ptsTiempo)], ['Destrucción completa', fmt(R.ptsCompleto)]];
-    filas.forEach(([a, b], i) => { texto(a, x - 330, 320 + i * 58, 32, ID.hueso); texto(b, x + 330, 320 + i * 58, 32, ID.hueso, 'right'); });
-    texto('TOTAL BONUS YUTA', x - 330, 320 + 4 * 58 + 20, 40, ID.doradoClaro); texto(fmt(R.total), x + 330, 320 + 4 * 58 + 20, 40, ID.doradoClaro, 'right');
-    const pie = B.dev ? (B.origen === 'dev' ? 'Prueba de desarrollador: no suma puntos ni avance · ENTER: volver · R: reiniciar' : 'Partida de desarrollador: no suma · ENTER: seguir al Nivel 6')
-                      : `${B.acreditado ? (R.total > 0 ? `+${fmt(R.total)} al puntaje (${fmt(puntaje)}) · ` : `Sin puntos de bonus (puntaje ${fmt(puntaje)}) · `) : ''}ENTER: seguir al Nivel ${BONUS_TRAS + 1}`;
-    texto(pie, x, 700, 26, ID.hueso, 'center');
+  function dibujarResultadoBonus() {   // v316: solo el cartel; el auto destruido queda a la vista
+    const B = bonus, R = B.res, K = B.cuenta, x = MUNDO.w / 2;
+    texto(R.completo ? '¡PATRULLERO DESTRUIDO!' : 'TIEMPO AGOTADO', x, 236, 64, R.completo ? ID.dorado : '#ff6b5e', 'center');
+    if (K && K.listoT !== null && Math.floor(B.t * 2) % 2 === 0)
+      texto(B.dev && B.origen === 'dev' ? 'ENTER: volver · R: reiniciar' : `ENTER: seguir al Nivel ${BONUS_TRAS + 1}`, x, MUNDO.h - 52, 26, ID.hueso, 'center');
   }
+
 
   /* ---------------- Jugador ---------------- */
   const libre = p => p.st === 'quieto' || p.st === 'camina';
@@ -2991,7 +3012,7 @@
                        get bonus() { const B = bonus; return B && { fase: B.fase, origen: B.origen, dev: B.dev, acredita: B.acredita, acreditado: B.acreditado, restante: B.P && B.P.restante, congelado: B.P && B.P.congelado, fin: B.P && B.P.fin,
                          porcentaje: B.P && BY.porcentaje(B.P), zonas: B.P && Object.fromEntries(BY.ORDEN.map(z => [z, { ...B.P.zonas[z] }])), validos: B.P && B.P.validos, aire: B.P && B.P.aire, agotados: B.P && B.P.agotados, repetidos: B.P && B.P.repetidos,
                          ultimo: B.ultimo && { ...B.ultimo }, franjas: B.franjas, piezas: B.piezas.map(q => { const P = posPieza(q); return { nombre: q.nombre, x: +P.x.toFixed(1), y: +P.y.toFixed(1), rot: +P.rot.toFixed(3), fin: P.fin, x0: +q.x0.toFixed(1), y0: +q.y0.toFixed(1), rot0: q.rot0 }; }),
-                         parts: B.parts.length, ev: [...B.ev], res: B.res && { ...B.res }, linea: x => lineaAuto(x) }; },
+                         parts: B.parts.length, ev: [...B.ev], res: B.res && { ...B.res }, cuenta: B.cuenta && { ...B.cuenta }, t: B.t, linea: x => lineaAuto(x) }; },
                        iniciarBonus, bonusEmpezar: empezarBonusJuego, bonusTecla(k, shift) { teclaBonus(k, { code: /^[1-8]$/.test(k) ? 'Digit' + k : '', shiftKey: !!shift, repeat: false, preventDefault() {} }); },
                        bonusCajas(v) { if (bonus) bonus.cajas = !!v; }, bonusConfig: BY && BY.CONFIG,
                        set bonusRestante(v) { if (bonus && bonus.P && !bonus.P.fin) bonus.P.restante = +v; },   // solo pruebas (consola)
