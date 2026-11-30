@@ -1347,12 +1347,47 @@
     texto('BATALLA CAMPAL · PRUEBA', PANT.w - 40, 54, 22, ID.dorado, 'right');
     texto('P: pausa', PANT.w - 40, 82, 16, ID.huesoSuave, 'right');
   }
+  /* v339 — PANTALLA DE CARGA como la de los niveles: fondo de la rotonda velado, «CARGANDO» y la barra dorada. En la punta de la barra
+     camina el REFERENTE elegido, chiquito: su caminata entre golpe y golpe y todos sus golpes (piñas, cross, patadas, codazo, cabezazo…). */
+  const CARGA_REF = { alto: 150, golpe: 0.30, paso: 0.11 };
+  function cuadrosCarga() {
+    const D = DEF_REF(refJugadorId), an = D && D.anim; if (!an) return [];
+    const vale = id => id && D.frames[id] && D.altoReferencia && D.altoReferencia[D.frames[id].grupo];
+    const golpes = [];
+    for (const k of ['TrompadasSeq', 'Trompadas', 'TrompadasDer', 'PatadasSeq', 'Patadas', 'PatadasDer', 'Codazos', 'Rodillazos', 'Cabezazos', 'comboPina', 'comboCabezazo'])
+      for (const id of an[k] || []) if (vale(id) && !golpes.includes(id)) golpes.push(id);
+    const camina = ((an.camina8 && an.camina8.E) || an.caminaLadoDer || []).filter(vale), quieto = (an.quieto || []).find(vale);
+    const L = [];
+    for (let i = 0; i < Math.max(1, golpes.length); i += 2) {
+      if (camina.length) camina.forEach(id => L.push([id, CARGA_REF.paso])); else if (quieto) L.push([quieto, 0.2]);
+      if (golpes[i]) L.push([golpes[i], CARGA_REF.golpe]); if (golpes[i + 1]) L.push([golpes[i + 1], CARGA_REF.golpe]);
+    }
+    return L;
+  }
+  const LISTA_CARGA = cuadrosCarga();
+  function dibujarReferenteCarga(xp, yp) {
+    const D = DEF_REF(refJugadorId), L = LISTA_CARGA; if (!D || !L.length) return;
+    const total = L.reduce((a, x) => a + x[1], 0); let t = (performance.now() / 1000) % total, i = 0;
+    while (i < L.length - 1 && t >= L[i][1]) { t -= L[i][1]; i++; }
+    let id = L[i][0], espejo = false;
+    if (!cuadro(D.frames[id].src)) { const alt = L.find(x => cuadro(D.frames[x[0]].src)); if (!alt) return; id = alt[0]; }
+    let m = D.frames[id];
+    if (m.mira === 'izq') { const P = D.pares || {}, par = Object.keys(P).find(k => P[k] === id) || P[id]; if (par && D.frames[par] && cuadro(D.frames[par].src)) { id = par; m = D.frames[id]; } else espejo = true; }   // siempre avanza hacia la derecha
+    const q = cuadro(m.src); if (!q) return;
+    const k = CARGA_REF.alto * (D.proporcion || 1) / D.altoReferencia[m.grupo];
+    g.save(); g.translate(xp, yp); if (espejo) g.scale(-1, 1);
+    g.drawImage(q.c, -m.ancla * k, -m.pie * k, q.c.width * k / q.f, q.c.height * k / q.f); g.restore();
+  }
   function dibujarCarga() {
-    if (imgFondo) { const ch = imgFondo.naturalHeight, cw = ch * PANT.w / PANT.h; g.drawImage(imgFondo, (imgFondo.naturalWidth - cw) / 2, 0, cw, ch, 0, 0, PANT.w, PANT.h); g.fillStyle = ID.carbonA(0.75); g.fillRect(0, 0, PANT.w, PANT.h); }   // recorte central, sin estirar
-    texto('BATALLA CAMPAL', PANT.w / 2, 360, 84, ID.doradoClaro, 'center');
-    const tot = Math.max(1, cargaTotal), hechos = cargaStats.listos + cargaStats.errores, W = 760, x = (PANT.w - W) / 2;
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, 470, W, 24); g.fillStyle = ID.dorado; g.fillRect(x, 470, W * hechos / tot, 24);
-    texto(`Preparando ${COMPOSICION.ARG + COMPOSICION.ING} combatientes · ${hechos} de ${tot} cuadros`, PANT.w / 2, 540, 26, ID.hueso, 'center');
+    if (imgFondo) { const ch = imgFondo.naturalHeight, cw = ch * PANT.w / PANT.h; g.drawImage(imgFondo, (imgFondo.naturalWidth - cw) / 2, 0, cw, ch, 0, 0, PANT.w, PANT.h); }
+    else { g.fillStyle = ID.carbon; g.fillRect(0, 0, PANT.w, PANT.h); }
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, PANT.w, PANT.h);
+    const tot = Math.max(1, cargaTotal), hechos = cargaStats.listos + cargaStats.errores, W = 900, x = (PANT.w - W) / 2, y = 600, frac = Math.min(1, hechos / tot);
+    texto('CARGANDO', PANT.w / 2, y + 90, 40, ID.hueso, 'center');
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(x, y, W, 22);
+    g.fillStyle = ID.dorado; g.fillRect(x, y, W * frac, 22);
+    g.strokeStyle = ID.doradoA(0.8); g.lineWidth = 3; g.strokeRect(x, y, W, 22);
+    dibujarReferenteCarga(x + W * frac, y - 4);   // parado en la punta dorada, sobre la barra
   }
   let debugPiso = /[?&]debug=piso\b/.test(location.search), debugFps = /[?&]debug=fps\b/.test(location.search), debugIA = /[?&]debug=ia\b/.test(location.search);
   // ?debug=ia (temporal): estado · motivo sobre cada unidad, línea a su objetivo (rojo si está al alcance) y totales abajo
@@ -1383,7 +1418,8 @@
   function reintentarFondo() { if (estado !== 'errorFondo') return; estado = 'cargando'; cargarFondo().then(im => { if (im) crearPartida(); else estado = 'errorFondo'; }); }
   const pedidoFondo = cargarFondo();
   cargarImagen(LOGO).then(im => { imgLogo = im; });
-  const lista = manifiesto();
+  // v339: primero los cuadros del referente que se ve en la barra de carga (salen enseguida), después el resto
+  const lista = (() => { const D = DEF_REF(refJugadorId), primero = new Set(LISTA_CARGA.map(([id]) => D.frames[id].src)); return manifiesto().sort((a, b) => (primero.has(b[0]) ? 1 : 0) - (primero.has(a[0]) ? 1 : 0)); })();
   cargaTotal = lista.length + (ITEM ? 1 : 0);
   const pedidos = lista.map(([src, ref]) => pedirCuadro(src, ref));
   if (ITEM) pedidos.push(pedirCuadro(ITEM.img, ITEM.cajaObjeto.y1 - ITEM.cajaObjeto.y0).then(q => { imgItem = q; }));
