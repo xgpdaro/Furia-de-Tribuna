@@ -804,6 +804,7 @@
     if (r.tipo === 'danio') console.info(`[Bonus Yuta] ${boton} → ${BYD.zonas[r.zona].nombre}: −${r.danio} (queda ${B.P.zonas[r.zona].vida}) · auto ${BY.porcentaje(B.P)} %${r.completo ? ' · ¡DESTRUIDO!' : ''}`);
   }
   // ---- piezas que se sueltan y partículas (cada evento UNA vez por partida) ----
+  const SOMBRA_AUTO = [[70, 690], [242, 782], [921, 868], [1450, 816], [1705, 784], [1722, 742], [1420, 700], [720, 662], [330, 640], [110, 652]];   // lienzo del auto
   const mundo = (cx, cy) => ({ x: AUTO.ox + cx * AUTO.E, y: AUTO.oy + cy * AUTO.E });
   function soltarPieza(nombre, opc) {
     const D = BYD.piezas[nombre], x0 = AUTO.ox + D.cx, y0 = AUTO.oy + D.cy;
@@ -957,7 +958,9 @@
     if (!B || B.fase === 'carga') { velo(0.6); texto('BONUS YUTA', MUNDO.w / 2, MUNDO.h / 2 - 10, 84, ID.dorado, 'center'); texto('Cargando…', MUNDO.w / 2, MUNDO.h / 2 + 56, 30, ID.hueso, 'center'); return; }
     const atras = q => q.detras && q.t >= (q.bis ? q.bis.dur : 0) + q.dur * 0.45;             // el capó sale DESDE su lugar (delante) y cae detrás del auto (y se sigue viendo)
     for (const q of B.piezas) if (atras(q)) dibujarPiezaBonus(q);
-    g.save(); g.globalAlpha = 0.32; g.fillStyle = '#0c0f14'; g.beginPath(); g.ellipse(AUTO.ox + 880 * AUTO.E, lineaAuto(AUTO.ox + 900 * AUTO.E) - 14, 520, 52, -0.03, 0, 7); g.fill(); g.restore();
+    // v318: sombra con la forma del auto: el borde de adelante pasa por donde APOYAN las ruedas (trasera y=776, delantera y=861 del lienzo) y la defensa
+    g.save(); g.globalAlpha = 0.42; g.fillStyle = '#0c0f14'; g.filter = 'blur(7px)'; g.beginPath();
+    SOMBRA_AUTO.forEach(([x, y], i) => { const p = mundo(x, y); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); g.fill(); g.filter = 'none'; g.restore();
     const dx = Math.sin(B.t * 70) * 5 * B.sacude;
     for (const z of BY.ORDEN) {
       const e = BYD.zonas[z].estados[B.vis[z]], im = B.imgs[e.src];
