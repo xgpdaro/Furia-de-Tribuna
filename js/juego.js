@@ -694,7 +694,7 @@
   const BONUS_NIV = { nombre: 'BONUS YUTA', jefe: null, inicio: { x: 190, y: 850 }, piso: { yMin: 700, yMax: 925, xMin: 50, xMax: 1625 }, escala: [1.12, 1.38] };
   const BONUS_FONDO = 'assets/bonus_yuta/estacionamiento.webp';
   let bonus = null;
-  const archivosBonus = () => !BYD ? [] : [BONUS_FONDO, ...Object.values(BYD.zonas).flatMap(Z => Z.estados.map(e => e.src)), ...Object.values(BYD.piezas).map(p => p.src)];
+  const archivosBonus = () => !BYD ? [] : [BONUS_FONDO, ...Object.values(BYD.zonas).flatMap(Z => Z.estados.map(e => e.src)), ...Object.values(BYD.piezas).filter(p => p.src).map(p => p.src)];
   const pisoLienzo = cx => { const L = BYD.piso; if (cx <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (cx <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (cx - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L[L.length - 1][1]; };
   const lineaAuto = x => AUTO.oy + pisoLienzo((x - AUTO.ox) / AUTO.E) * AUTO.E;   // y del mundo del apoyo del auto a esa x
   function usarBonusNivel() {
@@ -804,6 +804,33 @@
     if (r.tipo === 'danio') console.info(`[Bonus Yuta] ${boton} → ${BYD.zonas[r.zona].nombre}: −${r.danio} (queda ${B.P.zonas[r.zona].vida}) · auto ${BY.porcentaje(B.P)} %${r.completo ? ' · ¡DESTRUIDO!' : ''}`);
   }
   // ---- piezas que se sueltan y partículas (cada evento UNA vez por partida) ----
+  /* v321 — sombra del referente en el BONUS YUTA: los referentes pelean con un pie adelante y otro atrás (el de atrás, más arriba en
+     pantalla). El óvalo chico de siempre quedaba solo bajo el pie de adelante y el personaje parecía flotar. Acá se busca la punta de
+     abajo de cada pie en el cuadro que se dibuja y la sombra va de un pie al otro (cápsula difuminada). */
+  const piesCache = new Map();
+  function piesImagen(img) {
+    if (piesCache.has(img.src)) return piesCache.get(img.src);
+    const f = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * f)), h = Math.max(1, Math.round(img.naturalHeight * f));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { piesCache.set(img.src, null); return null; }
+    const op = (i, y) => d[(y * w + i) * 4 + 3] > 80;
+    let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (op(i, y)) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { piesCache.set(img.src, null); return null; }
+    const mitad = (x0 + x1) / 2, piso = y => y >= y1 - (y1 - y0) * 0.3;   // solo el tercio de abajo (piernas y pies)
+    const pie = (desde, hasta) => { let by = -1, sx = 0, n = 0;
+      for (let y = y1; y >= y0 && piso(y); y--) { let hay = false; for (let i = desde; i <= hasta; i++) if (op(i, y)) { if (by < 0) by = y; if (y === by) { sx += i; n++; } hay = true; } if (by >= 0 && !hay) break; if (by >= 0 && y < by) break; }
+      return by < 0 ? null : { x: (sx / n + 0.5) / f, y: (by + 1) / f }; };
+    const r = { izq: pie(x0, Math.floor(mitad)), der: pie(Math.ceil(mitad), x1) }; piesCache.set(img.src, r); return r;
+  }
+  function sombraPies(ent, img, ancla, m, k, espejo, s, alpha) {
+    const P = img && piesImagen(img); if (!P || !P.izq || !P.der) { sombra(ent, s, alpha); return; }
+    const u = 1 / (img._k || 1), aMundo = q => ({ x: ent.x + (q.x * u - ancla) * k * (espejo ? -1 : 1), y: ent.y + (q.y * u - m.pie) * k });
+    let a = aMundo(P.izq), b = aMundo(P.der); if (a.x > b.x) [a, b] = [b, a];
+    const ext = 16 * s, ang = Math.atan2(b.y - a.y, b.x - a.x), ca = Math.cos(ang), sa = Math.sin(ang);
+    g.save(); g.globalAlpha = 0.5 * alpha; g.strokeStyle = '#0c0f14'; g.lineCap = 'round'; g.lineWidth = 21 * s; g.filter = 'blur(4px)';
+    g.beginPath(); g.moveTo(a.x - ca * ext, a.y - sa * ext + 2 * s); g.lineTo(b.x + ca * ext, b.y + sa * ext + 2 * s); g.stroke(); g.filter = 'none'; g.restore();
+  }
   const SOMBRA_AUTO = [[70, 690], [242, 782], [921, 868], [1450, 816], [1705, 784], [1722, 742], [1420, 700], [720, 662], [330, 640], [110, 652]];   // lienzo del auto
   const mundo = (cx, cy) => ({ x: AUTO.ox + cx * AUTO.E, y: AUTO.oy + cy * AUTO.E });
   function soltarPieza(nombre, opc) {
@@ -831,11 +858,26 @@
     B.cola.sort((x, y) => x.at - y.at);
     while (B.cola.length && B.cola[0].at <= B.tv + 1e-9) { const c = B.cola.shift(); const de = B.vis[c.z]; B.vis[c.z] = c.s; eventosZona(c.z, de, c.s); }   // cambio de capa y pieza suelta en el MISMO cuadro
   }
+  /* v321 — FRAGMENTOS DEL FAROL TRASERO (PNG aportados): nacen en la óptica (rojos arriba, el ámbar desde la parte de abajo, la del
+     giro), recorridos cortos hacia afuera, giros distintos, caída al piso y un rebote leve en los grandes. Quedan en el piso hasta
+     terminar o reiniciar el bonus (fijo). Son solo visuales: sin colisión. Tamaño visible = «largo» de cada uno (escala de la óptica). */
+  const FAROL_TROZOS = [   // [pieza, dx, dy (lienzo, desde su punto de la óptica), vx, vy, giro (rad/s), rebota]
+    ['farol_fragmento_rojo_grande', 0, 0, -120, -230, -5, true], ['farol_fragmento_rojo_mediano', -4, -12, -175, -300, 8, true],
+    ['farol_fragmento_rojo_mediano', 3, 10, -70, -170, -11, true], ['farol_fragmento_rojo_chico', -2, -18, -230, -260, 15, false],
+    ['farol_fragmento_rojo_chico', 4, 4, -40, -330, -17, false], ['farol_fragmento_rojo_chico', -6, 14, -150, -140, 13, false],
+    ['farol_fragmento_ambar', 0, 0, -95, -190, 9, true]];
+  function fragmentosFarol() {
+    const O = BYD.piezas.farol_optica, suelo = lineaAuto(mundo(86, 0).x);
+    FAROL_TROZOS.forEach(([n, dx, dy, vx, vy, vr, rebota], i) => {
+      const D = BYD.piezas[n], base = n.includes('ambar') ? O.ambar : O.rojo, o = mundo(base[0] + dx, base[1] + dy), esc = D.largo / Math.max(D.w, D.h);
+      bonus.parts.push({ img: bonus.imgs[D.src], w: D.w * esc, h: D.h * esc, s: 1, x: o.x, y: o.y, vx, vy, rot: i * 0.9, vr, t: 0, piso: suelo + 14 + (i * 7) % 30, quieta: false, rebota, fijo: true, nombre: n });
+    });
+  }
   function eventosZona(z, de, a) {
     const B = bonus;
     for (let s = de + 1; s <= a; s++) {
       const k = z + s; if (B.ev.has(k)) continue; B.ev.add(k);
-      if (z === 'tr' && s === 2) fragmentos('fragmento_farol_rojo', 82, 470, 7);   // v317: el farol se ve quebrado en el daño fuerte
+      if (z === 'tr' && s === 2) fragmentosFarol();   // v321: en el mismo cuadro en que se ve trasera_farol_roto
       if (z === 'pt' && s === 2) fragmentos('vidrio', 470, 300, 8);
       if (z === 'pd' && s === 2) fragmentos('vidrio', 650, 300, 8);
       // puertas: 1) se abren desde las bisagras (giro corto, se angostan) · 2) se desprenden y caen al piso
@@ -871,9 +913,9 @@
     for (const f of B.parts) {
       f.t += dt; if (f.quieta) continue;
       f.vy += 1500 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
-      if (f.y >= f.piso) { f.y = f.piso; if (Math.abs(f.vy) > 260) { f.vy = -f.vy * 0.28; f.vx *= 0.5; } else f.quieta = true; }
+      if (f.y >= f.piso) { f.y = f.piso; if (f.rebota !== false && Math.abs(f.vy) > 260 && !f.reboto) { f.vy = -f.vy * 0.28; f.vx *= 0.5; f.vr *= 0.5; f.reboto = true; } else { f.quieta = true; f.vr = 0; } }
     }
-    B.parts = B.parts.filter(f => f.t < 3.2);   // los fragmentos chicos se desvanecen; ruedas, puertas y capó quedan
+    B.parts = B.parts.filter(f => f.fijo || f.t < 3.2);   // vidrios y sirena se desvanecen; los del farol, ruedas, puertas y capó quedan
   }
   const piezasQuietas = () => !bonus.cola.length && bonus.piezas.every(q => q.t >= q.dur + (q.bis ? q.bis.dur : 0)) && bonus.parts.every(f => f.quieta);
   function actualizarBonus(dt) {
@@ -970,7 +1012,7 @@
     for (const q of B.piezas) if (q.detras && !atras(q)) dibujarPiezaBonus(q);
     const cosas = [...B.piezas.filter(q => !q.detras).map(q => ({ y: q.piso, q })), { y: jugador.y, j: true }].sort((a, b) => a.y - b.y);
     for (const c of cosas) { if (c.j) dibujarFigura(jugador, arteJugador); else dibujarPiezaBonus(c.q); }
-    for (const p of B.parts) { if (!p.img) continue; g.save(); g.globalAlpha = Math.max(0, Math.min(1, (3.2 - p.t) / 0.6)); g.translate(p.x, p.y); g.rotate(p.rot); g.drawImage(p.img, -p.w * p.s / 2, -p.h * p.s / 2, p.w * p.s, p.h * p.s); g.restore(); }
+    for (const p of B.parts) { if (!p.img) continue; g.save(); g.globalAlpha = p.fijo ? 1 : Math.max(0, Math.min(1, (3.2 - p.t) / 0.6)); g.translate(p.x, p.y); g.rotate(p.rot); g.drawImage(p.img, -p.w * p.s / 2, -p.h * p.s / 2, p.w * p.s, p.h * p.s); g.restore(); }
     for (const fx of efectos) {
       const a = 1 - fx.t / TIEMPO.chispa, r = 18 + fx.t * 160;
       g.save(); g.globalAlpha = Math.max(0, a); g.fillStyle = '#fff4c2'; g.translate(fx.x, fx.y);
@@ -2311,7 +2353,7 @@
     let rot = 0, dx = 0;
     if (ent.st === 'dolor' && A.def.anim.dolor.length < 2) { rot = -0.07; dx = -6 * s; }
     const respira = (ent.st === 'quieto' && lado.includes(m.mira)) ? Math.sin(tiempo * 3.4) * 0.008 : 0;
-    sombra(ent, s, alpha);
+    if (estado === 'bonus' && ent === jugador) sombraPies(ent, img, ancla, m, k, espejo, s, alpha); else sombra(ent, s, alpha);   // v321: en el BONUS YUTA la sombra toca los dos pies
     g.save(); g.globalAlpha = alpha; g.translate(ent.x + dx * ent.face, ent.y);
     if (ent.st === 'ko' && !m.sinGiro) { const f = Math.min(1, ent.t / 0.35); g.rotate(-ent.face * f * Math.PI / 2 * 0.92); g.translate(0, -f * 10); }   // TODO(arte): caída del referente · v58: no se gira una caída/KO ya dibujada
     else g.rotate(rot * ent.face);
@@ -3043,7 +3085,7 @@
                        get bonus() { const B = bonus; return B && { fase: B.fase, origen: B.origen, dev: B.dev, acredita: B.acredita, acreditado: B.acreditado, restante: B.P && B.P.restante, congelado: B.P && B.P.congelado, fin: B.P && B.P.fin,
                          porcentaje: B.P && BY.porcentaje(B.P), zonas: B.P && Object.fromEntries(BY.ORDEN.map(z => [z, { ...B.P.zonas[z] }])), validos: B.P && B.P.validos, aire: B.P && B.P.aire, agotados: B.P && B.P.agotados, repetidos: B.P && B.P.repetidos,
                          ultimo: B.ultimo && { ...B.ultimo }, franjas: B.franjas, piezas: B.piezas.map(q => { const P = posPieza(q); return { nombre: q.nombre, x: +P.x.toFixed(1), y: +P.y.toFixed(1), rot: +P.rot.toFixed(3), fin: P.fin, x0: +q.x0.toFixed(1), y0: +q.y0.toFixed(1), rot0: q.rot0 }; }),
-                         parts: B.parts.length, ev: [...B.ev], res: B.res && { ...B.res }, cuenta: B.cuenta && { ...B.cuenta }, t: B.t, tv: B.tv, vis: { ...B.vis }, cola: B.cola.map(c => ({ ...c })), linea: x => lineaAuto(x) }; },
+                         parts: B.parts.length, partsFarol: B.parts.filter(f => f.fijo).map(f => ({ n: f.nombre, x: +f.x.toFixed(1), y: +f.y.toFixed(1), w: +f.w.toFixed(1), h: +f.h.toFixed(1), quieta: f.quieta, cargada: !!(f.img && f.img.naturalWidth) })), ev: [...B.ev], res: B.res && { ...B.res }, cuenta: B.cuenta && { ...B.cuenta }, t: B.t, tv: B.tv, vis: { ...B.vis }, cola: B.cola.map(c => ({ ...c })), linea: x => lineaAuto(x) }; },
                        iniciarBonus, bonusEmpezar: empezarBonusJuego, bonusTecla(k, shift) { teclaBonus(k, { code: /^[1-8]$/.test(k) ? 'Digit' + k : '', shiftKey: !!shift, repeat: false, preventDefault() {} }); },
                        bonusCajas(v) { if (bonus) bonus.cajas = !!v; }, bonusConfig: BY && BY.CONFIG,
                        set bonusRestante(v) { if (bonus && bonus.P && !bonus.P.fin) bonus.P.restante = +v; },   // solo pruebas (consola)
