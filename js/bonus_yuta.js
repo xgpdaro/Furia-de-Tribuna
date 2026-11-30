@@ -1,0 +1,81 @@
+/* BONUS YUTA — reglas del desafío (sin dibujo: lo usa js/juego.js y se puede probar aparte).
+   Desafío de 90 s entre el Nivel 5 y el Nivel 6 de toda campaña: destruir el patrullero (Chrysler Spirit de la PFA).
+   · Vida total 100, repartida en 8 zonas independientes. Un golpe afecta UNA zona y descuenta vida UNA vez (por ataqueId).
+   · J (piña) = 4 · K (patada) = 6 de daño base. El exceso de un golpe no pasa a otra zona. Una zona agotada da contacto, no baja vida.
+   · Puntaje: 1000 por destruirlo al 100 % + 20 por segundo entero restante (el reloj se congela en el golpe final).
+   Todos los valores son configurables en CONFIG. */
+(function (global) {
+  const CONFIG = {
+    duracion: 90,                                // s de reloj desde que se toma el control
+    danio: { J: 4, K: 6 },                        // daño base por impacto válido
+    factorDanio: 0.5,                             // multiplicador general de balance (medido: un jugador perfecto ≈ 33 s, uno bueno ≈ 50–60 s)
+    puntos: { completo: 1000, porSegundo: 20 },
+    vida: { tr: 12, pt: 13, pd: 15, rt: 10, rd: 10, fr: 14, ca: 12, su: 14 },
+    radioContacto: 7,                             // celdas de grilla (6 px del lienzo c/u) alrededor del punto de contacto
+    profundidad: 110                              // px del mundo: distancia máxima entre los pies y la línea del auto
+  };
+  const ORDEN = ['su', 'ca', 'tr', 'pt', 'pd', 'fr', 'rt', 'rd'];   // prioridad estable de desempate (y orden de dibujo)
+
+  function nuevaPartida(cfg = CONFIG, estadosPorZona = {}) {
+    const zonas = {};
+    for (const z of ORDEN) zonas[z] = { vida: cfg.vida[z], max: cfg.vida[z], estado: 0, estados: estadosPorZona[z] || 4, golpes: 0 };
+    return { zonas, restante: cfg.duracion, congelado: null, fin: null, ataques: new Set(), validos: 0, aire: 0, agotados: 0, repetidos: 0, registro: [] };
+  }
+  // estado visual de una zona según SU daño: 0 intacto · 1 dañado · 2 dañado fuerte (solo zonas de 4 estados) · último = destruido
+  function estadoVisual(Z) {
+    const perdido = Z.max - Z.vida, n = Z.estados;
+    if (Z.vida <= 0) return n - 1;
+    if (perdido <= 0) return 0;
+    if (n >= 4 && perdido / Z.max >= 0.5) return 2;
+    return 1;
+  }
+  const totalMax = P => ORDEN.reduce((a, z) => a + P.zonas[z].max, 0);
+  const totalPerdido = P => ORDEN.reduce((a, z) => a + (P.zonas[z].max - Math.max(0, P.zonas[z].vida)), 0);
+  const porcentaje = P => Math.round(totalPerdido(P) / totalMax(P) * 100);
+  const vidaTotal = P => totalMax(P) - totalPerdido(P);
+  const destruido = P => ORDEN.every(z => P.zonas[z].vida <= 0);
+
+  // Aplica UN impacto. ataqueId identifica el golpe: el mismo id nunca descuenta dos veces.
+  function golpe(P, { ataqueId, boton, zona }, cfg = CONFIG) {
+    if (P.fin) return { tipo: 'cerrado' };
+    if (ataqueId != null && P.ataques.has(ataqueId)) { P.repetidos++; return { tipo: 'repetido' }; }
+    if (ataqueId != null) P.ataques.add(ataqueId);
+    if (!zona) { P.aire++; P.registro.push({ ataqueId, boton, tipo: 'aire' }); return { tipo: 'aire' }; }
+    const Z = P.zonas[zona];
+    if (Z.vida <= 0) { P.agotados++; P.registro.push({ ataqueId, boton, zona, tipo: 'agotada' }); return { tipo: 'agotada', zona }; }
+    const base = (cfg.danio[boton] || 0) * (cfg.factorDanio || 1), d = Math.min(base, Z.vida), de = Z.estado;
+    Z.vida = +(Z.vida - d).toFixed(4); Z.golpes++; P.validos++;
+    Z.estado = estadoVisual(Z);
+    const completo = destruido(P);
+    if (completo) { P.fin = 'completo'; P.congelado = P.restante; }
+    P.registro.push({ ataqueId, boton, zona, tipo: 'danio', danio: d, vida: Z.vida });
+    return { tipo: 'danio', zona, danio: d, de, a: Z.estado, zonaDestruida: Z.vida <= 0, completo };
+  }
+  // Avanza el reloj (solo mientras se juega). Devuelve true si se agotó en este paso.
+  function avanzar(P, dt) {
+    if (P.fin) return false;
+    P.restante = Math.max(0, P.restante - dt);
+    if (P.restante <= 0) { P.fin = 'tiempo'; P.congelado = 0; return true; }
+    return false;
+  }
+  function resultado(P, cfg = CONFIG) {
+    const completo = P.fin === 'completo', seg = completo ? Math.floor(P.congelado) : 0;
+    const ptsTiempo = seg * cfg.puntos.porSegundo, ptsCompleto = completo ? cfg.puntos.completo : 0;
+    return { completo, porcentaje: porcentaje(P), segundos: seg, ptsTiempo, ptsCompleto, total: ptsTiempo + ptsCompleto };
+  }
+  // Zona en el punto (gx, gy) de la grilla; si cae afuera del auto, la etiqueta más cercana dentro del radio. Empate: ORDEN.
+  function zonaEnGrilla(G, gx, gy, radio = CONFIG.radioContacto) {
+    const at = (x, y) => (x < 0 || y < 0 || x >= G.ancho || y >= G.alto) ? ' ' : G.datos[y * G.ancho + x];
+    const x0 = Math.round(gx), y0 = Math.round(gy), c = at(x0, y0);
+    if (c !== ' ') return { zona: ORDEN[+c - 1], dist: 0 };
+    let mejor = null;
+    for (let dy = -radio; dy <= radio; dy++) for (let dx = -radio; dx <= radio; dx++) {
+      const d = Math.hypot(dx, dy); if (d > radio) continue;
+      const v = at(x0 + dx, y0 + dy); if (v === ' ') continue;
+      const z = ORDEN[+v - 1];
+      if (!mejor || d < mejor.dist - 1e-9 || (Math.abs(d - mejor.dist) < 1e-9 && ORDEN.indexOf(z) < ORDEN.indexOf(mejor.zona))) mejor = { zona: z, dist: d };
+    }
+    return mejor;
+  }
+  global.BonusYuta = { CONFIG, ORDEN, nuevaPartida, estadoVisual, golpe, avanzar, resultado, porcentaje, vidaTotal, destruido, zonaEnGrilla };
+})(typeof window !== 'undefined' ? window : globalThis);

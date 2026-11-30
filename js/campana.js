@@ -577,6 +577,7 @@
      el nivel guardado solo se conserva si era del mismo rival que ahora toca. Las claves viejas no se borran. */
   /* v191 — MODO DESARROLLADOR (botón DESARROLLADOR del selector de barras): sessionStorage 'barra14.dev' = { club, rival, nivel }.
      Arranca directo contra ESE rival y en esa pantalla, con una partida aparte (clave «.dev»): la campaña real no se toca. */
+  const BONUS_YUTA_TRAS = 5;   // v315: el BONUS YUTA va entre el Nivel 5 y el Nivel 6
   const DEV = (() => { try { const d = JSON.parse(sessionStorage.getItem('barra14.dev')); return d && d.club === CLUB && d.rival ? d : null; } catch (e) { return null; } })();
   const CLAVE2 = `barra14.campana.v2.${CLUB}` + (DEV ? '.dev' : '');
   const VIEJOS_A_CLUB = { river_vs_san_lorenzo: 'san_lorenzo', racing_vs_racing: 'racing', independiente_vs_independiente: 'independiente', boca_vs_boca: 'boca', belgrano_vs_belgrano: 'belgrano', talleres_vs_talleres: 'talleres' };
@@ -646,7 +647,20 @@
     trofeos() { return est ? BLOQUES.filter(b => est.completados.includes(b.id)).map(b => b.rival) : []; },
     esVisitante(id) { const b = BLOQUES.find(x => x.id === id); return !!b && b.sede !== CLUB && b.rival !== CLUB; },
     asegurarPartida(nuevoId) { if (!est.partidaId) { est.partidaId = nuevoId(); guardar(est); } return est.partidaId; },
-    nivelGanado(n, puntaje) { est.nivel = Math.min(10, n + 1); est.puntaje = puntaje; guardar(est); },
+    nivelGanado(n, puntaje) {
+      est.nivel = Math.min(10, n + 1); est.puntaje = puntaje;
+      // v315 — BONUS YUTA: al ganar el Nivel 5 (cualquier barra, referente y rival) queda pendiente para ESTE rival antes del 6
+      if (n === BONUS_YUTA_TRAS) { const b = api.bloqueActual(); est.yuta = { bloque: b ? b.id : null, pendiente: true, desde: Date.now() }; }
+      guardar(est);
+    },
+    // pendiente = ganó el 5 de este rival, está por jugar el 6 y todavía no cerró el bonus (sirve con recargas y salidas a mitad)
+    bonusYutaPendiente() { const b = api.bloqueActual(); return !!(est && est.yuta && est.yuta.pendiente && b && est.yuta.bloque === b.id && est.nivel === BONUS_YUTA_TRAS + 1); },
+    // cierra el bonus y guarda el puntaje en el MISMO guardado: una misma finalización nunca suma dos veces. true solo la primera vez.
+    cerrarBonusYuta(total, puntaje) {
+      if (!api.bonusYutaPendiente()) return false;
+      est.yuta = { ...est.yuta, pendiente: false, total, cerrado: Date.now() }; est.puntaje = puntaje;
+      (est.yutaHechos = est.yutaHechos || []).push({ bloque: est.yuta.bloque, total, cuando: est.yuta.cerrado }); guardar(est); return true;
+    },
     // nivel 10 ganado (jefe vencido): registra al rival UNA vez y pasa al siguiente rival, nivel 1. true solo la primera vez.
     completarBloque(id, puntaje) {
       if (!BLOQUES.some(b => b.id === id) || est.completados.includes(id)) return false;

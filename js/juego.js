@@ -373,11 +373,8 @@
     return [...set];
   }
   const idsDeCola = c => [...new Set(c.flat().map(d => d.id))];
-  // Con los archivos ya en el registro, arma las estructuras que usa el dibujo (una vez por recurso; se reutilizan entre niveles).
-  function armarRecursos(n, ids) {
-    const P = N.pantalla(n); fondos[n] = imgDe(P.escenario);
-    imgDama = imgDama || (ITEM ? imgDe(ITEM.img) : null);
-    if (n === N.TOTAL) fondo11 = fondo11 || imgDe(window.Ranking.FONDO);
+  // v315: arte del referente elegido (lo usan los niveles y el BONUS YUTA)
+  function armarArteJugador() {
     if (!arteJugador || arteJugador.tipo !== 'frames') {
       if (defFramesJugador) {
         const imgs = {}, imgsEspejo = {};
@@ -385,6 +382,13 @@
         if (imgs[defFramesJugador.anim.quieto[0]]) arteJugador = { tipo: 'frames', def: defFramesJugador, imgs, imgsEspejo };
       } else { const im = imgDe(R.referentePorId(sel.id).image); if (im) arteJugador = { img: im, caja: medir(im) }; }
     }
+  }
+  // Con los archivos ya en el registro, arma las estructuras que usa el dibujo (una vez por recurso; se reutilizan entre niveles).
+  function armarRecursos(n, ids) {
+    const P = N.pantalla(n); fondos[n] = imgDe(P.escenario);
+    imgDama = imgDama || (ITEM ? imgDe(ITEM.img) : null);
+    if (n === N.TOTAL) fondo11 = fondo11 || imgDe(window.Ranking.FONDO);
+    armarArteJugador();
     const lista = P.espectador ? [...ids, 'el_abuelo'] : ids;
     for (const id of lista) {
       const d = defEnemigo(id);
@@ -595,13 +599,15 @@
     // pausa (v25): P durante el nivel. En pausa: P sigue, ESC vuelve al menú.
     if (pausado) {
       if (k === 'p' && !e.repeat) { pausado = false; if (window.Musica && estado !== 'conteo') Musica.reanudar(); }
+      if (k === 'escape' && estado === 'bonus') { salirBonus(); e.preventDefault(); return; }   // v315: salir del bonus (queda pendiente)
       if (k === 'escape' && estado !== 'conteo') { pausado = false; soltarTodo(); estado = 'menu'; }   // v39: durante el conteo no se sale
       e.preventDefault(); return;
     }
-    if (k === 'p' && !e.repeat && (estado === 'intro' || estado === 'jugando' || estado === 'conteo')) {
+    if (k === 'p' && !e.repeat && (estado === 'intro' || estado === 'jugando' || estado === 'conteo' || (estado === 'bonus' && bonus && (bonus.fase === 'intro' || bonus.fase === 'juego')))) {
       pausado = true; soltarTodo(); if (window.Musica && estado !== 'conteo') Musica.pausar(); return;
     }
     if (estado === 'conteo') { e.preventDefault(); return; }          // v39: controles bloqueados mientras cuenta el bonus
+    if (estado === 'bonus') { teclaBonus(k, e); return; }            // v315: BONUS YUTA
     if (['w', 'a', 's', 'd', 'j', 'k', 'l', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
     if (estado === 'cargando') {                                     // v45: la carga no traba el teclado
       if (k === 'escape') { carga = null; estado = 'menu'; relegarAlta(); }   // lo que faltaba sigue de fondo, sin prioridad
@@ -671,7 +677,298 @@
 
   function pasarDeNivel() {
     if (nivel >= N.TOTAL) { estado = 'final'; estadoT = 0; return; }
+    if (nivel === BONUS_TRAS && bonusCorresponde() && iniciarBonus('sigue')) return;   // v315: BONUS YUTA entre el 5 y el 6 (condición común a toda campaña)
     prepararNivel(nivel + 1, 'sigue');   // v35: la carga del poder pasa al nivel siguiente
+  }
+
+  /* ================= v315 — BONUS YUTA (entre el Nivel 5 y el Nivel 6 de TODA campaña) =================
+     Reglas y puntaje: js/bonus_yuta.js · arte y zonas: js/bonus_yuta_datos.js (assets/bonus_yuta/).
+     Se entra: al superar el Nivel 5 (pasarDeNivel), al CONTINUAR una campaña que quedó con el bonus pendiente (recarga o salida)
+     y desde DESARROLLADOR (pantalla «BONUS YUTA»). La condición es común: Campana.bonusYutaPendiente(), sin listas por club ni
+     referente. Fases: carga → intro (el reloj no corre) → juego (90 s) → cierre (terminan las caídas) → resultado.
+     El auto es un obstáculo fijo: el referente se mueve por delante de su costado visible (no lo atraviesa ni lo rodea).
+     Cada golpe toma el punto de contacto REAL del cuadro de ataque (puño o pie más adelantado), su altura y la del auto a esa
+     profundidad, y elige UNA zona en la grilla del auto. El mismo golpe (ataqueId) nunca descuenta dos veces. */
+  const BY = window.BonusYuta, BYD = window.BONUS_YUTA_DATOS, BONUS_TRAS = 5;
+  const AUTO = BYD ? { E: BYD.escala, ox: 1045 - 870 * BYD.escala, oy: 767 - 861 * BYD.escala } : null;   // lienzo (870, 861) = apoyo (1045, 767) del mundo
+  const BONUS_NIV = { nombre: 'BONUS YUTA', jefe: null, inicio: { x: 190, y: 850 }, piso: { yMin: 700, yMax: 925, xMin: 50, xMax: 1625 }, escala: [1.12, 1.38] };
+  const BONUS_FONDO = 'assets/bonus_yuta/estacionamiento.webp';
+  let bonus = null;
+  const archivosBonus = () => !BYD ? [] : [BONUS_FONDO, ...Object.values(BYD.zonas).flatMap(Z => Z.estados.map(e => e.src)), ...Object.values(BYD.piezas).map(p => p.src)];
+  const pisoLienzo = cx => { const L = BYD.piso; if (cx <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (cx <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (cx - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L[L.length - 1][1]; };
+  const lineaAuto = x => AUTO.oy + pisoLienzo((x - AUTO.ox) / AUTO.E) * AUTO.E;   // y del mundo del apoyo del auto a esa x
+  function usarBonusNivel() {
+    NIV = BONUS_NIV; const p = NIV.piso;
+    PISO = { yMin: p.yMin, yMax: p.yMax, xMin: [p.xMin, p.xMin], xMax: [p.xMax, p.xMax] };
+    ESCALA = { yLejos: p.yMin, yCerca: p.yMax, sLejos: NIV.escala[0], sCerca: NIV.escala[1] }; PERSP = null;
+  }
+  function limitarAuto(p) { const L = lineaAuto(p.x) + 16; if (p.y < L) p.y = Math.min(PISO.yMax, L); }
+  const bonusCorresponde = () => !!(CAMP && CAMP.bonusYutaPendiente && CAMP.bonusYutaPendiente());
+  function iniciarBonus(origen) {
+    if (!BY || !BYD) { console.warn('[Bonus Yuta] faltan js/bonus_yuta.js o sus datos'); return false; }
+    cortarPoder(); soltarTodo(); pausado = false; carga = null;
+    const dev = origen === 'dev' || !!(CAMP && CAMP.DEV);
+    if (origen === 'campana') {   // entrada desde el galpón (recarga o salida a mitad): puntaje y partida de la campaña guardados
+      const E = CAMP.estado; puntaje = E.puntaje || 0; nivelInicioPartida = 1; modoPartida = 'campaña';
+      partidaId = CAMP.asegurarPartida(() => window.Ranking.nuevoId()); nivelesGanados = new Set(); resultadoRanking = null; trucosPartida = CAMP.conTrucos;
+    }
+    bonus = { origen, dev, acredita: !dev && bonusCorresponde(), fase: 'carga', t: 0, P: null, imgs: {}, piezas: [], parts: [], ev: new Set(), sacude: 0, cajas: false, ultimo: null, res: null, acreditado: false };
+    estado = 'bonus'; estadoT = 0;
+    console.info(`[Bonus Yuta] entrada (${origen}${dev ? ', desarrollador: no suma a la campaña' : ''}) · ${sel.id}`);
+    const lista = [...archivosBonus(), ...archivosJugador()], b = bonus;
+    Promise.all(lista.map(f => pedir(f, 'alta'))).then(() => { if (bonus !== b || b.fase !== 'carga' || estado !== 'bonus') return; armarBonus(); });
+    return true;
+  }
+  function armarBonus() {
+    const B = bonus; for (const f of archivosBonus()) B.imgs[f] = imgDe(f);
+    armarArteJugador();
+    const faltan = archivosBonus().filter(f => !B.imgs[f]);
+    if (faltan.length) console.warn('[Bonus Yuta] no cargaron', faltan);
+    usarBonusNivel(); B.franjas = calcularFranjas();
+    reiniciarBonus();
+  }
+  function reiniciarBonus() {   // auto intacto, 90 s, sin piezas en el piso (también la R de DESARROLLADOR)
+    const B = bonus; usarBonusNivel();
+    B.P = BY.nuevaPartida(BY.CONFIG, Object.fromEntries(BY.ORDEN.map(z => [z, BYD.zonas[z].estados.length])));
+    B.piezas = []; B.parts = []; B.ev = new Set(); B.sacude = 0; B.ultimo = null; B.res = null; B.fase = 'intro'; B.t = 0;
+    jugador = nuevoJugador(); jugador.face = 1; enemigos = []; efectos = []; dama = null; objetivoHUD = null;
+  }
+  function empezarBonusJuego() { const B = bonus; if (!B || B.fase !== 'intro') return; B.fase = 'juego'; B.t = 0; if (window.Musica) Musica.tocar(BONUS_TRAS); console.info('[Bonus Yuta] ¡a romper! reloj', BY.CONFIG.duracion, 's'); }
+  // cuadro del golpe (el de la secuencia J/K que pega, con su par del lado al que mira) y su extremo más adelantado
+  const extremos = new Map();
+  function extremoImagen(img, haciaDer, soloArriba) {
+    const key = img.src + '|' + haciaDer + '|' + soloArriba; if (extremos.has(key)) return extremos.get(key);
+    const f = Math.min(1, 220 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * f)), h = Math.max(1, Math.round(img.naturalHeight * f));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+    let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { extremos.set(key, null); return null; }
+    let y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 60) { if (y < y0) y0 = y; y1 = y; break; }
+    const yMax = soloArriba ? y0 + (y1 - y0) * 0.58 : y0 + (y1 - y0) * 0.92;   // piña: del cuerpo para arriba · patada: sin el pie de apoyo
+    let mejor = null;
+    for (let y = y0; y <= yMax; y++) for (let i = 0; i < w; i++) {
+      const xi = haciaDer ? w - 1 - i : i; if (d[(y * w + xi) * 4 + 3] <= 60) continue;
+      if (!mejor || (haciaDer ? xi > mejor.x : xi < mejor.x)) mejor = { x: xi, y, n: 1 }; else if (xi === mejor.x) { mejor.y += y; mejor.n++; }
+      break;
+    }
+    const r = mejor ? { x: (mejor.x + 0.5) / f, y: (mejor.y / mejor.n + 0.5) / f } : null; extremos.set(key, r); return r;
+  }
+  function contactoGolpe(p) {
+    const A = arteJugador; if (!A || A.tipo !== 'frames') return { x: p.x + p.face * ALCANCE.pina * escalaEn(p.y), y: p.y - ALTO_PERSONAJE * escalaEn(p.y) * 0.62 };
+    const G = window.GolpesAB; let id = G && G.cuadroSecuencia(A.def, p.tecnica, p.paso);
+    if (!id || !A.def.frames[id]) { const fr = frameDe(p, A); id = typeof fr === 'object' ? fr.id : fr; }
+    let espejo = false; const mira = A.def.frames[id].mira, dir = mira === 'der' ? 1 : mira === 'izq' ? -1 : 0;
+    if (dir && dir !== p.face) { const P2 = A.def.pares || {}, par = P2[id] || Object.keys(P2).find(k => P2[k] === id); if (par) id = par; else espejo = true; }
+    const m = A.def.frames[id]; let img = A.imgs[id], ancla = m.ancla;
+    if (espejo && A.imgsEspejo[id]) { img = A.imgsEspejo[id]; ancla = anW(img) - m.ancla; espejo = false; }
+    const s = escalaEn(p.y), k = ALTO_PERSONAJE * s * (A.def.proporcion || 1) / A.def.altoReferencia[m.grupo];
+    const ex = img && extremoImagen(img, (p.face > 0) !== espejo, p.botonAtaque === 'A');
+    if (!ex) return { x: p.x + p.face * alcanceJugador(p) * s, y: p.y - ALTO_PERSONAJE * s * 0.62, id };
+    const u = 1 / (img._k || 1);
+    return { x: p.x + (ex.x * u - ancla) * k * (espejo ? -1 : 1), y: p.y + (ex.y * u - m.pie) * k, id };
+  }
+  /* Altura del golpe sobre el auto: la REAL de cada cuadro del referente (punto de contacto / alto del personaje), ordenada.
+     Sus golpes se reparten en franjas del auto según ese orden: la patada más baja va a las ruedas y la más alta al parabrisas;
+     las piñas, de la chapa a las ventanillas. Así cualquier referente (alto, bajo, de patadas altas) llega a las ocho zonas. */
+  const FRANJAS = { B: [110, 560], A: [300, 560] };   // px del lienzo del auto sobre su línea de apoyo
+  function calcularFranjas() {
+    const out = {}, n = CG.secuencia.length, f0 = { x: 800, y: 820, st: 'ataque', t: 0 };
+    for (const b of ['A', 'B']) {
+      const fs = [];
+      for (let paso = 0; paso < n; paso++) { let sum = 0; for (const face of [1, -1]) { const c = contactoGolpe({ ...f0, face, botonAtaque: b, tecnica: C.elegirTecnica(b), paso }); sum += (f0.y - c.y) / (ALTO_PERSONAJE * escalaEn(f0.y)); } fs.push(sum / 2); }
+      const orden = fs.map((f, i) => i).sort((i, j) => fs[i] - fs[j]), rango = [];
+      orden.forEach((i, k) => { rango[i] = n > 1 ? k / (n - 1) : 0.5; });
+      out[b] = fs.map((f, i) => ({ alto: +f.toFixed(3), rango: rango[i], franja: Math.round(lerp(FRANJAS[b][0], FRANJAS[b][1], rango[i])) }));
+    }
+    console.info('[Bonus Yuta] alturas de golpe de', sel.id, JSON.stringify(out));
+    return out;
+  }
+  // contacto del mundo → zona del auto (x real del puño o pie; altura según la franja de ese golpe)
+  function zonaDelContacto(c, p) {
+    const frente = p.y - lineaAuto(p.x); if (frente > BY.CONFIG.profundidad * escalaEn(p.y) / 1.25) return { zona: null, motivo: 'lejos del auto' };
+    const cx = (c.x - AUTO.ox) / AUTO.E, F = bonus.franjas && bonus.franjas[p.botonAtaque] && bonus.franjas[p.botonAtaque][p.paso];
+    const h = F ? F.franja : (p.y - c.y) / AUTO.E;
+    const cy = pisoLienzo(cx) - h, G = BYD.grilla;
+    const z = BY.zonaEnGrilla(G, (cx - G.paso / 2) / G.paso, (cy - G.paso / 2) / G.paso);
+    return { zona: z ? z.zona : null, cx, cy, motivo: z ? null : 'al aire' };
+  }
+  function bonusConectar() {
+    const B = bonus, p = jugador; if (!B || B.fase !== 'juego') return;
+    const c = contactoGolpe(p), boton = p.botonAtaque === 'A' ? 'J' : 'K', Zc = zonaDelContacto(c, p);
+    const r = BY.golpe(B.P, { ataqueId: p.ataqueId, boton, zona: Zc.zona });
+    B.ultimo = { x: c.x, y: c.y, cx: Zc.cx, cy: Zc.cy, cuadro: c.id, boton, zona: Zc.zona, tipo: r.tipo, motivo: Zc.motivo, t: tiempo };
+    if (r.tipo === 'danio' || r.tipo === 'agotada') {
+      efectos.push({ tipo: 'golpe', x: c.x, y: c.y, t: 0 }); B.sacude = r.tipo === 'danio' ? 1 : 0.35;
+      try { sonidoConteo('tick'); } catch (e) {}
+    }
+    if (r.tipo === 'danio' && r.a !== r.de) eventosZona(r.zona, r.de, r.a);
+    if (r.tipo === 'danio') console.info(`[Bonus Yuta] ${boton} → ${BYD.zonas[r.zona].nombre}: −${r.danio} (queda ${B.P.zonas[r.zona].vida}) · auto ${BY.porcentaje(B.P)} %${r.completo ? ' · ¡DESTRUIDO!' : ''}`);
+  }
+  // ---- piezas que se sueltan y partículas (cada evento UNA vez por partida) ----
+  const mundo = (cx, cy) => ({ x: AUTO.ox + cx * AUTO.E, y: AUTO.oy + cy * AUTO.E });
+  function soltarPieza(nombre, opc) {
+    const D = BYD.piezas[nombre], x0 = AUTO.ox + D.cx, y0 = AUTO.oy + D.cy;
+    bonus.piezas.push({ nombre, img: bonus.imgs[D.src], w: D.w, h: D.h, x0, y0, rot0: D.giro, t: 0, ...opc(x0, y0, D) });
+  }
+  function fragmentos(tipo, cx, cy, n, abre = 1) {
+    const D = BYD.piezas[tipo], o = mundo(cx, cy), suelo = lineaAuto(o.x) + 30;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n - 0.5) * 2.2 * abre, v = 260 + (i * 97 % 180);
+      bonus.parts.push({ img: bonus.imgs[D.src], w: D.w, h: D.h, x: o.x + (i - n / 2) * 4, y: o.y, vx: Math.sin(a) * v, vy: -Math.cos(a) * v * 0.7 - 60, rot: i, vr: (i % 2 ? 1 : -1) * (4 + i % 3 * 3), s: 0.5 + (i % 3) * 0.22, t: 0, piso: suelo + (i % 4) * 9, quieta: false });
+    }
+  }
+  function eventosZona(z, de, a) {
+    const B = bonus;
+    for (let s = de + 1; s <= a; s++) {
+      const k = z + s; if (B.ev.has(k)) continue; B.ev.add(k);
+      if (z === 'tr' && s === 3) fragmentos('fragmento_farol_rojo', 85, 455, 6);
+      if (z === 'pt' && s === 2) fragmentos('vidrio', 470, 300, 8);
+      if (z === 'pd' && s === 2) fragmentos('vidrio', 650, 300, 8);
+      if (z === 'pt' && s === 3) soltarPieza('puerta_trasera', (x0, y0, D) => ({ x1: x0 - 55, y1: lineaAuto(x0) + 72 - D.w * 0.42, rot1: D.giro - 1.25, elev: 14, dur: 0.8, piso: lineaAuto(x0) + 72 }));
+      if (z === 'pd' && s === 3) soltarPieza('puerta_delantera', (x0, y0, D) => ({ x1: x0 + 60, y1: lineaAuto(x0) + 78 - D.w * 0.42, rot1: D.giro + 1.18, elev: 14, dur: 0.85, piso: lineaAuto(x0) + 78 }));
+      if (z === 'rt' && s === 2) soltarPieza('rueda_trasera', (x0, y0, D) => ({ x1: x0 - 85, y1: y0 + 46, rot1: 0, bamboleo: -0.55, elev: 22, rebote: 12, dur: 0.95, piso: y0 + 46 + D.h / 2 }));
+      if (z === 'rd' && s === 2) soltarPieza('rueda_delantera', (x0, y0, D) => ({ x1: x0 + 70, y1: y0 + 50, rot1: 0, bamboleo: 0.55, elev: 24, rebote: 12, dur: 0.95, piso: y0 + 50 + D.h / 2 }));
+      if (z === 'fr' && s === 1) { fragmentos('fragmento_faro', 1250, 560, 5); fragmentos('fragmento_faro', 1590, 560, 4); }
+      if (z === 'ca' && s === 3) soltarPieza('capot', (x0, y0, D) => ({ x1: x0 + 190, y1: 668, rot1: -0.42, elev: 170, dur: 1.05, piso: 668, detras: true }));
+      if (z === 'su' && s === 2) fragmentos('vidrio', 990, 285, 9);
+      if (z === 'su' && s === 3) { fragmentos('fragmento_sirena', 590, 105, 4, 0.7); fragmentos('fragmento_sirena', 905, 105, 4, 0.7); }
+    }
+  }
+  function posPieza(q) {
+    const t = Math.min(1, q.t / q.dur), av = 1 - (1 - t) * (1 - t);
+    const reb = q.rebote && t > 0.6 ? Math.sin(Math.PI * (t - 0.6) / 0.4) * q.rebote : 0;
+    const bam = q.bamboleo ? q.bamboleo * Math.sin(Math.PI * 2 * t) * (1 - t) : 0;   // ruedas: ruedan un poco y quedan apoyadas sobre la goma aplastada
+    return { x: q.x0 + (q.x1 - q.x0) * av, y: q.y0 + (q.y1 - q.y0) * t - Math.sin(Math.PI * t) * q.elev - reb, rot: q.rot0 + (q.rot1 - q.rot0) * av + bam, fin: t >= 1, t };
+  }
+  function actualizarPiezasBonus(dt) {
+    const B = bonus; for (const q of B.piezas) q.t += dt;
+    for (const f of B.parts) {
+      f.t += dt; if (f.quieta) continue;
+      f.vy += 1500 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+      if (f.y >= f.piso) { f.y = f.piso; if (Math.abs(f.vy) > 260) { f.vy = -f.vy * 0.28; f.vx *= 0.5; } else f.quieta = true; }
+    }
+    B.parts = B.parts.filter(f => f.t < 3.2);   // los fragmentos chicos se desvanecen; ruedas, puertas y capó quedan
+  }
+  const piezasQuietas = () => bonus.piezas.every(q => q.t >= q.dur) && bonus.parts.every(f => f.quieta);
+  function actualizarBonus(dt) {
+    const B = bonus; if (!B) return; B.t += dt; B.sacude = Math.max(0, B.sacude - dt * 6);
+    if (B.fase === 'carga' || B.fase === 'resultado') { if (B.fase === 'resultado') actualizarPiezasBonus(dt); return; }
+    if (B.fase === 'intro') { if (B.t > 3) empezarBonusJuego(); return; }
+    if (B.fase === 'juego') {
+      if (BY.avanzar(B.P, dt)) console.info(`[Bonus Yuta] tiempo agotado · ${BY.porcentaje(B.P)} %`);
+      actualizarJugador(dt); limitarAuto(jugador);
+      if (B.P.fin) { B.fase = 'cierre'; B.t = 0; soltarTodo(); }
+    } else if (B.fase === 'cierre') { actualizarJugador(dt); limitarAuto(jugador); }
+    efectos.forEach(f => f.t += dt); efectos = efectos.filter(f => f.t < TIEMPO.chispa);
+    actualizarPiezasBonus(dt);
+    if (B.fase === 'cierre' && B.t > 0.6 && jugador.st !== 'ataque' && piezasQuietas()) mostrarResultadoBonus();
+  }
+  function mostrarResultadoBonus() {
+    const B = bonus; B.res = BY.resultado(B.P); B.fase = 'resultado'; B.t = 0;
+    // se suma UNA sola vez: la campaña marca el bonus como cerrado en el mismo guardado que el puntaje
+    if (B.acredita && !B.acreditado && CAMP.cerrarBonusYuta(B.res.total, puntaje + B.res.total)) { puntaje += B.res.total; B.acreditado = true; }
+    else if (B.dev && bonusCorresponde()) CAMP.cerrarBonusYuta(0, CAMP.estado.puntaje);   // partida de prueba (clave «.dev»): se cierra sin puntos
+    B.acredita = false;
+    console.info(`[Bonus Yuta] resultado · ${B.res.porcentaje} % · ${B.res.segundos} s sobrantes · tiempo ${B.res.ptsTiempo} · completo ${B.res.ptsCompleto} · total ${B.res.total}${B.acreditado ? ' (sumado a la campaña)' : B.dev ? ' (desarrollador: no suma)' : ''}`);
+  }
+  function salirBonus() { bonus = null; soltarTodo(); pausado = false; estado = 'menu'; estadoT = 0; if (window.Musica) Musica.detener(false); }
+  function continuarTrasBonus() {
+    const B = bonus; if (!B || B.fase !== 'resultado') return;
+    if (B.dev && B.origen === 'dev') { console.info('[Bonus Yuta] prueba de desarrollador cerrada'); salirBonus(); return; }
+    bonus = null; prepararNivel(BONUS_TRAS + 1, 'sigue');
+  }
+  // herramientas de DESARROLLADOR (solo con la entrada de desarrollador): cajas, vida por zona y saltos de daño
+  function devGolpeBonus(z, hastaDestruir) {
+    const B = bonus; if (!B || !B.dev || B.fase !== 'juego') return;
+    do { const r = BY.golpe(B.P, { ataqueId: 'dev' + Math.random(), boton: 'K', zona: z }); if (r.tipo !== 'danio') break; if (r.a !== r.de) eventosZona(z, r.de, r.a); } while (hastaDestruir && B.P.zonas[z].vida > 0);
+  }
+  function teclaBonus(k, e) {
+    const B = bonus; if (!B) { estado = 'menu'; return; }
+    if (k === 'escape') { e.preventDefault(); if (B.fase === 'resultado') continuarTrasBonus(); else salirBonus(); return; }
+    if (B.fase === 'intro') { if ((k === 'enter' || k === ' ') && B.t > 0.4) empezarBonusJuego(); return; }
+    if (B.fase === 'resultado') { if (k === 'enter' && B.t > 0.5) continuarTrasBonus(); if (k === 'r' && B.dev) reiniciarBonus(); return; }
+    if (B.dev) {
+      if (k === 'b' && !e.repeat) { B.cajas = !B.cajas; return; }
+      if (k === 'r' && !e.repeat) { reiniciarBonus(); return; }
+      const n = /^Digit([1-8])$/.exec(e.code); if (n && !e.repeat) { devGolpeBonus(BY.ORDEN[+n[1] - 1], !e.shiftKey); return; }
+    }
+    if (B.fase !== 'juego') return;
+    if (['w', 'a', 's', 'd', 'j', 'k', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    if (e.repeat) { if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) teclas.add(k); return; }
+    teclas.add(k);
+    if (k === 'j') pulsarPina();
+    if (k === 'k') boton('B');
+    const dir = ['a', 'arrowleft'].includes(k) ? -1 : ['d', 'arrowright'].includes(k) ? 1 : 0;
+    if (dir) pulsarDireccion(dir);
+  }
+  // ---- dibujo ----
+  function dibujarPiezaBonus(q) {
+    const P = posPieza(q); if (!q.img) return;
+    g.save(); g.translate(P.x, P.y); g.rotate(P.rot); g.drawImage(q.img, -q.w / 2, -q.h / 2, q.w, q.h); g.restore();
+  }
+  function dibujarBonus() {
+    const B = bonus, f = B && B.imgs[BONUS_FONDO];
+    if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
+    if (!B || B.fase === 'carga') { velo(0.6); texto('BONUS YUTA', MUNDO.w / 2, MUNDO.h / 2 - 10, 84, ID.dorado, 'center'); texto('Cargando…', MUNDO.w / 2, MUNDO.h / 2 + 56, 30, ID.hueso, 'center'); return; }
+    const atras = q => q.detras && q.t >= q.dur * 0.45;             // el capó sale DESDE su lugar (delante) y cae detrás del auto (y se sigue viendo)
+    for (const q of B.piezas) if (atras(q)) dibujarPiezaBonus(q);
+    g.save(); g.globalAlpha = 0.32; g.fillStyle = '#0c0f14'; g.beginPath(); g.ellipse(AUTO.ox + 880 * AUTO.E, lineaAuto(AUTO.ox + 900 * AUTO.E) - 14, 520, 52, -0.03, 0, 7); g.fill(); g.restore();
+    const dx = Math.sin(B.t * 70) * 5 * B.sacude;
+    for (const z of BY.ORDEN) {
+      const e = BYD.zonas[z].estados[B.P.zonas[z].estado], im = B.imgs[e.src];
+      if (im) g.drawImage(im, AUTO.ox + e.x + dx, AUTO.oy + e.y, e.w, e.h);
+    }
+    // piezas en el piso (delante del auto) y el referente, por profundidad
+    for (const q of B.piezas) if (q.detras && !atras(q)) dibujarPiezaBonus(q);
+    const cosas = [...B.piezas.filter(q => !q.detras).map(q => ({ y: q.piso, q })), { y: jugador.y, j: true }].sort((a, b) => a.y - b.y);
+    for (const c of cosas) { if (c.j) dibujarFigura(jugador, arteJugador); else dibujarPiezaBonus(c.q); }
+    for (const p of B.parts) { if (!p.img) continue; g.save(); g.globalAlpha = Math.max(0, Math.min(1, (3.2 - p.t) / 0.6)); g.translate(p.x, p.y); g.rotate(p.rot); g.drawImage(p.img, -p.w * p.s / 2, -p.h * p.s / 2, p.w * p.s, p.h * p.s); g.restore(); }
+    for (const fx of efectos) {
+      const a = 1 - fx.t / TIEMPO.chispa, r = 18 + fx.t * 160;
+      g.save(); g.globalAlpha = Math.max(0, a); g.fillStyle = '#fff4c2'; g.translate(fx.x, fx.y);
+      g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = i / 10 * Math.PI * 2; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.fill(); g.restore();
+    }
+    if (B.dev && B.cajas) dibujarCajasBonus();
+    hudBonus();
+    if (B.fase === 'intro') {
+      velo(0.55);
+      texto('BONUS YUTA', MUNDO.w / 2, 330, 110, ID.dorado, 'center');
+      texto(`Hacé pedazos el patrullero en ${BY.CONFIG.duracion} segundos`, MUNDO.w / 2, 410, 36, ID.hueso, 'center');
+      texto('J piña · K patada · golpes bajos a las ruedas, altos al parabrisas y la sirena', MUNDO.w / 2, 470, 26, ID.huesoSuave, 'center');
+      texto('ENTER: empezar', MUNDO.w / 2, 540, 28, ID.doradoClaro, 'center');
+    }
+    if (B.fase === 'resultado') dibujarResultadoBonus();
+    if (B.dev) texto('DESARROLLADOR · B: cajas · 1-8: destruir zona · Mayús+1-8: un golpe · R: reiniciar · ESC: salir', MUNDO.w / 2, MUNDO.h - 18, 18, ID.huesoSuave, 'center');
+  }
+  function hudBonus() {
+    const B = bonus, P = B.P, seg = Math.ceil(P.fin === 'completo' ? P.congelado : P.restante);
+    texto('BONUS YUTA', MUNDO.w / 2, 64, 54, ID.dorado, 'center');
+    texto('TIEMPO', 40, 52, 24, ID.huesoSuave); texto(String(seg), 40, 118, 64, seg <= 10 && !P.fin ? '#ff6b5e' : ID.hueso);
+    const vida = BY.vidaTotal(P);
+    texto('CHRYSLER SPIRIT', MUNDO.w - 430, 52, 22, ID.huesoSuave); barra(MUNDO.w - 430, 66, 390, 26, vida, ['#7fc4ff', '#2b5fa8']);
+    texto(`DESTRUIDO ${BY.porcentaje(P)} %`, MUNDO.w - 430, 126, 24, ID.hueso);
+    if (B.dev) texto(`DESARROLLADOR · no suma a la campaña`, 40, 160, 20, ID.doradoClaro);
+  }
+  function dibujarCajasBonus() {
+    const B = bonus, col = { su: '#4fc3ff', ca: '#ffd54f', tr: '#ff8a65', pt: '#81c784', pd: '#aed581', fr: '#f06292', rt: '#ba68c8', rd: '#9575cd' };
+    g.save(); g.lineWidth = 2;
+    for (const z of BY.ORDEN) {
+      const Zd = BYD.zonas[z], Z = B.P.zonas[z]; g.strokeStyle = col[z]; g.beginPath(); let c;
+      if (Zd.poligono) { Zd.poligono.forEach(([x, y], i) => { const p = mundo(x, y); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.closePath(); const n = Zd.poligono.length; c = mundo(Zd.poligono.reduce((a, p) => a + p[0], 0) / n, Zd.poligono.reduce((a, p) => a + p[1], 0) / n); }
+      else { const [[ex, ey], [rx, ry]] = Zd.elipse, p = mundo(ex, ey); g.ellipse(p.x, p.y, rx * AUTO.E, ry * AUTO.E, 0, 0, 7); c = p; }
+      g.stroke(); texto(`${z.toUpperCase()} ${Math.max(0, Z.vida)}/${Z.max}`, c.x, c.y, 16, col[z], 'center');
+    }
+    g.strokeStyle = '#fff'; g.setLineDash([6, 6]); g.beginPath(); BYD.piso.forEach(([x, y], i) => { const p = mundo(x, y); i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); }); g.stroke(); g.setLineDash([]);
+    const u = B.ultimo; if (u && tiempo - u.t < 1.5) { g.fillStyle = u.zona ? '#ffeb3b' : '#ff5252'; g.beginPath(); g.arc(u.x, u.y, 7, 0, 7); g.fill(); texto(`${u.boton} ${u.zona || u.motivo || u.tipo}`, u.x, u.y - 14, 16, '#fff', 'center'); }
+    g.restore();
+  }
+  function dibujarResultadoBonus() {
+    const R = bonus.res, B = bonus; velo(0.74); const fmt = n => n.toLocaleString('es-AR'), x = MUNDO.w / 2;
+    texto(R.completo ? '¡PATRULLERO DESTRUIDO!' : 'TIEMPO AGOTADO', x, 220, 70, R.completo ? ID.dorado : '#ff6b5e', 'center');
+    const filas = [['Destruido', `${R.porcentaje} %`], ['Segundos sobrantes', String(R.segundos)], ['Puntos por tiempo', fmt(R.ptsTiempo)], ['Destrucción completa', fmt(R.ptsCompleto)]];
+    filas.forEach(([a, b], i) => { texto(a, x - 330, 320 + i * 58, 32, ID.hueso); texto(b, x + 330, 320 + i * 58, 32, ID.hueso, 'right'); });
+    texto('TOTAL BONUS YUTA', x - 330, 320 + 4 * 58 + 20, 40, ID.doradoClaro); texto(fmt(R.total), x + 330, 320 + 4 * 58 + 20, 40, ID.doradoClaro, 'right');
+    const pie = B.dev ? (B.origen === 'dev' ? 'Prueba de desarrollador: no suma puntos ni avance · ENTER: volver · R: reiniciar' : 'Partida de desarrollador: no suma · ENTER: seguir al Nivel 6')
+                      : `${B.acreditado ? (R.total > 0 ? `+${fmt(R.total)} al puntaje (${fmt(puntaje)}) · ` : `Sin puntos de bonus (puntaje ${fmt(puntaje)}) · `) : ''}ENTER: seguir al Nivel ${BONUS_TRAS + 1}`;
+    texto(pie, x, 700, 26, ID.hueso, 'center');
   }
 
   /* ---------------- Jugador ---------------- */
@@ -863,6 +1160,7 @@
     const a = id && G.alcanceCuadro(defFramesJugador, id, p.face); return a != null ? a : ALCANCE[p.tecnica];
   }
   function conectarJugador() {
+    if (estado === 'bonus') { bonusConectar(); return; }   // v315: en el BONUS YUTA el blanco es el patrullero
     const p = jugador, s = escalaEn(p.y), alcance = alcanceJugador(p) * s;
     const blanco = enemigos.filter(e => enJuego(e) && golpeable(e) && Math.abs(e.y - p.y) < PROF_GOLPE * factorProf(p.y) && (e.x - p.x) * p.face > -20 && Math.abs(e.x - p.x) < alcance)
                            .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
@@ -1484,6 +1782,7 @@
     N.configurar(CAMP.CLUB || 'river', b.set);   // v133: el club del JUGADOR (antes fijo en River)
     for (const P of N.PANTALLAS) if (!minis[P.mini]) pedir(P.mini).then(im => { if (im) minis[P.mini] = im; });   // miniaturas de la pantalla de carga
     console.info(`[Campaña] bloque ${CAMP.indiceBloque() + 1}: ${b.nombre} ${b.lugar} · pantalla ${CAMP.estado.nivel}`);
+    if (bonusCorresponde() && iniciarBonus('campana')) return;   // v315: quedó pendiente el BONUS YUTA (recarga o salida a mitad)
     prepararNivel(CAMP.estado.nivel || 1, 'campana');
   }
   function nuevaCampana() {
@@ -2563,6 +2862,7 @@
     if (estado === 'menu') { if (CAMP) { if (CAMP.galpon) dibujarGalpon(); else dibujarCampanaClub(); dibujarAvisoMusica(); dibujarAvisoTruco(); } else dibujarMenu(); return; }   // v64: River = galpón
     if (estado === 'cargando') { dibujarCarga(); dibujarAvisoMusica(); return; }   // v45
     if (estado === 'ranking') { dibujarRanking(); dibujarAvisoMusica(); return; }   // v40: pantalla 11 (no se dibuja el combate)
+    if (estado === 'bonus') { dibujarBonus(); if (pausado) dibujarPausa(); dibujarAvisoMusica(); return; }   // v315
     g.drawImage(fondos[nivel], 0, 0, MUNDO.w, MUNDO.h);
     dibujarEspectador();                                                             // detrás de todos los luchadores
     dibujarDamajuana();                                                              // v44: objeto en el piso (debajo de los luchadores)
@@ -2593,7 +2893,7 @@
     hud();
     if (estado === 'intro') dibujarIntro();
     if (estado === 'superado') {
-      cartel(`¡${N.tituloNivel(nivel)} SUPERADO!`, nivel < N.TOTAL ? `ENTER: seguir al nivel ${nivel + 1}` : 'ENTER: continuar', ID.dorado);
+      cartel(`¡${N.tituloNivel(nivel)} SUPERADO!`, nivel === BONUS_TRAS && bonusCorresponde() ? 'ENTER: BONUS YUTA' : nivel < N.TOTAL ? `ENTER: seguir al nivel ${nivel + 1}` : 'ENTER: continuar', ID.dorado);
       dibujarResumen(MUNDO.h / 2 + 110);
     }
     if (estado === 'perdido') {
@@ -2627,6 +2927,7 @@
     sincronizarMediosPoder(pausaDebug);                              // v35: la pausa congela la lluvia (video y sonido)
     if (estado === 'superado' && !pausaDebug && estadoT > PT.conteo.resumen) pasarDeNivel();   // v39: más tiempo para leer el resumen
     if (estado === 'conteo' && !pausaDebug) actualizarConteo(dt);
+    if (estado === 'bonus' && !pausaDebug) actualizarBonus(dt);     // v315: la pausa congela el reloj del bonus
     if (estado === 'jugando' && !pausaDebug) {
       actualizarPoder(dt);
       actualizarJugador(dt);
@@ -2662,7 +2963,9 @@
     if (CAMP) { CAMP.iniciar(sel.id); if (CAMP.galpon) cargarGalpon(); console.info(`[Campaña] ${N.activo.club} con ${sel.referenteName} · completados: ${CAMP.estado.completados.join(', ') || 'ninguno'} · bloque ${CAMP.indiceBloque() + 1}`); }   // v64: el galpón primero
     // v191 — MODO DESARROLLADOR: sin pasar por el galpón, directo a la pelea contra el rival elegido (una sola vez al entrar)
     if (CAMP && CAMP.DEV) { const t0 = performance.now(), iv = setInterval(() => {
-      if (estado === 'menu' && !galpon.transicion && !galpon.mov) { clearInterval(iv); console.info(`[Desarrollador] ${N.activo.club} vs ${CAMP.DEV.rival} · pantalla ${CAMP.estado.nivel}`); continuarCampana(); }
+      if (estado === 'menu' && !galpon.transicion && !galpon.mov) { clearInterval(iv);
+        if (CAMP.DEV.nivel === 'yuta') { console.info(`[Desarrollador] BONUS YUTA con ${sel.id} (${N.activo.club})`); iniciarBonus('dev'); return; }   // v315
+        console.info(`[Desarrollador] ${N.activo.club} vs ${CAMP.DEV.rival} · pantalla ${CAMP.estado.nivel}`); continuarCampana(); }
       else if (performance.now() - t0 > 20000) clearInterval(iv); }, 120); }
     if (!CAMP || !CAMP.galpon) pedir('assets/escenarios/mini/menu_fondo.webp').then(im => { fondoMenu = im; });
     pedir('assets/logos/furia_de_tribuna.webp').then(im => { logoTitulo = im; });   // v52
@@ -2685,6 +2988,13 @@
                        get poder() { return { carga: poderCarga, total: PD.CARGA_TOTAL, inicioNivel: poderCargaInicioNivel, activo: poderActivo ? { t: poderActivo.t, aplicado: poderActivo.aplicado, objetivos: poderActivo.objetivos.length, tipo: poderActivo.pres.tipo } : null }; },   // v35: solo lectura
                        pasarDeNivel, ganarBanderas, banderasDe, irASala, get campana() { return CAMP ? { ...CAMP.estado, bloque: CAMP.bloqueActual() && CAMP.bloqueActual().id, trofeos: CAMP.trofeos(), terminada: CAMP.terminada(), set: N.activo.set, transicion: galpon.transicion, fondoListo: !!galpon.fondo, fondo: galpon.fondoSrc, referente: sel.id, mate: !!galpon.mate, capas: Object.keys(galpon.capas), sala: galpon.sala, moviendo: !!galpon.mov, cuadro: galpon.cuadro, radio: !!galpon.radio, radioActiva: estado === 'menu' && galpon.sala === 0 && radioSonando() && !movReducido.matches, faltas: galpon.faltas, foco: galpon.foco, hover: galpon.hover, reposo: poseReposo(), refListo: !!(galpon.ref && galpon.ref.imgs[galpon.ref.def.anim.quieto[0]]) } : null; },   // v64
                        continuarCampana, nuevaCampana,
+                       get bonus() { const B = bonus; return B && { fase: B.fase, origen: B.origen, dev: B.dev, acredita: B.acredita, acreditado: B.acreditado, restante: B.P && B.P.restante, congelado: B.P && B.P.congelado, fin: B.P && B.P.fin,
+                         porcentaje: B.P && BY.porcentaje(B.P), zonas: B.P && Object.fromEntries(BY.ORDEN.map(z => [z, { ...B.P.zonas[z] }])), validos: B.P && B.P.validos, aire: B.P && B.P.aire, agotados: B.P && B.P.agotados, repetidos: B.P && B.P.repetidos,
+                         ultimo: B.ultimo && { ...B.ultimo }, franjas: B.franjas, piezas: B.piezas.map(q => { const P = posPieza(q); return { nombre: q.nombre, x: +P.x.toFixed(1), y: +P.y.toFixed(1), rot: +P.rot.toFixed(3), fin: P.fin, x0: +q.x0.toFixed(1), y0: +q.y0.toFixed(1), rot0: q.rot0 }; }),
+                         parts: B.parts.length, ev: [...B.ev], res: B.res && { ...B.res }, linea: x => lineaAuto(x) }; },
+                       iniciarBonus, bonusEmpezar: empezarBonusJuego, bonusTecla(k, shift) { teclaBonus(k, { code: /^[1-8]$/.test(k) ? 'Digit' + k : '', shiftKey: !!shift, repeat: false, preventDefault() {} }); },
+                       bonusCajas(v) { if (bonus) bonus.cajas = !!v; }, bonusConfig: BY && BY.CONFIG,
+                       set bonusRestante(v) { if (bonus && bonus.P && !bonus.P.fin) bonus.P.restante = +v; },   // solo pruebas (consola)
                        get perspectiva() { return debugPersp; }, set perspectiva(v) { debugPersp = !!v; },   // v68: depuración visual
                        get caminata() { return debugCam; }, set caminata(v) { debugCam = !!v; },   // v248: indicador de caminata
                        forzarCaminata(e, dir, seg) { const V = { E: [1, 0], W: [-1, 0], N: [0, -1], S: [0, 1], NE: [1, -1], NW: [-1, -1], SE: [1, 1], SW: [-1, 1] }[dir], n = Math.hypot(V[0], V[1]);
