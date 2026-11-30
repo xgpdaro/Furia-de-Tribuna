@@ -998,7 +998,7 @@
     }
     texto('TIEMPO', 40, 52, 24, ID.huesoSuave); texto(String(seg), 40, 118, 64, seg <= 10 && !P.fin ? '#ff6b5e' : ID.hueso);
     const vida = BY.vidaTotal(P);
-    texto('CHRYSLER SPIRIT', MUNDO.w - 430, 52, 22, ID.huesoSuave); barra(MUNDO.w - 430, 66, 390, 26, vida, ['#7fc4ff', '#2b5fa8']);
+    texto('PATRULLERO - CHRYSLER SPIRIT', MUNDO.w - 430, 52, 22, ID.huesoSuave); barra(MUNDO.w - 430, 66, 390, 26, vida, ['#7fc4ff', '#2b5fa8']);
     texto(`DESTRUIDO ${BY.porcentaje(P)} %`, MUNDO.w - 430, 126, 24, ID.hueso);
     if (B.dev) texto(`DESARROLLADOR · no suma a la campaña`, 40, 160, 20, ID.doradoClaro);
   }
