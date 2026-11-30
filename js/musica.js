@@ -31,6 +31,8 @@
     8:  [{ src: 'nivel_8.mp4', tipo: 'audio/mp4', ganancia: 0.39 }],   // -8.7
     9:  [{ src: 'nivel_9.mp4', tipo: 'audio/mp4', ganancia: 0.68 }],   // -13.7
     10: [{ src: 'nivel_10.mp4', tipo: 'audio/mp4', ganancia: 0.32 }],   // -7.1
+    // v317: BONUS YUTA — «Barricada policial» (m4a aportado, sin recodificar, 1:17). -14,8 LUFS → 0,78. SIN loop: el bonus dura 90 s y suena una sola vez.
+    bonus_yuta: [{ src: 'bonus_yuta_barricada_policial.m4a', tipo: 'audio/mp4', ganancia: 0.78, sinLoop: true }],
     // v68: galpón TROFEOS DE GUERRA — «Sangre maleva» (De Angelis / Larroca), archivo aportado. -20.1 LUFS → ganancia 1 (tope).
     //      M4A original primero; si el navegador no lo reproduce, copia MP3 convertida desde ese mismo archivo.
     galpon: [{ ruta: 'assets/audio/menus/galpon_sangre_maleva.mp4', tipo: 'audio/mp4', ganancia: 1.00 }],   // v104: solo la copia MP3 (el .mp4 duplicado se quitó por espacio)
@@ -83,6 +85,7 @@
 
   function cargarOpcion(n, i) {
     const t = TEMAS[n][i]; opcion = i; ganancia = t.ganancia; generacion++;
+    audio.loop = !t.sinLoop;   // v317: temas que suenan una sola vez (BONUS YUTA)
     audio.src = t.ruta ? encodeURI(t.ruta) : CARPETA + encodeURIComponent(t.src).replace(/%2F/g, '/');
     aplicarVolumen(); estadoDebug.reproducciones++;
     console.info(`[Música] ${typeof n === 'number' ? 'nivel ' + n : n}: ${t.ruta || t.src} (ganancia ${t.ganancia})`);
