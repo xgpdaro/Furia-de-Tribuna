@@ -901,6 +901,16 @@
       if (z === 'rt' && s === 2) soltarPieza('rueda_trasera', (x0, y0, D) => ({ x1: x0 - 85, y1: y0 + 46, rot1: 0, bamboleo: -0.55, elev: 22, rebote: 12, dur: 0.95, piso: y0 + 46 + D.h / 2, cuadro: t => t < 0.96 ? 0 : 1 }));
       if (z === 'rd' && s === 2) soltarPieza('rueda_delantera', (x0, y0, D) => ({ x1: x0 + 70, y1: y0 + 50, rot1: 0, bamboleo: 0.55, elev: 24, rebote: 12, dur: 0.95, piso: y0 + 50 + D.h / 2, cuadro: t => t < 0.96 ? 0 : 1 }));
       if (z === 'fr' && s === 1) { fragmentos('fragmento_faro', 1250, 560, 5); fragmentos('fragmento_faro', 1590, 560, 4); }
+      /* v330 — trasera (5 estados): 3 panel mucho más hundido (todavía unido) · 4 el panel se desprende desde su lugar y queda en el piso
+         donde lo dibujó el arte (con el farol QUEBRADO; en la carrocería quedan los huecos de las ópticas) */
+      if (z === 'tr' && s === 4) soltarPieza('panel_trasero', (x0, y0, D) => ({ x1: x0 + D.destino[0], y1: y0 + D.destino[1], rot1: 0, giroAire: -0.22, elev: 10, rebote: 5, dur: 0.7,
+        piso: AUTO.oy + D.pisoLienzo * AUTO.E, cuadro: t => t < 0.86 ? 0 : 1 }));
+      /* v330 — frente (6 estados): 3 destruido con patente y defensa · 4 la patente se suelta (gira un poco y queda en el piso) ·
+         5 la defensa de fierro se vence: caída corta y pesada, queda en el piso */
+      if (z === 'fr' && s === 4) soltarPieza('patente', (x0, y0, D, C) => ({ x1: x0 + 26, y1: AUTO.oy + 850 * AUTO.E - C[0].h / 2, rot1: D.giro - 0.24, elev: 18, rebote: 6, dur: 0.6,
+        piso: AUTO.oy + 850 * AUTO.E, cuadro: () => 0 }));
+      if (z === 'fr' && s === 5) soltarPieza('defensa', (x0, y0, D, C) => ({ x1: x0 + 38, y1: AUTO.oy + 836 * AUTO.E - C[1].h / 2, rot1: -0.13, giroAire: 0.08, elev: 3, rebote: 4, dur: 0.45,
+        piso: AUTO.oy + 836 * AUTO.E, cuadro: t => t < 0.9 ? 0 : 1 }));
       // capó: borde levantado (01) → la bisagra cede (02) → gira en el aire (03) → posición final detrás del auto (04). El motor queda a la vista.
       if (z === 'ca' && s === 3) soltarPieza('capot', (x0, y0, D, C) => ({ bis: { dur: 0.22, giro: -0.12, sx: 1 }, x1: x0 + 190, y1: 676 - C[3].oy, rot1: 0, giroAire: -0.55, elev: 150, dur: 0.95, piso: 668, detras: true,
         cuadro: (t, enBis) => enBis ? 0 : t < 0.2 ? 1 : t < 0.72 ? 2 : 3 }));
