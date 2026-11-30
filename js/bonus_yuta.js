@@ -10,13 +10,14 @@
     danio: { J: 4, K: 6 },                        // daño base por impacto válido
     factorDanio: 1,                               // v323: daño completo (pedido de Darío: romperlo en el menor tiempo posible)
     puntos: { completo: 1000, porSegundo: 20 },
-    vida: { tr: 12, pt: 13, pd: 15, rt: 10, rd: 10, fr: 14, ca: 12, su: 14 },
+    vida: { tr: 12, pt: 13, pd: 15, rt: 10, rd: 10, fr: 14, ca: 12, su: 14 },   // reparto base (suma 100)
+    multVida: 6,                                  // v326: ×6 (pedido de Darío: 6 a 8 veces más vida, 40–70 s el auto entero) → 600 · medido: ~48 s rápido, ~64 s normal
     /* v324 — SECTORES (pedido de Darío). El golpe cuenta por el LADO del auto donde cae (a cualquier altura) y rompe SOLO las partes
        de ese sector, en orden; lo que sobra pasa a la siguiente DEL MISMO sector, nunca a otro. Sector roto = ahí ya no pasa nada.
        El chasis (parabrisas y sirena) recién se puede romper con los dos sectores rotos, y solo pegándole al CENTRO del auto. */
     sectores: { atras: ['tr', 'rt', 'pt'], adelante: ['fr', 'ca', 'rd', 'pd'], chasis: ['su'] },
     fronteraSector: 548,                          // x del lienzo del auto: < atrás · ≥ adelante (borde entre las dos puertas)
-    centro: [640, 1100],                          // x del lienzo del auto: el medio (parabrisas), único lugar que rompe el chasis
+    centro: [560, 1350],                          // v326: x del lienzo del auto: el medio (puertas, techo y parabrisas), único lugar que rompe el chasis
     radioContacto: 7,                             // celdas de grilla (6 px del lienzo c/u) alrededor del punto de contacto
     profundidad: 110                              // px del mundo: distancia máxima entre los pies y la línea del auto
   };
@@ -24,7 +25,7 @@
 
   function nuevaPartida(cfg = CONFIG, estadosPorZona = {}) {
     const zonas = {};
-    for (const z of ORDEN) zonas[z] = { vida: cfg.vida[z], max: cfg.vida[z], estado: 0, estados: estadosPorZona[z] || 4, golpes: 0 };
+    for (const z of ORDEN) { const v = cfg.vida[z] * (cfg.multVida || 1); zonas[z] = { vida: v, max: v, estado: 0, estados: estadosPorZona[z] || 4, golpes: 0 }; }
     return { zonas, restante: cfg.duracion, congelado: null, fin: null, ataques: new Set(), validos: 0, aire: 0, agotados: 0, repetidos: 0, registro: [] };
   }
   // estado visual de una zona según SU daño: 0 intacto · 1 dañado · 2 dañado fuerte (solo zonas de 4 estados) · último = destruido

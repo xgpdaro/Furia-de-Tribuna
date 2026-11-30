@@ -797,7 +797,8 @@
     const cx = (c.x - AUTO.ox) / AUTO.E, margen = BY.CONFIG.radioContacto * BYD.grilla.paso;
     if (cx < 20 - margen || cx > 1720 + margen) return { sector: null, cx, motivo: 'al aire' };
     const C = BY.CONFIG, P = bonus.P, lados = BY.sectorRoto(P, 'atras') && BY.sectorRoto(P, 'adelante');
-    if (lados && cx >= C.centro[0] && cx <= C.centro[1]) return { sector: 'chasis', cx };   // v324: el chasis, solo al final y en el medio
+    const cuerpo = (p.x - AUTO.ox) / AUTO.E, enCentro = x => x >= C.centro[0] && x <= C.centro[1];
+    if (lados && (enCentro(cx) || enCentro(cuerpo))) return { sector: 'chasis', cx };   // v324: el chasis, solo al final y en el medio (golpe o referente en el medio)
     return { sector: cx < C.fronteraSector ? 'atras' : 'adelante', cx };
   }
   function bonusConectar() {
@@ -1076,7 +1077,7 @@
       if (K.flash > 0 && B.res.ptsCompleto) { g.save(); g.globalAlpha = Math.min(1, K.flash * 1.6); texto(`+${B.res.ptsCompleto.toLocaleString('es-AR')}`, MUNDO.w / 2, 158 - (0.9 - K.flash) * 30, 34, ID.doradoClaro, 'center'); g.restore(); }
     }
     texto('TIEMPO', 40, 52, 24, ID.huesoSuave); texto(String(seg), 40, 118, 64, seg <= 10 && !P.fin ? '#ff6b5e' : ID.hueso);
-    const vida = BY.vidaTotal(P);
+    const vida = BY.vidaTotal(P) / BY.ORDEN.reduce((t, z) => t + P.zonas[z].max, 0) * 100;   // v326: % (la vida total ya no es 100)
     texto('PATRULLERO - CHRYSLER SPIRIT', MUNDO.w - 430, 52, 22, ID.huesoSuave); barra(MUNDO.w - 430, 66, 390, 26, vida, ['#7fc4ff', '#2b5fa8']);
     texto(`DESTRUIDO ${BY.porcentaje(P)} %`, MUNDO.w - 430, 126, 24, ID.hueso);
     if (B.dev) texto(`DESARROLLADOR · no suma a la campaña`, 40, 160, 20, ID.doradoClaro);
