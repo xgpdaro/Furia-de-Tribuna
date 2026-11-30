@@ -113,7 +113,7 @@
     { id: 'muchinga_chacarita', nombre: 'Muchinga', club: 'Chacarita', item: 'vino' },   // su recuperación de Chacarita: vino de cartón
     { id: 'manzanita', nombre: 'Manzanita', club: 'Boca', item: 'choripan' },            // su recuperación de Boca: choripán
     // v333 — pedido de Darío: Corea (en este modo figura como «Peronista», no Boca) y El Gordo Cadena (Morón)
-    { id: 'corea', nombre: 'Corea', club: 'Peronista', item: 'choripan' },              // su recuperación dibujada: choripán
+    { id: 'corea', nombre: 'Corea', club: 'Peronista de Lugano', item: 'choripan' },              // su recuperación dibujada: choripán
     { id: 'el_gordo_cadena', nombre: 'El Gordo Cadena', club: 'Morón', item: 'damajuana' }   // Morón = damajuana
   ];
   const FUERA_SI_EXTRA = 'cdp';
