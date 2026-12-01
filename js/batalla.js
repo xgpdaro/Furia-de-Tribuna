@@ -653,7 +653,8 @@
     e.golpeSig = null; e.golpe = tipo; e.st = 'preparar'; e.t = 0; e.golpeHecho = false; e.tOcioso = 0;
     if (e.hool) {   // v164: hooligans → piña A/B/codazo, patada A/B y a veces el especial (37 → 39 → 40, nunca cura)
       if (tipo === 'pina' && Math.random() < (e.jefeH ? HOOL.pEspecialJefe : HOOL.pEspecialNpc) && puedeGolpear(e, e.objetivo, 'especial')) e.golpe = 'especial';
-      const vs = e.golpe === 'pina' ? ['A', 'B', 'codazo'] : e.golpe === 'patada' ? ['A', 'B'] : [null];
+      const VH = SH[e.hool] && SH[e.hool].variantesH;   // v341: los 5 referentes hooligans suman cross / opuesta / combo (mismos tiempos y daño)
+      const vs = e.golpe === 'pina' ? (VH && VH.pina || ['A', 'B', 'codazo']) : e.golpe === 'patada' ? (VH && VH.patada || ['A', 'B']) : [null];
       e.varH = vs[(e.cicloH = (e.cicloH || 0) + 1) % vs.length];
       if (e.golpe === 'especial') stats.especiales = (stats.especiales || 0) + 1;
     }
@@ -751,7 +752,7 @@
         if (enPie(a) && libreIA(e) && (a.st === 'preparar' || (a === jugador && a.st === 'ataque' && !a.golpeHecho))) iniciarBloqueo(e, a); }
     }
     if (e.st === 'bloquear') {
-      if (e.t >= e.bloqDura) { e.st = 'esperar'; e.t = 0; e.bloqCd = azar(IA.bloqueo.enfriar); e.cd = Math.min(e.cd, azar(IA.bloqueo.contra)); e.contra = true; }
+      if (e.t >= e.bloqDura) { e.st = 'esperar'; e.t = 0; e.finBloq = tiempo; e.bloqCd = azar(IA.bloqueo.enfriar); e.cd = Math.min(e.cd, azar(IA.bloqueo.contra)); e.contra = true; }
       diag(e, 'bloqueando'); return;
     }
     if (e.st === 'preparar') {
@@ -1191,12 +1192,13 @@
     }
     if (e.st === 'golpear') {
       if (e.golpe === 'especial') return t < 0.12 && an.especial.impulso ? an.especial.impulso : t < 0.3 ? an.especial.impacto : an.especial.recuperar;
-      if (t < 0.28) { const G = an[e.golpe]; const v = G && (G[e.varH] || G.A); if (v) return v[lado]; }
+      if (t < 0.28) { const G = an[e.golpe]; const v = G && (G[e.varH] || G.A); if (v) { const f = v[lado]; return Array.isArray(f) ? f[t < 0.14 ? 0 : 1] : f; } }   // v341: combo = 2 cuadros
       return an.quieto[lado];
     }
     if (e.st === 'bloquear') return an.bloqueo[lado];
+    if (an.salidaBloqueo && e.st === 'esperar' && tiempo - (e.finBloq ?? -9) < 0.16) return an.salidaBloqueo;   // v341: salida de bloqueo
     const anda = e.st === 'acercarse' || e.st === 'ajustar' || e.fase === 'ingresando';
-    if (an.camina8) {   // v338: caminata en 8 direcciones (12 comunes): por distancia, fase común; quieto o frenado → guardia
+    if (an.camina8 && !(A.lote341 && e.fase === 'ingresando')) {   // v341: los 5 referentes hooligans ingresan con la caminata de 4 rumbos (base + alternativas) · v338: caminata en 8 direcciones (12 comunes): por distancia, fase común; quieto o frenado → guardia
       const reciente = tiempo - (e.ult8 ?? -9) < 0.15;
       if (anda && reciente && e.dir8h && an.camina8[e.dir8h]) { const L = an.camina8[e.dir8h], c = A.ciclo8 || 248; return L[Math.floor(((e.paso8 || 0) % c) / c * L.length) % L.length]; }
       if (!anda && tiempo - (e.ult8 ?? -9) < 0.5 && (e.dir8h === 'S' || e.dir8h === 'N')) return e.dir8h === 'S' ? an.quietoFrente : an.quietoEspalda;   // frena mirando hacia donde caminaba
