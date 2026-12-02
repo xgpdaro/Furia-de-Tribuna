@@ -5,7 +5,7 @@
    no toca la barra elegida, la campaña, los trapos, el ranking ni los trucos de creador.
    Reutiliza: daño (ReglasCombate + Combate), defensa del jugador (Defensa), poder (Poder: carga 7 y lluvia),
    recuperadores (Damajuana), cuadros de los referentes (SPRITES_REFERENTES + sprites_pistola) y de las barras
-   (SPRITES_ENEMIGOS de sprites_clubes: RACING = aliados provisionales · INDEPENDIENTE = sustituto visual de los ingleses).
+   (SPRITES_ENEMIGOS de sprites_clubes: INDEPENDIENTE = sustituto visual de los ingleses).
 
    EQUIPOS (v80: exactamente 96 entidades, cada una con id único y facción explícita — nunca se deduce por la camiseta):
      ARGENTINA 36 = 1 jugador (el referente elegido) + 5 referentes con IA + 30 barras de Racing · INGLATERRA 60 = barras de Independiente.
@@ -79,7 +79,9 @@
   };
   const MAX_DIBUJO_FUERA = 160;                            // margen de recorte del dibujo fuera de cámara (px del fondo)
   const CACHE_REF = 300;                                   // alto en px de los lienzos reducidos (≥ lo que mide en pantalla)
-  const RACING = ['racing_01', 'racing_02', 'racing_03', 'racing_04', 'racing_05', 'racing_06'];
+  /* v343 — el bando ARGENTINO ya NO usa barras de Racing (siguen intactos en el resto del juego): 8 BARRAS ARGENTINOS DE LOS 80
+     (js/barras_argentinos_v343.js), con el mismo sistema de cuadros que los barras comunes ingleses. */
+  const BARRAS_ARG = Array.from({ length: 8 }, (_, i) => `barra_argentino_${String(i + 1).padStart(2, '0')}`);
   /* v164 — BARRAS BRAVAS VS HOOLIGANS: el lado inglés ya NO usa barras de Independiente (siguen intactos en el resto del juego).
      60 HOOLIGANS COMUNES (12 modelos repartidos con variedad) + 5 REFERENTES que aparecen por bajas de comunes:
      12 → Cass «The General» · 24 → Carlton Leach · 36 → One-Eyed Baz · 48 → F-Troop · 60 → Tony O'Neill. Uno por vez: si otro umbral
@@ -236,8 +238,7 @@
       const A = DEF_REF(r.id); if (!A) { console.warn('[Batalla] sin cuadros para', r.id); continue; }
       for (const m of Object.values(A.frames)) { const ref = A.altoReferencia[m.grupo]; out.push([m.src, ref]); if (m.espejo) out.push([m.espejo, ref]); }
     }
-    for (const id of RACING) { const A = DEF_NPC(id); for (const m of Object.values(A.frames)) out.push([m.src, m.ref]); }
-    for (const id of [...HOOLIGANS, ...JEFES_ING.map(j => j.id)]) { const A = SH[id]; if (!A) { console.error('[Batalla] faltan los cuadros de', id); continue; } for (const m of Object.values(A.frames)) out.push([m.src, m.ref]); }
+    for (const id of [...BARRAS_ARG, ...HOOLIGANS, ...JEFES_ING.map(j => j.id)]) { const A = SH[id]; if (!A) { console.error('[Batalla] faltan los cuadros de', id); continue; } for (const m of Object.values(A.frames)) out.push([m.src, m.ref]); }
     return out;
   }
 
@@ -277,7 +278,7 @@
      lado; ocupa lugar; todavía no pelea ni recibe) → 'activo' → 'baja' (definitiva, una sola vez). Máximo 10 por equipo entre
      activos e ingresando: cada baja libera UN lugar y entra UN reemplazo (no son oleadas). Los referentes restantes se habilitan
      al llegar las bajas de NPC argentinos a UMBRALES_REF (uno por umbral, en el orden de la lista) y entran antes que un NPC. */
-  const COMPOSICION = { ARG: 105, comunesARG: 100, ING: 100 + JEFES_ING.length, comunesING: 100, referentes: 1 + UMBRALES_REF.length, racing: 100, cancha: 10 };   // v168: 105 contra 105 (100 comunes + 5 referentes por bando; el jugador es 1 de los 5)   // v96: 9 referentes + 91 Racing (antes 10 + 90)
+  const COMPOSICION = { ARG: 105, comunesARG: 100, ING: 100 + JEFES_ING.length, comunesING: 100, referentes: 1 + UMBRALES_REF.length, cancha: 10 };   // v343: comunesARG = barras argentinos de los 80 (antes Racing)   // v168: 105 contra 105 (100 comunes + 5 referentes por bando; el jugador es 1 de los 5)   // v96: 9 referentes + 91 Racing (antes 10 + 90)
   const stats = { variantes: {}, pinas: 0, patadas: 0, ataques: 0, impactos: 0, fallos: 0, bloqueos: 0, bloqueosEfectivos: 0, sinReaccion: 0, contraataques: 0, combos: 0, escapes: 0, cambiosPorContacto: 0 };
   function nuevaEntidad(o) {
     return Object.assign({ x: 0, y: 0, face: 1, st: 'quieto', t: 0, objetivo: null, nAtk: 0, cd: azar([0.05, 0.5]), piensa: azar(IA.piensa),
@@ -326,7 +327,10 @@
     if (veniaDeCaer) jugador.levantaHasta = 0.9;   // v336: tiempo vuelve a 0 en cada partida
     const npc = (f, i, arte, nombre) => nuevaEntidad({ id: `${f}-N-${String(i + 1).padStart(3, '0')}`, faccion: f, clase: 'npc', arte, nombre, face: f === 'ARG' ? 1 : -1,
       luch: new C.Luchador({ nombreHUD: nombre, vidaMax: stNpc.vida }), golpes: { pina: stNpc.pina, patada: stNpc.patada } });
-    const racing = [...Array(COMPOSICION.racing)].map((_, i) => npc('ARG', i, RACING[i % RACING.length], `Racing ${i + 1}`));
+    // v343: 100 barras argentinos con los 8 modelos mezclados igual que los hooligans (orden fijo por semilla, nunca dos iguales seguidos)
+    const mezclar = (L0, n, az) => { const out = []; for (let k = 0; k < Math.ceil(n / L0.length); k++) { const L = L0.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(az() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } if (out.length && out[out.length - 1] === L[0]) L.push(L.shift()); out.push(...L); } return out; };
+    const modelosARG = mezclar(BARRAS_ARG, COMPOSICION.comunesARG, rng(34300 + partidaN));
+    const barrasArg = [...Array(COMPOSICION.comunesARG)].map((_, i) => Object.assign(npc('ARG', i, null, `Barra ${i + 1}`), { hool: modelosARG[i] }));
     // v164: 60 comunes con los 12 modelos mezclados (orden fijo por semilla: nunca dos iguales seguidos) + 5 referentes en reserva
     const azH = rng(16400 + partidaN), modelos = [];
     for (let k = 0; k < Math.ceil(COMPOSICION.comunesING / HOOLIGANS.length); k++) { const L = HOOLIGANS.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(azH() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } if (modelos.length && modelos[modelos.length - 1] === L[0]) L.push(L.shift()); modelos.push(...L); }
@@ -336,11 +340,11 @@
     const refs = REFS_PARTIDA.slice(1).map(r => nuevaEntidad({ id: `ARG-R-${r.id}`, faccion: 'ARG', clase: 'referente', refId: r.id, nombre: r.nombre, face: 1,
       luch: new C.Luchador({ nombreHUD: r.nombre, referente: refPorId(r.id), vidaMax: R.BALANCE.vidaBaseJugador }) }));
     // en cancha al empezar: el elegido + 9 Racing contra 10 ingleses
-    racing.slice(0, COMPOSICION.cancha).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ARG[i].x, y: P.ARG[i].y }));   // v168: 10 comunes + el jugador
+    barrasArg.slice(0, COMPOSICION.cancha).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ARG[i].x, y: P.ARG[i].y }));   // v168: 10 comunes + el jugador
     ingleses.slice(0, COMPOSICION.cancha).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ING[i].x, y: P.ING[i].y }));
     // reservas: dos hinchadas reunidas. Los 8 referentes, en el sector del grupo más cercano a la cancha (filas del medio);
     // los Racing y los ingleses repartidos por el resto del bloque (mezcla fija por semilla, no por cuadro)
-    const resARG = [...refs, ...racing.slice(COMPOSICION.cancha)], resING = ingleses.slice(COMPOSICION.cancha);
+    const resARG = [...refs, ...barrasArg.slice(COMPOSICION.cancha)], resING = ingleses.slice(COMPOSICION.cancha);
     // v165: los referentes ingleses NO están en la hinchada ni en cancha al empezar: quedan OCULTOS hasta su umbral
     jefesING.forEach(e => Object.assign(e, { fase: 'oculto', x: MUNDO.w + 300, y: (PISO.yMin + PISO.yMax) / 2, face: -1, st: 'quieto' }));
     for (const [f, lista] of [['ARG', resARG], ['ING', resING]]) {
@@ -352,7 +356,7 @@
       lista.filter(e => e.clase !== 'referente' && !e.jefeH).forEach((e, i) => lugar.set(e, resto[i]));
       lista.forEach((e, i) => { const P = lugar.get(e); Object.assign(e, { fase: 'reserva', orden: i, x: P.x, y: P.y, lugar: { x: P.x, y: P.y }, face: f === 'ARG' ? 1 : -1, st: 'quieto', recorrido: 0 }); });
     }
-    entidades.push(...refs, ...racing, ...ingleses, ...jefesING);
+    entidades.push(...refs, ...barrasArg, ...ingleses, ...jefesING);
     contDama.apariciones = 0; contDama.consumos = 0;
     for (const k in stats) stats[k] = 0; stats.variantes = {};
     totales = { ARG: entidades.filter(e => e.faccion === 'ARG').length, ING: entidades.filter(e => e.faccion === 'ING').length };
@@ -361,7 +365,7 @@
     const refsIds = entidades.filter(e => e.refId).map(e => e.refId);
     if (entidades.length !== N || ids.size !== N || totales.ARG !== COMPOSICION.ARG || totales.ING !== COMPOSICION.ING || new Set(refsIds).size !== COMPOSICION.referentes || refsIds.length !== COMPOSICION.referentes)
       console.error('[Batalla] composición inválida', totales, entidades.length, ids.size, refsIds);
-    console.info(`[Batalla] partida ${partidaN}: jugador ${INFO_J.nombre} · ARGENTINA ${totales.ARG} (${COMPOSICION.referentes} referentes + ${racing.length} Racing) · INGLATERRA ${totales.ING} · en cancha ${cancha('ARG')} contra ${cancha('ING')}`);
+    console.info(`[Batalla] partida ${partidaN}: jugador ${INFO_J.nombre} · ARGENTINA ${totales.ARG} (${COMPOSICION.referentes} referentes + ${barrasArg.length} barras argentinos) · INGLATERRA ${totales.ING} · en cancha ${cancha('ARG')} contra ${cancha('ING')}`);
     camaraSeguir(true);
     estado = 'intro'; estadoT = 0;
     ocultarResultado();
@@ -1463,7 +1467,8 @@
     get hooligans() { return { estados: { ...estadoJefe }, bajasComunes: bajasComunesING, jefeIdx, pendientes: colaJefes.map(e => e.jefeH), apariciones: apariciones.slice(),
         enCancha: entidades.filter(x => x.jefeH && (x.fase === 'activo' || x.fase === 'ingresando')).map(x => x.jefeH),
         vencidos: entidades.filter(x => x.jefeH && x.contado).map(x => x.jefeH), modelos: [...new Set(entidades.filter(x => x.faccion === 'ING' && !x.jefeH).map(x => x.hool))],
-        sinHool: entidades.filter(x => x.faccion === 'ING' && !x.hool).length }; },
+        sinHool: entidades.filter(x => x.faccion === 'ING' && !x.hool).length,
+        modelosARG: [...new Set(entidades.filter(x => x.faccion === 'ARG' && x.clase === 'npc').map(x => x.hool || x.arte))] }; },
     debugMatarComunesING(n = 1) { let k = 0; for (const e of entidades) if (e.faccion === 'ING' && !e.jefeH && enPie(e) && k < n) { e.luch.vida = 0; derrotar(e, null, 'prueba'); k++; } return k; },
     debugMatarJefeING() { const e = entidades.find(x => x.jefeH && enPie(x)); if (!e) return null; e.luch.vida = 0; derrotar(e, null, 'prueba'); return e.jefeH; },
     debugPoseHool(id) { const e = entidades.find(x => x.id === id); return e && e.dibujado; },
