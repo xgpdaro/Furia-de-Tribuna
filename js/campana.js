@@ -151,6 +151,13 @@
   GALPONES.la_12 = { salas: SALAS_DE('la_12', [75, 703]), trofeos: TROFEOS_DE('la_12'), mate: MATES_CLUBES.la_12, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.los_cuervos = { salas: SALAS_DE('los_cuervos', [81, 703]), trofeos: TROFEOS_DE('los_cuervos'), mate: MATES_CLUBES.los_cuervos, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.los_diablos_rojos = { salas: SALAS_DE('los_diablos_rojos', [74, 705]), trofeos: TROFEOS_DE('los_diablos_rojos'), mate: MATES_CLUBES.los_diablos_rojos, reposo: {}, botones: BOTONES, descanso: true };   // v144
+  /* v350 — LOS DIABLOS ROJOS: fondos aprobados v3 (trofeos_de_guerra_galpones/<barra>/01_sala_trofeos_sin_trofeos_v3 y 02_sala_trasera_sin_trofeos_v3,
+     PNG originales). La sala principal ya muestra a El Gallego SENTADO tomando mate → sin su sprite de pie. Capa de personas de adelante
+     (tapan los instrumentos del estante de abajo) recortada del fondo nuevo; la sala trasera no la necesita (sus personas no pisan trofeos). */
+  Object.assign(GALPONES.los_diablos_rojos.salas[0], { fondo: 'assets/galpon/los_diablos_rojos/01_sala_trofeos_sin_trofeos_v3.png',
+    ocluye: { src: 'assets/galpon/los_diablos_rojos/ocluye1_v3.png', x: 755, y: 520 } });
+  Object.assign(GALPONES.los_diablos_rojos.salas[1], { fondo: 'assets/galpon/los_diablos_rojos/02_sala_trasera_sin_trofeos_v3.png', ocluye: null });
+  GALPONES.los_diablos_rojos.sinDePie = true;
   GALPONES.la_guardia_imperial = { salas: SALAS_DE('la_guardia_imperial', [76, 706]), trofeos: TROFEOS_DE('la_guardia_imperial'), mate: MATES_CLUBES.la_guardia_imperial, reposo: {}, botones: BOTONES, descanso: true };   // v144
   /* v151 — TROFEOS DE GUERRA REDISTRIBUIDOS (generado por t151/build151.py + datos151.py). Cada trapo es una imagen propia recortada a su
      diseño real (sin márgenes transparentes) y con el tono del galpón; el motor los ubica en la malla de cada exhibidor (disponer()).
@@ -316,6 +323,7 @@
      del mismo encuadre, solo la zona que cambia). Al ganar ese rival, los cajones se retiran y se exhiben sus instrumentos. */
   const CAJAS = (() => { const C = {"la_12": {"los_borrachos_del_tablon": [283, 479], "la_guardia_imperial": [599, 479], "los_diablos_rojos": [929, 479], "los_cuervos": [1253, 478]}, "la_guardia_imperial": {"los_borrachos_del_tablon": [324, 478], "la_12": [636, 479], "los_diablos_rojos": [943, 478], "los_cuervos": [1268, 478]}, "los_diablos_rojos": {"los_borrachos_del_tablon": [324, 479], "la_12": [635, 479], "la_guardia_imperial": [943, 479], "los_cuervos": [1267, 478]}, "los_cuervos": {"los_borrachos_del_tablon": [322, 479], "la_12": [636, 478], "la_guardia_imperial": [945, 478], "los_diablos_rojos": [1260, 478]}}, out = {};
     for (const [club, L] of Object.entries(C)) { out[club] = {}; for (const [r, [x, y]] of Object.entries(L)) out[club][r] = { src: `assets/galpon/${club}/cajas_${r}.webp`, x, y }; }
+    delete out.los_diablos_rojos;   // v350: su fondo nuevo ya trae los cajones dibujados (los recortes eran del fondo anterior)
     return out; })();
   const DEPOSITO_PROPIO = ['los_borrachos_del_tablon', 'la_12', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos'];
   for (const club of DEPOSITO_PROPIO) { const G = GALPONES[club]; if (!G) continue;
