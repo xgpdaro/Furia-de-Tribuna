@@ -81,7 +81,8 @@
   const CACHE_REF = 300;                                   // alto en px de los lienzos reducidos (≥ lo que mide en pantalla)
   /* v343 — el bando ARGENTINO ya NO usa barras de Racing (siguen intactos en el resto del juego): 8 BARRAS ARGENTINOS DE LOS 80
      (js/barras_argentinos_v343.js), con el mismo sistema de cuadros que los barras comunes ingleses. */
-  const BARRAS_ARG = Array.from({ length: 8 }, (_, i) => `barra_argentino_${String(i + 1).padStart(2, '0')}`);
+  let repartoUltimo = null;   // v344: el reparto de modelos de la partida en curso (para pruebas)
+  const BARRAS_ARG = Array.from({ length: 12 }, (_, i) => `barra_argentino_${String(i + 1).padStart(2, '0')}`);
   /* v164 — BARRAS BRAVAS VS HOOLIGANS: el lado inglés ya NO usa barras de Independiente (siguen intactos en el resto del juego).
      60 HOOLIGANS COMUNES (12 modelos repartidos con variedad) + 5 REFERENTES que aparecen por bajas de comunes:
      12 → Cass «The General» · 24 → Carlton Leach · 36 → One-Eyed Baz · 48 → F-Troop · 60 → Tony O'Neill. Uno por vez: si otro umbral
@@ -327,9 +328,28 @@
     if (veniaDeCaer) jugador.levantaHasta = 0.9;   // v336: tiempo vuelve a 0 en cada partida
     const npc = (f, i, arte, nombre) => nuevaEntidad({ id: `${f}-N-${String(i + 1).padStart(3, '0')}`, faccion: f, clase: 'npc', arte, nombre, face: f === 'ARG' ? 1 : -1,
       luch: new C.Luchador({ nombreHUD: nombre, vidaMax: stNpc.vida }), golpes: { pina: stNpc.pina, patada: stNpc.patada } });
-    // v343: 100 barras argentinos con los 8 modelos mezclados igual que los hooligans (orden fijo por semilla, nunca dos iguales seguidos)
-    const mezclar = (L0, n, az) => { const out = []; for (let k = 0; k < Math.ceil(n / L0.length); k++) { const L = L0.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(az() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } if (out.length && out[out.length - 1] === L[0]) L.push(L.shift()); out.push(...L); } return out; };
-    const modelosARG = mezclar(BARRAS_ARG, COMPOSICION.comunesARG, rng(34300 + partidaN));
+    // v344: REPARTO PAREJO de los 100 entre los 12 modelos, armado UNA vez al empezar la partida (los que entran después desde la hinchada
+    // salen de esta misma lista; nunca se sortea un modelo suelto): 100 = 12×8 + 4 → 8 apariciones cada uno y 4 modelos AL AZAR con 9.
+    // Después se mezcla la lista entera y se separan los repetidos pegados, para que aparezcan intercalados.
+    const repartoARG = (modelos, n, az) => {
+      const base = Math.floor(n / modelos.length), extra = n - base * modelos.length;
+      const orden = modelos.slice(); for (let i = orden.length - 1; i > 0; i--) { const j = Math.floor(az() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+      const L = []; orden.forEach((m, i) => { for (let k = 0; k < base + (i < extra ? 1 : 0); k++) L.push(m); });
+      for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(az() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+      const libre = (k, m) => L[k - 1] !== m && (k + 1 >= L.length || L[k + 1] !== m);   // poner m en k no lo deja pegado a uno igual
+      for (let vuelta = 0; vuelta < 20; vuelta++) {   // separar repetidos pegados: cambiarlo por otro de la lista donde ninguno quede pegado
+        let pegados = 0;
+        for (let i = 1; i < L.length; i++) if (L[i] === L[i - 1]) {
+          pegados++; const a = L[i];
+          for (let k = 0; k < L.length; k++) { const b = L[k]; if (k === i || b === a) continue; L[i] = b; L[k] = a; if (libre(i, b) && libre(k, a)) break; L[i] = a; L[k] = b; }
+        }
+        if (!pegados) break;
+      }
+      return { lista: L, conNueve: orden.slice(0, extra) };
+    };
+    const semillaARG = (Math.random() * 2147483647) | 0;   // distinto en cada partida
+    const reparto = repartoARG(BARRAS_ARG, COMPOSICION.comunesARG, rng(semillaARG)), modelosARG = reparto.lista;
+    repartoUltimo = { semilla: semillaARG, conNueve: reparto.conNueve.slice(), lista: modelosARG.slice() };
     const barrasArg = [...Array(COMPOSICION.comunesARG)].map((_, i) => Object.assign(npc('ARG', i, null, `Barra ${i + 1}`), { hool: modelosARG[i] }));
     // v164: 60 comunes con los 12 modelos mezclados (orden fijo por semilla: nunca dos iguales seguidos) + 5 referentes en reserva
     const azH = rng(16400 + partidaN), modelos = [];
@@ -1468,7 +1488,7 @@
         enCancha: entidades.filter(x => x.jefeH && (x.fase === 'activo' || x.fase === 'ingresando')).map(x => x.jefeH),
         vencidos: entidades.filter(x => x.jefeH && x.contado).map(x => x.jefeH), modelos: [...new Set(entidades.filter(x => x.faccion === 'ING' && !x.jefeH).map(x => x.hool))],
         sinHool: entidades.filter(x => x.faccion === 'ING' && !x.hool).length,
-        modelosARG: [...new Set(entidades.filter(x => x.faccion === 'ARG' && x.clase === 'npc').map(x => x.hool || x.arte))] }; },
+        reparto: repartoUltimo, modelosARG: [...new Set(entidades.filter(x => x.faccion === 'ARG' && x.clase === 'npc').map(x => x.hool || x.arte))] }; },
     debugMatarComunesING(n = 1) { let k = 0; for (const e of entidades) if (e.faccion === 'ING' && !e.jefeH && enPie(e) && k < n) { e.luch.vida = 0; derrotar(e, null, 'prueba'); k++; } return k; },
     debugMatarJefeING() { const e = entidades.find(x => x.jefeH && enPie(x)); if (!e) return null; e.luch.vida = 0; derrotar(e, null, 'prueba'); return e.jefeH; },
     debugPoseHool(id) { const e = entidades.find(x => x.id === id); return e && e.dibujado; },
