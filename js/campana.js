@@ -177,6 +177,9 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
   const limpios = rid => Object.fromEntries(Object.entries(X).map(([r, x]) => [r, { src: `${DIR}limpio_${r}${r === 'los_borrachos_del_tablon' ? '_' + rid : ''}.png`, x, y: 536 }]));
   S0.ocluye = { src: `${DIR}ocluye1_v4.png`, x: 755, y: 520 };
   S0.limpios = limpios('el_gallego'); S0.porRef.bebote.limpios = limpios('bebote');
+  /* v354 — con TODOS los trofeos del frente ganados: el PNG completo aprobado del referente elegido, tal cual (ya trae al referente sentado
+     con mate, las banderas, bombos y redoblantes): sin capas de trofeos, sin compartimentos limpios, sin capa de personas ni sprite extra. */
+  S0.completo = `${DIR}01_sala_principal_gallego_con_trofeos_v2.png`; S0.porRef.bebote.completo = `${DIR}01_sala_principal_bebote_con_trofeos_v2.png`;
   const ZONA = { los_borrachos_del_tablon: [362, 597], la_12: [662, 900], la_guardia_imperial: [962, 1216], los_cuervos: [1284, 1543] };   // entre montantes (y lejos del mate)
   for (const [r, [x0, x1]] of Object.entries(ZONA)) { const T = GALPONES.los_diablos_rojos.trofeos[r]; if (T) T.instAbajo = { x0, x1, y0: 490, y1: 650 }; } }
   GALPONES.los_diablos_rojos.sinDePie = true;
