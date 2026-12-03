@@ -2031,6 +2031,8 @@
       else if (salaCompleta(i, S)) fijar(S.completo, im => { galpon.completos[i] = im; });   // v352: fondo con todos los trofeos de la sala
       if (S.radio && S.radio.src) fijar(S.radio.src, im => { galpon.radio = im; });
     });
+    galpon.limpios = {};   // v353: compartimentos inferiores limpios de los módulos con algún trofeo ganado
+    for (const S of CAMP.SALAS.map((_, i) => salaRef(i))) for (const [r, L] of Object.entries(S.limpios || {})) if (CAMP.trofeos().includes(r)) fijar(L.src, im => { galpon.limpios[L.src] = im; });
     galpon.cajas = {};   // v199: cajones de la sala principal (sectores sin trofeo)
     for (const [r, C] of Object.entries(CAMP.CAJAS || {})) fijar(C.src, im => { galpon.cajas[r] = im; });
     const conRef = !!salaRef(0).conRef;   // v221: referente dibujado en la escena (Los Borrachos del Tablón: Alan y Matute)
@@ -2115,12 +2117,15 @@
     } else if (galpon.completos[i] && salaCompleta(i, S)) { g.drawImage(galpon.completos[i], 0, 0, MUNDO.w, MUNDO.h); fRadio = galpon.completos[i]; }   // v352
     else
     if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
+    const limp = [];
+    if (S.limpios) for (const [r, L] of Object.entries(S.limpios)) { const im = galpon.limpios && galpon.limpios[L.src];   // v353: desde el 1.er trofeo de esa barra
+      if (im && CAMP.trofeos().includes(r)) { g.drawImage(im, L.x, L.y, anW(im), anH(im)); limp.push(L.src.split('/').pop()); } }
     if (i === 0 && CAMP.CAJAS) for (const [r, C] of Object.entries(CAMP.CAJAS)) {   // v199: cajones mientras el sector no exhibe instrumentos
       const im = galpon.cajas && galpon.cajas[r]; if (!im) continue;
       if (CAMP.trofeos().includes(r)) { const D = CAMP.disponer && CAMP.disponer(r, CAMP.TROFEOS[r]); if (D && D.inst && D.inst.length) continue; }
       g.drawImage(im, C.x, C.y, anW(im), anH(im));
     }
-    (galpon.vista = galpon.vista || [])[i] = { fondo: ((fRadio && fRadio.src) || '').split('/assets/')[1] || null, capas: [] };   // v352: qué se ve (diagnóstico BB_DEBUG)
+    (galpon.vista = galpon.vista || [])[i] = { fondo: ((fRadio && fRadio.src) || '').split('/assets/')[1] || null, limpios: limp, capas: [] };   // v352: qué se ve (diagnóstico BB_DEBUG)
     if (!S.conRef && !(galpon.completos[i] && salaCompleta(i, S))) for (const club of CAMP.trofeos()) { const T = CAMP.TROFEOS[club]; if (T && T.sala === i) { dibujarTrofeo(club, T); galpon.vista[i].capas.push(club); } }   // v352: el fondo completo ya trae los trofeos   // v221: con escena propia, los trofeos de esta sala son sus recortes
     { const O = galpon.ocluyes && galpon.ocluyes[i]; if (S.ocluye && O) g.drawImage(O, S.ocluye.x, S.ocluye.y, anW(O), anH(O)); }   // v157: personas SIEMPRE delante de los trofeos
     if (S.radio && S.radio.src && galpon.radio) { g.drawImage(galpon.radio, S.radio.x, S.radio.y, anW(galpon.radio), anH(galpon.radio)); dibujarParlante(S.radio, galpon.radio); }

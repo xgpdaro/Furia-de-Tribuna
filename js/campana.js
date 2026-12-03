@@ -164,6 +164,21 @@
 // v351: BEBOTE sentado con mate ya dibujado en la sala delantera (sin sprite extra: sinDePie). La zona de las personas de la derecha es
 // idéntica al fondo de El Gallego, así que se reutiliza su capa de oclusión. Los trofeos ganados se siguen dibujando en las vitrinas vacías.
 GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/los_diablos_rojos/01_sala_trofeos_con_bebote.png' } };
+/* v353 — LOS DIABLOS ROJOS, sala delantera: MÓDULO POR MÓDULO (Los Borrachos del Tablón · La 12 · La Guardia Imperial · La Gloriosa Butteler).
+   · Sin trofeos de esa barra: el módulo queda como en el fondo (cajas y estantes).
+   · Desde su primer trofeo (progreso guardado: Campana.trofeos()): se pone la variante LIMPIA de SU compartimento inferior (sin el 100 % de
+     las cajas ni el estante horizontal interior; quedan cartel, columnas de acero, montantes, estante divisor y la zona de colgar banderas).
+     El módulo de Los Borrachos del Tablón tiene una variante por referente (respeta la bombilla/el mate del que está sentado adelante).
+   · Banderas arriba (como siempre). Bombos y redoblantes abajo, apoyados en la base del módulo (y = 650), en posiciones fijas, en columnas
+     separadas (8 px) y pilas con 2 px entre piezas, a la escala que haga falta para que entren todos sin taparse ni salir del módulo.
+   · Capa de personas nueva (ocluye1_v4): solo las cabezas sobre los compartimentos (la anterior traía las cajas recortadas). */
+{ const S0 = GALPONES.los_diablos_rojos.salas[0], DIR = 'assets/galpon/los_diablos_rojos/';
+  const X = { los_borrachos_del_tablon: 333, la_12: 641, la_guardia_imperial: 944, los_cuervos: 1264 };
+  const limpios = rid => Object.fromEntries(Object.entries(X).map(([r, x]) => [r, { src: `${DIR}limpio_${r}${r === 'los_borrachos_del_tablon' ? '_' + rid : ''}.png`, x, y: 536 }]));
+  S0.ocluye = { src: `${DIR}ocluye1_v4.png`, x: 755, y: 520 };
+  S0.limpios = limpios('el_gallego'); S0.porRef.bebote.limpios = limpios('bebote');
+  const ZONA = { los_borrachos_del_tablon: [362, 597], la_12: [662, 900], la_guardia_imperial: [962, 1216], los_cuervos: [1284, 1543] };   // entre montantes (y lejos del mate)
+  for (const [r, [x0, x1]] of Object.entries(ZONA)) { const T = GALPONES.los_diablos_rojos.trofeos[r]; if (T) T.instAbajo = { x0, x1, y0: 490, y1: 650 }; } }
   GALPONES.los_diablos_rojos.sinDePie = true;
   GALPONES.la_guardia_imperial = { salas: SALAS_DE('la_guardia_imperial', [76, 706]), trofeos: TROFEOS_DE('la_guardia_imperial'), mate: MATES_CLUBES.la_guardia_imperial, reposo: {}, botones: BOTONES, descanso: true };   // v144
   /* v151 — TROFEOS DE GUERRA REDISTRIBUIDOS (generado por t151/build151.py + datos151.py). Cada trapo es una imagen propia recortada a su
@@ -431,7 +446,31 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
      igual que en Los Borrachos del Tablón (mismas banderas, orden, tamaños relativos e instrumentos) y se lleva entero a su panel con UNA sola escala
      (sin deformar): las banderas pegadas arriba (tapan los ganchitos) y los instrumentos apoyados donde apoyan en ese galpón. */
   const cacheCopia = {};
+  /* v353 — instrumentos APOYADOS EN LA BASE del módulo (sin estante del medio): columnas de bombos y de redoblantes (pilas), en el orden
+     de las piezas del club, con separación visible; se prueba cuántas piezas por pila y se elige la escala más grande (≤ 1) que entra. */
+  const cacheAbajo = {};
+  function instAbajo(rival, Z) {
+    const real = ARTE_TROFEOS.inst[rival] || []; if (!real.length) return [];
+    const piezas = real.map(([tipo, w, h], i) => ({ tipo, w, h, src: `${PREF_TROFEOS}inst_${rival}_${i + 1}.webp` }));
+    const B = piezas.filter(o => o.tipo !== 'r'), Rd = piezas.filter(o => o.tipo === 'r'), GX = 8, GY = 2, W = Z.x1 - Z.x0, H = Z.y1 - Z.y0;
+    const columnas = (L, k) => { const out = []; for (let i = 0; i < L.length; i += k) out.push(L.slice(i, i + k).sort((a, b) => b.w - a.w)); return out; };
+    let mejor = null;
+    for (let kb = 1; kb <= Math.max(1, Math.min(3, B.length)); kb++) for (let kr = 1; kr <= Math.max(1, Rd.length); kr++) {
+      const cols = [...columnas(B, kb), ...columnas(Rd, kr)];
+      const sw = (W - GX * (cols.length - 1)) / cols.reduce((a, c) => a + Math.max(...c.map(o => o.w)), 0);
+      const sh = Math.min(...cols.map(c => (H - GY * (c.length - 1)) / c.reduce((a, o) => a + o.h, 0)));
+      const s = Math.min(1, sw, sh);
+      if (!mejor || s > mejor.s + 1e-6) mejor = { s, cols };
+    }
+    const { s, cols } = mejor, anchos = cols.map(c => Math.max(...c.map(o => o.w)) * s);
+    const hueco = (W - anchos.reduce((a, b) => a + b, 0)) / (cols.length + 1);   // reparto parejo: posiciones fijas dentro del módulo
+    const inst = []; let x = Z.x0 + hueco;
+    cols.forEach((c, j) => { let y = Z.y1; for (const o of c) { const w = o.w * s, h = o.h * s; y -= h; inst.push({ src: o.src, tipo: o.tipo, x: x + (anchos[j] - w) / 2, y, w, h }); y -= GY; } x += anchos[j] + hueco; });
+    return inst;
+  }
   function disponer(rival, T) {
+    if (T && T.instAbajo) { const k = rival + '@abajo'; if (cacheAbajo[k]) return cacheAbajo[k];
+      const r = disponerPropio(rival, { ...T, instAbajo: null }); return r ? (cacheAbajo[k] = { ...r, inst: instAbajo(rival, T.instAbajo), huecos: [] }) : r; }
     const TR = GALPONES.los_borrachos_del_tablon && GALPONES.los_borrachos_del_tablon.trofeos[rival];
     if (!T || T.sala !== 1 || !TR || TR === T || TR.sala !== 1 || !TR.panel) return disponerPropio(rival, T);
     const clave = rival + '@' + T.panel.x + ',' + T.panel.y; if (cacheCopia[clave]) return cacheCopia[clave];
