@@ -90,7 +90,7 @@
      Victoria = los 60 comunes y los 5 referentes fuera de combate (js/sprites_hooligans.js: cuadros y poses). */
   const SH = window.SPRITES_HOOLIGANS || {};
   const HOOLIGANS = Array.from({ length: 12 }, (_, i) => `hooligan_${String(i + 1).padStart(2, '0')}`);
-  const JEFES_ING = [ { id: 'cass', umbral: 12 }, { id: 'carlton', umbral: 24 }, { id: 'baz', umbral: 36 }, { id: 'ftroop', umbral: 48 }, { id: 'tony', umbral: 60 } ];
+  const JEFES_ING = [ { id: 'cass', umbral: 6 }, { id: 'carlton', umbral: 12 }, { id: 'baz', umbral: 18 }, { id: 'ftroop', umbral: 24 }, { id: 'tony', umbral: 30 } ];   // v346: umbrales a la mitad (50 comunes por bando)
   /* v165 — IGUALDAD ENTRE BANDOS (configuración compartida, se arma con los valores efectivos del bando argentino de ESTA batalla):
      · comunes ingleses = barras comunes argentinos: NPC_STATS (vida, piña, patada); el especial pega como la patada (sin extra).
      · referentes ingleses = referentes argentinos: vida R.BALANCE.vidaBaseJugador y daño = promedio del daño real
@@ -135,11 +135,11 @@
      Umbrales 8 · 20 · 28 · 35 · 40 · 55 · 70 · 80 (v96: se quitó el de 90 al retirar un referente). El 35 queda reservado para El Chivo; los demás se reparten en el orden del
      selector. Si el elegido es El Chivo, los otros ocho ocupan los ocho umbrales en el orden del selector.
      REFS_PARTIDA = [elegido, …en el orden de sus umbrales]. */
-  const UMBRALES_REF = [12, 24, 36, 48], UMBRAL_CHIVO = 35;   // v168: 5 referentes argentinos = el jugador + 4 que entran a las 12/24/36/48 bajas de comunes argentinos   // un umbral por referente no elegido
-  const ORDEN_UMBRAL = (() => {
-    const otros = REFERENTES.filter(r => r.id !== refJugadorId);
-    return otros.slice(0, UMBRALES_REF.length);   // v137: sin El Chivo, los no elegidos entran en el orden del selector
-  })();
+  /* v346 — REFUERZOS ARGENTINOS: además del elegido, solo El Abuelo y Pistola Gamez (en ese orden de la lista del selector: Pistola, Abuelo).
+     Si el elegido es uno de ellos, queda solo el otro de refuerzo. Entran a las 10 y 25 bajas de barras argentinos (de 50). */
+  const REFUERZOS_ARG = ['pistola_gamez', 'abuelo'];
+  const ORDEN_UMBRAL = REFERENTES.filter(r => REFUERZOS_ARG.includes(r.id) && r.id !== refJugadorId);
+  const UMBRALES_REF = [10, 25].slice(0, ORDEN_UMBRAL.length), UMBRAL_CHIVO = 35;
   const REFS_PARTIDA = [INFO_J, ...ORDEN_UMBRAL];
   const ITEM = DMJ.ITEMS[INFO_J.item] || null;
 
@@ -261,7 +261,7 @@
   function rng(semilla) { let a = semilla >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   // Reparto inicial: dos grupos separados por una franja libre en el centro del corredor; sin superposición (elipse mínima).
   function repartir() {
-    const azarS = rng(78050), puntos = { ARG: [], ING: [] }, todos = [], CUPO = { ARG: COMPOSICION.cancha + 1, ING: COMPOSICION.cancha };
+    const azarS = rng(78050), puntos = { ARG: [], ING: [] }, todos = [], CUPO = { ARG: COMPOSICION.canchaComunes.ARG + 1, ING: COMPOSICION.canchaComunes.ING };
     const falta = () => puntos.ARG.length < CUPO.ARG || puntos.ING.length < CUPO.ING;
     let rx = 60, ry = 20;   // posiciones iniciales con aire · franja libre de ~120 px en el centro · cada bando hasta 720 px del eje
     for (let ronda = 0; ronda < 8 && falta(); ronda++) {
@@ -282,7 +282,7 @@
      lado; ocupa lugar; todavía no pelea ni recibe) → 'activo' → 'baja' (definitiva, una sola vez). Máximo 10 por equipo entre
      activos e ingresando: cada baja libera UN lugar y entra UN reemplazo (no son oleadas). Los referentes restantes se habilitan
      al llegar las bajas de NPC argentinos a UMBRALES_REF (uno por umbral, en el orden de la lista) y entran antes que un NPC. */
-  const COMPOSICION = { ARG: 105, comunesARG: 100, ING: 100 + JEFES_ING.length, comunesING: 100, referentes: 1 + UMBRALES_REF.length, cancha: 10 };   // v343: comunesARG = barras argentinos de los 80 (antes Racing)   // v168: 105 contra 105 (100 comunes + 5 referentes por bando; el jugador es 1 de los 5)   // v96: 9 referentes + 91 Racing (antes 10 + 90)
+  const COMPOSICION = { ARG: 50 + 1 + UMBRALES_REF.length, comunesARG: 50, ING: 50 + JEFES_ING.length, comunesING: 50, referentes: 1 + UMBRALES_REF.length, cancha: 8, canchaComunes: { ARG: 7, ING: 8 } };   // v346: 50 contra 50 + referentes (55 vs 55) · en cancha 8 contra 8 (el jugador + 7 barras contra 8 hooligans; los referentes y jefes que entran se suman aparte)   // v343: comunesARG = barras argentinos de los 80 (antes Racing)   // v168: 105 contra 105 (100 comunes + 5 referentes por bando; el jugador es 1 de los 5)   // v96: 9 referentes + 91 Racing (antes 10 + 90)
   const stats = { variantes: {}, pinas: 0, patadas: 0, ataques: 0, impactos: 0, fallos: 0, bloqueos: 0, bloqueosEfectivos: 0, sinReaccion: 0, contraataques: 0, combos: 0, escapes: 0, cambiosPorContacto: 0 };
   function nuevaEntidad(o) {
     return Object.assign({ x: 0, y: 0, face: 1, st: 'quieto', t: 0, objetivo: null, nAtk: 0, cd: azar([0.05, 0.5]), piensa: azar(IA.piensa),
@@ -332,7 +332,7 @@
     const npc = (f, i, arte, nombre) => nuevaEntidad({ id: `${f}-N-${String(i + 1).padStart(3, '0')}`, faccion: f, clase: 'npc', arte, nombre, face: f === 'ARG' ? 1 : -1,
       luch: new C.Luchador({ nombreHUD: nombre, vidaMax: stNpc.vida }), golpes: { pina: stNpc.pina, patada: stNpc.patada } });
     // v344: REPARTO PAREJO de los 100 entre los 12 modelos, armado UNA vez al empezar la partida (los que entran después desde la hinchada
-    // salen de esta misma lista; nunca se sortea un modelo suelto): 100 = 12×8 + 4 → 8 apariciones cada uno y 4 modelos AL AZAR con 9.
+    // salen de esta misma lista; nunca se sortea un modelo suelto): base pareja y los que sobran, a modelos AL AZAR (v346: 50 = 12×4 + 2 → 4 c/u y 2 con 5).
     // Después se mezcla la lista entera y se separan los repetidos pegados, para que aparezcan intercalados.
     const repartoARG = (modelos, n, az) => {
       const base = Math.floor(n / modelos.length), extra = n - base * modelos.length;
@@ -363,11 +363,11 @@
     const refs = REFS_PARTIDA.slice(1).map(r => nuevaEntidad({ id: `ARG-R-${r.id}`, faccion: 'ARG', clase: 'referente', refId: r.id, nombre: r.nombre, face: 1,
       luch: new C.Luchador({ nombreHUD: r.nombre, referente: refPorId(r.id), vidaMax: R.BALANCE.vidaBaseJugador }) }));
     // en cancha al empezar: el elegido + 9 Racing contra 10 ingleses
-    barrasArg.slice(0, COMPOSICION.cancha).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ARG[i].x, y: P.ARG[i].y }));   // v168: 10 comunes + el jugador
-    ingleses.slice(0, COMPOSICION.cancha).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ING[i].x, y: P.ING[i].y }));
+    barrasArg.slice(0, COMPOSICION.canchaComunes.ARG).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ARG[i].x, y: P.ARG[i].y }));   // v168: 10 comunes + el jugador
+    ingleses.slice(0, COMPOSICION.canchaComunes.ING).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ING[i].x, y: P.ING[i].y }));
     // reservas: dos hinchadas reunidas. Los 8 referentes, en el sector del grupo más cercano a la cancha (filas del medio);
     // los Racing y los ingleses repartidos por el resto del bloque (mezcla fija por semilla, no por cuadro)
-    const resARG = [...refs, ...barrasArg.slice(COMPOSICION.cancha)], resING = ingleses.slice(COMPOSICION.cancha);
+    const resARG = [...refs, ...barrasArg.slice(COMPOSICION.canchaComunes.ARG)], resING = ingleses.slice(COMPOSICION.canchaComunes.ING);
     // v165: los referentes ingleses NO están en la hinchada ni en cancha al empezar: quedan OCULTOS hasta su umbral
     jefesING.forEach(e => Object.assign(e, { fase: 'oculto', x: MUNDO.w + 300, y: (PISO.yMin + PISO.yMax) / 2, face: -1, st: 'quieto' }));
     for (const [f, lista] of [['ARG', resARG], ['ING', resING]]) {
@@ -422,7 +422,7 @@
     // v168: referentes argentinos habilitados entran YA, aparte de los 10 comunes (no los frena el referente inglés activo)
     while (colaRefs.length) { const e = colaRefs.shift(); iniciarIngreso(e); console.info(`[Batalla] ENTRA ${e.nombre} (${bajasNpcArg} bajas de comunes argentinos)`); }
     for (const f of ['ARG', 'ING']) {
-      let libres = COMPOSICION.cancha - canchaComunes(f);   // v168: los referentes no ocupan lugares de comunes
+      let libres = COMPOSICION.canchaComunes[f] - canchaComunes(f);   // v168: los referentes no ocupan lugares de comunes
       while (libres > 0) {
         let e = null;
         {                                           // sale alguno de los más cercanos a la cancha, de cualquier fila (no una cola)
