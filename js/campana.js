@@ -151,15 +151,16 @@
   GALPONES.la_12 = { salas: SALAS_DE('la_12', [75, 703]), trofeos: TROFEOS_DE('la_12'), mate: MATES_CLUBES.la_12, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.los_cuervos = { salas: SALAS_DE('los_cuervos', [81, 703]), trofeos: TROFEOS_DE('los_cuervos'), mate: MATES_CLUBES.los_cuervos, reposo: {}, botones: BOTONES, descanso: true };   // v144
   GALPONES.los_diablos_rojos = { salas: SALAS_DE('los_diablos_rojos', [74, 705]), trofeos: TROFEOS_DE('los_diablos_rojos'), mate: MATES_CLUBES.los_diablos_rojos, reposo: {}, botones: BOTONES, descanso: true };   // v144
-  /* v350 — LOS DIABLOS ROJOS: fondos aprobados v3 (trofeos_de_guerra_galpones/<barra>/01_sala_trofeos_sin_trofeos_v3 y 02_sala_trasera_sin_trofeos_v3 —esta última reemplazada en v351 por 02_sala_trasera_con_trofeos—,
+  /* v350 — LOS DIABLOS ROJOS: fondos aprobados v3 (trofeos_de_guerra_galpones/<barra>/01_sala_trofeos_sin_trofeos_v3 y 02_sala_trasera_sin_trofeos_v3 —en v352 + 02_sala_trasera_con_trofeos cuando están todos—,
      PNG originales). La sala principal ya muestra a El Gallego SENTADO tomando mate → sin su sprite de pie. Capa de personas de adelante
      (tapan los instrumentos del estante de abajo) recortada del fondo nuevo; la sala trasera no la necesita (sus personas no pisan trofeos). */
   Object.assign(GALPONES.los_diablos_rojos.salas[0], { fondo: 'assets/galpon/los_diablos_rojos/01_sala_trofeos_sin_trofeos_v3.png',
     ocluye: { src: 'assets/galpon/los_diablos_rojos/ocluye1_v3.png', x: 755, y: 520 } });
-  Object.assign(GALPONES.los_diablos_rojos.salas[1], { fondo: 'assets/galpon/los_diablos_rojos/02_sala_trasera_con_trofeos.png', ocluye: null,
-  // v351: sala trasera aprobada CON trofeos (para El Gallego y Bebote): las cuatro vitrinas de arriba ya vienen pintadas con sus trapos e
-  // instrumentos, y abajo las banderas del barrio, bombos y redoblantes propios. El juego no dibuja encima lo que ya está pintado.
-  pintados: ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular'] });
+  Object.assign(GALPONES.los_diablos_rojos.salas[1], { fondo: 'assets/galpon/los_diablos_rojos/02_sala_trasera_sin_trofeos_v3.png', ocluye: null,
+  // v352: sala trasera con DOS fondos aprobados (iguales para El Gallego y Bebote): sin trofeos al empezar la campaña (+ las capas de los
+  // trofeos que se van ganando, como siempre) y, cuando están ganados todos los trofeos de esta sala, el fondo CON trofeos tal cual
+  // (ya los trae dibujados: no se dibujan capas encima).
+  completo: 'assets/galpon/los_diablos_rojos/02_sala_trasera_con_trofeos.png' });
 // v351: BEBOTE sentado con mate ya dibujado en la sala delantera (sin sprite extra: sinDePie). La zona de las personas de la derecha es
 // idéntica al fondo de El Gallego, así que se reutiliza su capa de oclusión. Los trofeos ganados se siguen dibujando en las vitrinas vacías.
 GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/los_diablos_rojos/01_sala_trofeos_con_bebote.png' } };

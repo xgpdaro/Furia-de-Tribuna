@@ -2018,7 +2018,7 @@
   function cargarGalpon() {
     if (!CAMP || !CAMP.galpon) return;
     const fijar = (src, f) => { const im = imgDe(src); if (im) f(im); else pedir(src, 'alta').then(x => { if (x) f(x); }); };
-    galpon.sala = 0; galpon.mov = null; galpon.faltas = [];
+    galpon.sala = 0; galpon.mov = null; galpon.faltas = []; galpon.completos = [];
     galpon.fondoSrc = salaRef(0).fondo; galpon.radio = null; galpon.ocluye = null; galpon.ocluyes = [];
     CAMP.SALAS.forEach((S0, i) => { const S = salaRef(i);
       fijar(S.fondo, im => { galpon.fondos[i] = im; if (!i) galpon.fondo = im; });
@@ -2028,6 +2028,7 @@
         for (const r of L) if (gan.includes(r)) fijar(S.sectores[r].src, im => { galpon.sectores[S.sectores[r].src] = im; });
         if (S.completo && L.every(r => gan.includes(r))) fijar(S.completo, im => { (galpon.completos = galpon.completos || [])[i] = im; });
       }
+      else if (salaCompleta(i, S)) fijar(S.completo, im => { galpon.completos[i] = im; });   // v352: fondo con todos los trofeos de la sala
       if (S.radio && S.radio.src) fijar(S.radio.src, im => { galpon.radio = im; });
     });
     galpon.cajas = {};   // v199: cajones de la sala principal (sectores sin trofeo)
@@ -2096,6 +2097,11 @@
     galpon.mov = { de: galpon.sala, a: i, t0: tiempo }; galpon.aviso = null;
     console.info(`[Galpón] ${CAMP.SALAS[galpon.sala].nombre} → ${CAMP.SALAS[i].nombre} (${sel.id})`);
   }
+  /* v352 — sala con fondo «completo» (sin sectores): se usa cuando el jugador ganó TODOS los trofeos que esta campaña pone en esa sala
+     (rivales de sus bloques con trofeo en la sala). Antes de eso: fondo sin trofeos + las capas de los ganados. */
+  function salaCompleta(i, S) { if (!S || !S.completo || S.sectores) return false; const gan = CAMP.trofeos();
+    const L = Object.keys(CAMP.TROFEOS).filter(c => CAMP.TROFEOS[c].sala === i && (CAMP.BLOQUES || []).some(b => b.rival === c));
+    return L.length > 0 && L.every(c => gan.includes(c)); }
   function dibujarSalaGalpon(i, ox) {
     const S = salaRef(i), f = galpon.fondos[i]; let fRadio = f;   // v204: el parlante late sobre la imagen que se ve (vacía o completa) if (!S) return;
     g.save(); g.translate(ox, 0);
@@ -2106,14 +2112,16 @@
         if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
         for (const r of L) { const P = S.sectores[r], im = gan.includes(r) && galpon.sectores && galpon.sectores[P.src]; if (im) g.drawImage(im, P.x, P.y, anW(im), anH(im)); }
       }
-    } else
+    } else if (galpon.completos[i] && salaCompleta(i, S)) { g.drawImage(galpon.completos[i], 0, 0, MUNDO.w, MUNDO.h); fRadio = galpon.completos[i]; }   // v352
+    else
     if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
     if (i === 0 && CAMP.CAJAS) for (const [r, C] of Object.entries(CAMP.CAJAS)) {   // v199: cajones mientras el sector no exhibe instrumentos
       const im = galpon.cajas && galpon.cajas[r]; if (!im) continue;
       if (CAMP.trofeos().includes(r)) { const D = CAMP.disponer && CAMP.disponer(r, CAMP.TROFEOS[r]); if (D && D.inst && D.inst.length) continue; }
       g.drawImage(im, C.x, C.y, anW(im), anH(im));
     }
-    if (!S.conRef) for (const club of CAMP.trofeos()) { const T = CAMP.TROFEOS[club]; if (T && T.sala === i && !(S.pintados || []).includes(club)) dibujarTrofeo(club, T); }   // v351: «pintados» = ya vienen en el fondo   // v221: con escena propia, los trofeos de esta sala son sus recortes
+    (galpon.vista = galpon.vista || [])[i] = { fondo: ((fRadio && fRadio.src) || '').split('/assets/')[1] || null, capas: [] };   // v352: qué se ve (diagnóstico BB_DEBUG)
+    if (!S.conRef && !(galpon.completos[i] && salaCompleta(i, S))) for (const club of CAMP.trofeos()) { const T = CAMP.TROFEOS[club]; if (T && T.sala === i) { dibujarTrofeo(club, T); galpon.vista[i].capas.push(club); } }   // v352: el fondo completo ya trae los trofeos   // v221: con escena propia, los trofeos de esta sala son sus recortes
     { const O = galpon.ocluyes && galpon.ocluyes[i]; if (S.ocluye && O) g.drawImage(O, S.ocluye.x, S.ocluye.y, anW(O), anH(O)); }   // v157: personas SIEMPRE delante de los trofeos
     if (S.radio && S.radio.src && galpon.radio) { g.drawImage(galpon.radio, S.radio.x, S.radio.y, anW(galpon.radio), anH(galpon.radio)); dibujarParlante(S.radio, galpon.radio); }
     else if (S.radio && !S.radio.src && fRadio) dibujarParlante(S.radio, fRadio);   // v144: radio dibujada en el fondo
@@ -3229,7 +3237,7 @@
                        forzarCaminata(e, dir, seg) { const V = { E: [1, 0], W: [-1, 0], N: [0, -1], S: [0, 1], NE: [1, -1], NW: [-1, -1], SE: [1, 1], SW: [-1, 1] }[dir], n = Math.hypot(V[0], V[1]);
                          e.forzar8 = { ux: V[0] / n, uy: V[1] / n, hasta: tiempo + seg, dir }; },   // v248: prueba de caminata (sin atacar)
                        get perfil() { return PERSP; }, get avisoTruco() { return avisoTruco && avisoTruco.texto; },
-                       get galpon() { return { sala: galpon.sala, piezas: Object.keys(galpon.piezas).length, lista: Object.keys(galpon.piezas), mov: !!galpon.mov }; }, get huecos() { return huecosDebug; }, set huecos(v) { huecosDebug = !!v; },
+                       get galpon() { return { sala: galpon.sala, vista: JSON.parse(JSON.stringify(galpon.vista || [])), piezas: Object.keys(galpon.piezas).length, lista: Object.keys(galpon.piezas), mov: !!galpon.mov }; }, get huecos() { return huecosDebug; }, set huecos(v) { huecosDebug = !!v; },
                        ganarNivel() { if (estado === 'jugando' || estado === 'intro') { cola.length = 0; enemigos = []; empezarConteo(); } },   // v64: solo para pruebas (consola): gana la pantalla actual
                        cargarPoder() { poderCarga = PD.CARGA_TOTAL; },   // v56: solo para pruebas (consola): llena la barra de poder
                        get hudAncho() { return HUD.ancho; },
