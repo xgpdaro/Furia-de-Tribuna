@@ -2,9 +2,9 @@
    · base/ (36): los cuadros de siempre, ahora como archivos sueltos (assets/hooligans/hooligan_NN/<pose>.webp), rehechos desde los PNG
      originales en el MISMO lienzo que tenían en el atlas: pie, ancla y escala no cambian (coincidencia con el cuadro anterior 89–98 %).
    · caminata/ (44): assets/hooligans/hooligan_NN/caminata/<DIR>_NN.webp, a la escala de su caminata de base.
-   CAMINATA EN 8 DIRECCIONES (como los barras de River): rumbo = desplazamiento real con histéresis; cuadro por DISTANCIA caminada con una
+   CAMINATA EN 8 DIRECCIONES (como los barras de Los Borrachos del Tablón): rumbo = desplazamiento real con histéresis; cuadro por DISTANCIA caminada con una
    fase común a todas las direcciones (al girar sigue en el mismo momento del paso). Diagonales: 01 → 08. Cardinales (6): apoyo A → 02 →
-   paso → 04 → apoyo B → 07 (los números son la fase de River). Nada se espeja en la caminata: cada rumbo tiene su dibujo. Anclaje: la
+   paso → 04 → apoyo B → 07 (los números son la fase de Los Borrachos del Tablón). Nada se espeja en la caminata: cada rumbo tiene su dibujo. Anclaje: la
    cadera, a la misma distancia del ancla que en la guardia del mismo lado (sin salto entre guardia y caminata). Al frenar, guardia. */
 (function () {
   const SH = window.SPRITES_HOOLIGANS || {}, AT = window.ATLAS_ARTE || {};

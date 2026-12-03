@@ -1,4 +1,4 @@
-/* v309 — ALAN NUEVO DE RIVER (ALAN_RIVER_125_PNG_INDIVIDUALES: 125 PNG 1122 × 1402). Reemplaza por completo al Alan anterior (su arte y su
+/* v309 — ALAN NUEVO DE LOS BORRACHOS DEL TABLÓN (ALAN_LOS_BORRACHOS_DEL_TABLON_125_PNG_INDIVIDUALES: 125 PNG 1122 × 1402). Reemplaza por completo al Alan anterior (su arte y su
    entrada de sprites se retiraron en v308). Mismo id 'alan', mismo lugar en el selector, mismos atributos, combo y poder (js/reglas_combate.js,
    js/combate.js, js/poder.js). Recursos: assets/referentes/alan/v309 (poses/, ataques/, alt/, c8/ y la tarjeta del selector).
    · Caminata principal: caminata/ (8 direcciones × 8 cuadros), como William: por distancia, 01→08 en bucle, conserva la fase al cambiar de rumbo.

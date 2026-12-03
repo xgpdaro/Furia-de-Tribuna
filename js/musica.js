@@ -38,16 +38,16 @@
     galpon: [{ ruta: 'assets/audio/menus/galpon_sangre_maleva.mp4', tipo: 'audio/mp4', ganancia: 1.00 }],   // v104: solo la copia MP3 (el .mp4 duplicado se quitó por espacio)
     // v149 — NIVELES 9 Y 10: canción de la barra LOCAL (el rival de esa cancha), los MISMOS archivos de los selectores de referentes
     //        (sin duplicarlos). La elige js/juego.js por Niveles.activo.sede, nunca por la barra ni el referente del jugador.
-    local_boca:          [{ ruta: 'assets/audio/menus/selector_boca_la12_quiero_ver.mp3', tipo: 'audio/mpeg', ganancia: 0.72 }],            // -14.2 LUFS · «Quiero ver a La 12»
-    local_racing:        [{ ruta: 'assets/audio/menus/selector_racing_mi_buen_amigo.mp4', tipo: 'audio/mp4', ganancia: 0.52 }],             // -11.3 · «Racing mi buen amigo»
-    local_independiente: [{ ruta: 'assets/audio/menus/selector_independiente_yo_soy_del_rojo.mp4', tipo: 'audio/mp4', ganancia: 0.51 }],    // -11.2 · «Yo soy del Rojo»
-    local_san_lorenzo:   [{ ruta: 'assets/audio/menus/selector_san_lorenzo_senores_soy_de_boedo.mp4', tipo: 'audio/mp4', ganancia: 0.74 }], // -14.4 · «Señores soy de Boedo»
-    local_talleres:      [{ ruta: 'assets/audio/menus/selector_talleres_vos_sos_mi_pasion.mp4', tipo: 'audio/mp4', ganancia: 0.67 }],  // v182: -13.5 · «Talleres vos sos mi pasión» (m4a aportado, sin recodificar)
-    local_belgrano:      [{ ruta: 'assets/audio/menus/selector_belgrano_la_mejor_cancion.mp4', tipo: 'audio/mp4', ganancia: 0.49 }],  // v183: -10.8 · «La mejor canción de hinchadas del mundo la tiene Belgrano» (m4a aportado, sin recodificar)
-    local_chicago:       [{ ruta: 'assets/audio/menus/selector_chicago_yo_de_bebe.mp4', tipo: 'audio/mp4', ganancia: 0.22 }],  // v184: -3.7 · «Yo de bebé» Los Pibes de Chicago (m4a aportado, sin recodificar)
-    local_laferrere:     [{ ruta: 'assets/audio/menus/selector_laferrere_loop.mp4', tipo: 'audio/mp4', ganancia: 0.54 }],   // v186: corte de Darío para loop (WAV aportado → AAC 192k en MP4, por espacio) · -11.6 · «Faso, vino y pala es la banda de Laferrere» (m4a aportado, sin recodificar)
-    local_newells:       [{ ruta: 'assets/audio/menus/selector_newells_en_todos_lados.mp4', tipo: 'audio/mp4', ganancia: 0.68 }],   // v187: -13.7 · «En todos lados la vas a ver» (m4a aportado, sin recodificar)
-    local_central:       [{ ruta: 'assets/audio/menus/selector_central_canalla_te_prometo.mp4', tipo: 'audio/mp4', ganancia: 0.48 }]   // v188: -10.6 · «Canalla te prometo» (corte WAV de Darío 00:07–01:15 → AAC 128k, por espacio)
+    local_la_12:          [{ ruta: 'assets/audio/menus/selector_la_12_quiero_ver.mp3', tipo: 'audio/mpeg', ganancia: 0.72 }],            // -14.2 LUFS · «Quiero ver a La 12»
+    local_la_guardia_imperial:        [{ ruta: 'assets/audio/menus/selector_la_guardia_imperial_mi_buen_amigo.mp4', tipo: 'audio/mp4', ganancia: 0.52 }],             // -11.3 · «La Guardia Imperial mi buen amigo»
+    local_los_diablos_rojos: [{ ruta: 'assets/audio/menus/selector_los_diablos_rojos_yo_soy_del_rojo.mp4', tipo: 'audio/mp4', ganancia: 0.51 }],    // -11.2 · «Yo soy del Rojo»
+    local_los_cuervos:   [{ ruta: 'assets/audio/menus/selector_los_cuervos_senores_soy_de_boedo.mp4', tipo: 'audio/mp4', ganancia: 0.74 }], // -14.4 · «Señores soy de Boedo»
+    local_la_fiel:      [{ ruta: 'assets/audio/menus/selector_la_fiel_vos_sos_mi_pasion.mp4', tipo: 'audio/mp4', ganancia: 0.67 }],  // v182: -13.5 · «La Fiel vos sos mi pasión» (m4a aportado, sin recodificar)
+    local_pirata_cordobes:      [{ ruta: 'assets/audio/menus/selector_pirata_cordobes_la_mejor_cancion.mp4', tipo: 'audio/mp4', ganancia: 0.49 }],  // v183: -10.8 · «La mejor canción de hinchadas del mundo la tiene Pirata Cordobés» (m4a aportado, sin recodificar)
+    local_toreros:       [{ ruta: 'assets/audio/menus/selector_toreros_yo_de_bebe.mp4', tipo: 'audio/mp4', ganancia: 0.22 }],  // v184: -3.7 · «Yo de bebé» Los Pibes de Toreros (m4a aportado, sin recodificar)
+    local_villeros:     [{ ruta: 'assets/audio/menus/selector_villeros_loop.mp4', tipo: 'audio/mp4', ganancia: 0.54 }],   // v186: corte de Darío para loop (WAV aportado → AAC 192k en MP4, por espacio) · -11.6 · «Faso, vino y pala es la banda de Villeros» (m4a aportado, sin recodificar)
+    local_la_mas_popular:       [{ ruta: 'assets/audio/menus/selector_la_mas_popular_en_todos_lados.mp4', tipo: 'audio/mp4', ganancia: 0.68 }],   // v187: -13.7 · «En todos lados la vas a ver» (m4a aportado, sin recodificar)
+    local_los_guerreros:       [{ ruta: 'assets/audio/menus/selector_los_guerreros_canalla_te_prometo.mp4', tipo: 'audio/mp4', ganancia: 0.48 }]   // v188: -10.6 · «Canalla te prometo» (corte WAV de Darío 00:07–01:15 → AAC 128k, por espacio)
   };
 
   const CLAVE = 'barrasBravas.musica';

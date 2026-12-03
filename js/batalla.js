@@ -5,10 +5,10 @@
    no toca la barra elegida, la campaña, los trapos, el ranking ni los trucos de creador.
    Reutiliza: daño (ReglasCombate + Combate), defensa del jugador (Defensa), poder (Poder: carga 7 y lluvia),
    recuperadores (Damajuana), cuadros de los referentes (SPRITES_REFERENTES + sprites_pistola) y de las barras
-   (SPRITES_ENEMIGOS de sprites_clubes: INDEPENDIENTE = sustituto visual de los ingleses).
+   (SPRITES_ENEMIGOS de sprites_clubes: LOS DIABLOS ROJOS = sustituto visual de los ingleses).
 
    EQUIPOS (v80: exactamente 96 entidades, cada una con id único y facción explícita — nunca se deduce por la camiseta):
-     ARGENTINA 36 = 1 jugador (el referente elegido) + 5 referentes con IA + 30 barras de Racing · INGLATERRA 60 = barras de Independiente.
+     ARGENTINA 36 = 1 jugador (el referente elegido) + 5 referentes con IA + 30 barras de La Guardia Imperial · INGLATERRA 60 = barras de Los Diablos Rojos.
    IA (v80): prioridad al rival más cercano que ya está al alcance; objetivo sostenido 0,6–1 s; golpe con preparación/impacto/
      recuperación y el siguiente a los 0,2–0,6 s; combos cortos; bloqueos breves con reacción y error, y contraataque; anti-cadena.
      Diagnóstico: BB_BATALLA.diagnostico() y ?debug=ia (estado, objetivo, distancia y motivo de cada uno en pantalla).
@@ -79,11 +79,11 @@
   };
   const MAX_DIBUJO_FUERA = 160;                            // margen de recorte del dibujo fuera de cámara (px del fondo)
   const CACHE_REF = 300;                                   // alto en px de los lienzos reducidos (≥ lo que mide en pantalla)
-  /* v343 — el bando ARGENTINO ya NO usa barras de Racing (siguen intactos en el resto del juego): 8 BARRAS ARGENTINOS DE LOS 80
+  /* v343 — el bando ARGENTINO ya NO usa barras de La Guardia Imperial (siguen intactos en el resto del juego): 8 BARRAS ARGENTINOS DE LOS 80
      (js/barras_argentinos_v343.js), con el mismo sistema de cuadros que los barras comunes ingleses. */
   let repartoUltimo = null;   // v344: el reparto de modelos de la partida en curso (para pruebas)
   const BARRAS_ARG = Array.from({ length: 12 }, (_, i) => `barra_argentino_${String(i + 1).padStart(2, '0')}`);
-  /* v164 — BARRAS BRAVAS VS HOOLIGANS: el lado inglés ya NO usa barras de Independiente (siguen intactos en el resto del juego).
+  /* v164 — BARRAS BRAVAS VS HOOLIGANS: el lado inglés ya NO usa barras de Los Diablos Rojos (siguen intactos en el resto del juego).
      60 HOOLIGANS COMUNES (12 modelos repartidos con variedad) + 5 REFERENTES que aparecen por bajas de comunes:
      12 → Cass «The General» · 24 → Carlton Leach · 36 → One-Eyed Baz · 48 → F-Troop · 60 → Tony O'Neill. Uno por vez: si otro umbral
      llega con un referente en cancha, queda pendiente y entra en orden cuando termina el anterior. Sus muertes NO suman al contador.
@@ -104,18 +104,18 @@
   const HOOL = { aRef: 270, pEspecialNpc: 0.10, pEspecialJefe: 0.22, extraPrep: 0.22, extraRec: 0.18, derribo: 1.05, caidaDerribo: 0.32 };
   /* v81 — los NUEVE elegibles del selector (mismo orden). `original` = los seis referentes de la batalla acordada.
      En la pelea siempre hay 6 referentes argentinos: el elegido (jugador) + 5 originales sin duplicar. Si el elegido es William o
-     Alan, entra él y se completan 5 de los originales: queda afuera Cabeza de Poronga (último original del selector y segundo de Boca). */
+     Alan, entra él y se completan 5 de los originales: queda afuera Cabeza de Poronga (último original del selector y segundo de La 12). */
   const REFERENTES = [   // v335: orden pedido por Darío (también define quiénes entran a ayudar: los 4 siguientes al elegido en esta lista)
-    { id: 'pistola_gamez', nombre: 'Pistola Gamez', club: 'Vélez', item: 'carton_vino', original: true },
+    { id: 'pistola_gamez', nombre: 'Pistola Gamez', club: 'La Pandilla', item: 'carton_vino', original: true },
     { id: 'corea', nombre: 'Corea', club: 'Peronista de Lugano', item: 'choripan' },   // su recuperación dibujada: choripán
-    { id: 'abuelo', nombre: 'El Abuelo', club: 'Boca', item: 'choripan', original: true },
-    { id: 'matute', nombre: 'Matute', club: 'River', item: 'damajuana', original: true },
-    { id: 'el_gallego', nombre: 'El Gallego', club: 'Independiente', item: 'fernet', original: true },
-    { id: 'muchinga_chacarita', nombre: 'Muchinga', club: 'Chacarita', item: 'vino' },   // su recuperación de Chacarita: vino de cartón
-    { id: 'cacho', nombre: 'Cacho', club: 'Racing', item: 'hamburguesa', original: true },
-    { id: 'cdp', nombre: 'Cabeza de Poronga', club: 'Boca', item: 'choripan', original: true },
-    { id: 'el_gordo_cadena', nombre: 'El Gordo Cadena', club: 'Morón', item: 'damajuana' },   // Morón = damajuana
-    { id: 'manzanita', nombre: 'Manzanita', club: 'Boca y de Lugano', item: 'choripan' }   // su recuperación de Boca: choripán
+    { id: 'abuelo', nombre: 'El Abuelo', club: 'La 12', item: 'choripan', original: true },
+    { id: 'matute', nombre: 'Matute', club: 'Los Borrachos del Tablón', item: 'damajuana', original: true },
+    { id: 'el_gallego', nombre: 'El Gallego', club: 'Los Diablos Rojos', item: 'fernet', original: true },
+    { id: 'muchinga_funebreros', nombre: 'Muchinga', club: 'Funebreros', item: 'vino' },   // su recuperación de Funebreros: vino de cartón
+    { id: 'cacho', nombre: 'Cacho', club: 'La Guardia Imperial', item: 'hamburguesa', original: true },
+    { id: 'cdp', nombre: 'Cabeza de Poronga', club: 'La 12', item: 'choripan', original: true },
+    { id: 'el_gordo_cadena', nombre: 'El Gordo Cadena', club: 'Los Gallos', item: 'damajuana' },   // Los Gallos = damajuana
+    { id: 'manzanita', nombre: 'Manzanita', club: 'La 12 y de Lugano', item: 'choripan' }   // su recuperación de La 12: choripán
   ];
   const FUERA_SI_EXTRA = 'cdp';
   const CLAVE_SEL = 'batallaCampal.selectedReferentId';
@@ -160,7 +160,7 @@
     for (let i = 1; i < c.length; i++) if (y <= c[i][0]) { const [y0, x0] = c[i - 1], [y1, x1] = c[i]; return lerp(x0, x1, (y - y0) / (y1 - y0)); }
     return c[c.length - 1][1];
   }
-  /* v86 — disposición HORIZONTAL: RESERVA ARGENTINA → | COMBATE CENTRAL | ← RESERVA INGLESA, sobre el mismo plano del piso.
+  /* v86 — disposición HORIZONTAL: RESERVA ARGENTINA → | COMBATE LOS GUERREROS | ← RESERVA INGLESA, sobre el mismo plano del piso.
      Los 20 que pelean quedan acotados a la franja central; cada reserva espera en UNA fila (pies sobre la misma línea) a su lado,
      mirando al centro, y se extiende fuera de cámara (solo se dibujan los que se ven). */
   const COMBATE = { x0: 560, x1: 1612 };
@@ -277,12 +277,12 @@
   }
   let REPARTO = null;
   /* v84 — 100 CONTRA 100, con 10 CONTRA 10 EN CANCHA.
-     ARGENTINA 100 = 9 referentes (el elegido + 8, v96) + 91 Racing · INGLATERRA 100 = barras de Independiente (sustituto visual).
+     ARGENTINA 100 = 9 referentes (el elegido + 8, v96) + 91 La Guardia Imperial · INGLATERRA 100 = barras de Los Diablos Rojos (sustituto visual).
      Estados por personaje (e.fase): 'reserva' (al fondo, sin IA, sin daño, sin colisión) → 'ingresando' (baja a la cancha por su
      lado; ocupa lugar; todavía no pelea ni recibe) → 'activo' → 'baja' (definitiva, una sola vez). Máximo 10 por equipo entre
      activos e ingresando: cada baja libera UN lugar y entra UN reemplazo (no son oleadas). Los referentes restantes se habilitan
      al llegar las bajas de NPC argentinos a UMBRALES_REF (uno por umbral, en el orden de la lista) y entran antes que un NPC. */
-  const COMPOSICION = { ARG: 50 + 1 + UMBRALES_REF.length, comunesARG: 50, ING: 50 + JEFES_ING.length, comunesING: 50, referentes: 1 + UMBRALES_REF.length, cancha: 8, canchaComunes: { ARG: 7, ING: 8 } };   // v346: 50 contra 50 + referentes (55 vs 55) · en cancha 8 contra 8 (el jugador + 7 barras contra 8 hooligans; los referentes y jefes que entran se suman aparte)   // v343: comunesARG = barras argentinos de los 80 (antes Racing)   // v168: 105 contra 105 (100 comunes + 5 referentes por bando; el jugador es 1 de los 5)   // v96: 9 referentes + 91 Racing (antes 10 + 90)
+  const COMPOSICION = { ARG: 50 + 1 + UMBRALES_REF.length, comunesARG: 50, ING: 50 + JEFES_ING.length, comunesING: 50, referentes: 1 + UMBRALES_REF.length, cancha: 8, canchaComunes: { ARG: 7, ING: 8 } };   // v346: 50 contra 50 + referentes (55 vs 55) · en cancha 8 contra 8 (el jugador + 7 barras contra 8 hooligans; los referentes y jefes que entran se suman aparte)   // v343: comunesARG = barras argentinos de los 80 (antes La Guardia Imperial)   // v168: 105 contra 105 (100 comunes + 5 referentes por bando; el jugador es 1 de los 5)   // v96: 9 referentes + 91 La Guardia Imperial (antes 10 + 90)
   const stats = { variantes: {}, pinas: 0, patadas: 0, ataques: 0, impactos: 0, fallos: 0, bloqueos: 0, bloqueosEfectivos: 0, sinReaccion: 0, contraataques: 0, combos: 0, escapes: 0, cambiosPorContacto: 0 };
   function nuevaEntidad(o) {
     return Object.assign({ x: 0, y: 0, face: 1, st: 'quieto', t: 0, objetivo: null, nAtk: 0, cd: azar([0.05, 0.5]), piensa: azar(IA.piensa),
@@ -362,11 +362,11 @@
       luch: new C.Luchador({ nombreHUD: (SH[j.id] || {}).nombre || j.id, vidaMax: eqCfg().referente.vida }), golpes: { pina: eqCfg().referente.pina, patada: eqCfg().referente.patada, especial: eqCfg().referente.especial } }));
     const refs = REFS_PARTIDA.slice(1).map(r => nuevaEntidad({ id: `ARG-R-${r.id}`, faccion: 'ARG', clase: 'referente', refId: r.id, nombre: r.nombre, face: 1,
       luch: new C.Luchador({ nombreHUD: r.nombre, referente: refPorId(r.id), vidaMax: R.BALANCE.vidaBaseJugador }) }));
-    // en cancha al empezar: el elegido + 9 Racing contra 10 ingleses
+    // en cancha al empezar: el elegido + 9 La Guardia Imperial contra 10 ingleses
     barrasArg.slice(0, COMPOSICION.canchaComunes.ARG).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ARG[i].x, y: P.ARG[i].y }));   // v168: 10 comunes + el jugador
     ingleses.slice(0, COMPOSICION.canchaComunes.ING).forEach((e, i) => Object.assign(e, { fase: 'activo', x: P.ING[i].x, y: P.ING[i].y }));
     // reservas: dos hinchadas reunidas. Los 8 referentes, en el sector del grupo más cercano a la cancha (filas del medio);
-    // los Racing y los ingleses repartidos por el resto del bloque (mezcla fija por semilla, no por cuadro)
+    // los La Guardia Imperial y los ingleses repartidos por el resto del bloque (mezcla fija por semilla, no por cuadro)
     const resARG = [...refs, ...barrasArg.slice(COMPOSICION.canchaComunes.ARG)], resING = ingleses.slice(COMPOSICION.canchaComunes.ING);
     // v165: los referentes ingleses NO están en la hinchada ni en cancha al empezar: quedan OCULTOS hasta su umbral
     jefesING.forEach(e => Object.assign(e, { fase: 'oculto', x: MUNDO.w + 300, y: (PISO.yMin + PISO.yMax) / 2, face: -1, st: 'quieto' }));
@@ -1110,7 +1110,7 @@
     e.ult8 = tiempo; const gy = dy / 0.62;
     e.paso8 = (e.paso8 || 0) + Math.hypot(dx, gy) / escalaEn(e.y);
     e.dir8 = DIR8_REF[((Math.round(Math.atan2(gy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
-    // v338 — rumbo CON HISTÉRESIS para los hooligans de 8 direcciones (como los barras de River): vector suavizado y cambia recién a
+    // v338 — rumbo CON HISTÉRESIS para los hooligans de 8 direcciones (como los barras de Los Borrachos del Tablón): vector suavizado y cambia recién a
     // más de 30° del centro del rumbo actual (las correcciones chicas y los empujones no lo hacen parpadear); tras frenar, toma el nuevo.
     if (e.hool) {
       const n = Math.hypot(dx, gy) || 1, ux = dx / n, uy = gy / n, idx = (x, y) => ((Math.round(Math.atan2(y, x) / (Math.PI / 4)) % 8) + 8) % 8;

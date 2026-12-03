@@ -1,5 +1,5 @@
-/* v281 — WILLIAM (River): caminata nueva en 8 direcciones, en todos los modos (jugador y batalla campal, también cuando lo maneja la IA).
-   Paquete RIVER_WILLIAM_CAMINATA_8_DIRECCIONES_64_PNG (64 PNG 1122 × 1402): william_caminar_<dir>_01…08. Cada dirección usa SUS archivos
+/* v281 — WILLIAM (Los Borrachos del Tablón): caminata nueva en 8 direcciones, en todos los modos (jugador y batalla campal, también cuando lo maneja la IA).
+   Paquete LOS_BORRACHOS_DEL_TABLON_WILLIAM_CAMINATA_8_DIRECCIONES_64_PNG (64 PNG 1122 × 1402): william_caminar_<dir>_01…08. Cada dirección usa SUS archivos
    (mira «frente»: nunca se espejan → la banda roja conserva su orientación). Recursos en assets/referentes/william/c8/.
    · Dirección: el desplazamiento REAL de William en X e Y (8 sectores).
    · Cuadro: avanza por la DISTANCIA caminada (no por el tiempo), así los pies no resbalan a ninguna velocidad: un ciclo de 8 cuadros =

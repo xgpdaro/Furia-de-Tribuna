@@ -38,10 +38,10 @@
   };
   SENIAS.william = { ...SENIAS.alan };   // v82: William reutiliza el poder de Alan con sus poses 29 (preparar) y 30 (golpe)
   const SENIA_SIN_POSES = { orden: 0.25, fin: 0.45 };   // personaje sin poses de poder: su propia guardia
-  /* v95 — CARGA DE HOMBRO en 4 poses (preparar → impulso → impacto → recuperar), referentes de Talleres y Central. Mismas reglas de carga,
+  /* v95 — CARGA DE HOMBRO en 4 poses (preparar → impulso → impacto → recuperar), referentes de La Fiel y Los Guerreros. Mismas reglas de carga,
      objetivos y efecto que los demás: el resultado se aplica UNA vez, al entrar en la pose de IMPACTO (fases[1] = fin del impulso). */
   const HOMBRO = { fases: [0.22, 0.36, 0.62, 0.86] };
-  for (const id of ['el_capo_talleres', 'el_toro_talleres', 'el_viejo_talleres', 'pillin_central', 'el_rana_central', 'chapero_central', 'pimpi_newells', 'el_panadero_newells', 'manzanita', 'corea', 'el_abuelo_moron', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_chacarita', 'chuky_chacarita', 'pajarito_chacarita', 'el_armenio', 'el_tuerto', 'el_manco']) SENIAS[id] = HOMBRO;   // v104: + Laferrere   // v103: + Chacarita y El Armenio   // v101: + Morón y Chicago   // v97: + Newell's · v98: + Manzanita
+  for (const id of ['el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel', 'pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros', 'pimpi_la_mas_popular', 'el_panadero_la_mas_popular', 'manzanita', 'corea', 'el_abuelo_los_gallos', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros', 'el_armenio', 'el_tuerto', 'el_manco']) SENIAS[id] = HOMBRO;   // v104: + Villeros   // v103: + Funebreros y El Armenio   // v101: + Los Gallos y Toreros   // v97: + La Más Popular · v98: + Manzanita
   function presentacionDe(idPersonaje) {
     const s = SENIAS[idPersonaje] || SENIA_SIN_POSES;
     if (s.fases) {   // v95: secuencia de N poses; el impacto (y la lluvia) arranca al empezar la tercera pose

@@ -32,17 +32,17 @@
     reanudar: [0.9, 1.6]          // s que esperan los enemigos antes de volver a atacar al terminar de beber
   };
   /* v58 — OBJETO DE RECUPERACIÓN POR CLUB (el del club DEL JUGADOR). Mismas reglas, tiempos y vida para todos (CONFIG de arriba);
-     solo cambia el dibujo del piso y su tamaño. La damajuana era exclusiva de River; v101: también Morón (pedido de Darío).
-     · hamburguesa de cancha (Racing e Independiente): en las poses de El Gallego mide ~27 px de alto a escala 1; en el piso se
+     solo cambia el dibujo del piso y su tamaño. La damajuana era exclusiva de Los Borrachos del Tablón; v101: también Los Gallos (pedido de Darío).
+     · hamburguesa de cancha (La Guardia Imperial e Los Diablos Rojos): en las poses de El Gallego mide ~27 px de alto a escala 1; en el piso se
        dibuja a 40 px para que se distinga en la pantalla (solo tamaño del dibujo, ajustable). caja = contenido real del PNG (px del original).
-     · choripán (Boca, v60): en las poses de Cabeza de Poronga y El Abuelo mide ~40 px de alto a escala 1 → se dibuja a 40 px.
-     · vino tinto de cartón TORO (San Lorenzo, v63): en las poses de El Chivo mide ~45 px de alto a escala 1 → se dibuja a 45 px. */
+     · choripán (La 12, v60): en las poses de Cabeza de Poronga y El Abuelo mide ~40 px de alto a escala 1 → se dibuja a 40 px.
+     · vino tinto de cartón TORO (Los Cuervos, v63): en las poses de El Chivo mide ~45 px de alto a escala 1 → se dibuja a 45 px. */
   const ITEMS = {
     damajuana:   { nombre: 'Damajuana', img: 'assets/objetos/damajuana_v1.webp', altoObjeto: CONFIG.altoObjeto, cajaObjeto: CONFIG.cajaObjeto },
     hamburguesa: { nombre: 'Hamburguesa de cancha', img: 'assets/objetos/hamburguesa_cancha_v1.webp', altoObjeto: 40, cajaObjeto: { x0: 55, y0: 197, x1: 1493, y1: 830 } },
     choripan:    { nombre: 'Choripán', img: 'assets/objetos/choripan_v1.webp', altoObjeto: 40, cajaObjeto: { x0: 25, y0: 47, x1: 1512, y1: 983 } },
     vino:        { nombre: 'Vino tinto de cartón', img: 'assets/objetos/vino_toro_v1.webp', altoObjeto: 45, cajaObjeto: { x0: 186, y0: 71, x1: 911, y1: 1365 } },
-    // v70 — Independiente: fernet con coca en la mitad de una botella plástica cortada (hielo y espuma). En las poses de El Gallego
+    // v70 — Los Diablos Rojos: fernet con coca en la mitad de una botella plástica cortada (hielo y espuma). En las poses de El Gallego
     // el vaso mide ~40 px de alto a escala 1 → se dibuja a 40 px. caja = contenido real del PNG.
     // v72: en el PISO se dibuja al DOBLE (80 px) para que se distinga; la zona de recogida no cambia y el vaso en la mano de El Gallego tampoco.
     // v78 — PISTOLA GAMEZ (Batalla Campal): cartón de vino propio (animaciones_nuevas/pistola_gamez/RECURSOS/carton_vino_item.webp).
@@ -51,9 +51,9 @@
     carton_vino: { nombre: 'Cartón de vino', img: 'assets/objetos/carton_vino_pistola_v1.webp', altoObjeto: 45, cajaObjeto: { x0: 185, y0: 70, x1: 912, y1: 1367 } },
     fernet:      { nombre: 'Fernet con coca', img: 'assets/objetos/fernet_coca_botella_cortada_v2.webp', altoObjeto: 80, cajaObjeto: { x0: 259, y0: 192, x1: 1009, y1: 1108 } }
   };
-  const POR_CLUB = { river: 'damajuana', boca: 'choripan', independiente: 'fernet', racing: 'hamburguesa', san_lorenzo: 'vino', belgrano: 'fernet', talleres: 'fernet', central: 'vino', newells: 'vino', moron: 'damajuana', chicago: 'choripan', chacarita: 'vino', laferrere: 'vino' };   // v104: Laferrere (Villeros, El Tuerto, El Manco) = cartón de vino TORO   // v102: Chacarita = vino TORO (el de sus barras, FUNEBREROS_ORIGINALES_v1)   // v101: Morón = damajuana original · Chicago = choripán original   // v97: Newell's (Leprosos, Pimpi, El Panadero) = vino de cartón TORO   // v95: Talleres = fernet · Central (sus barras) = vino de cartón
-  // v95 — OBJETO POR REFERENTE (tiene prioridad sobre el del club): los tres referentes de Central toman CHORIPÁN (sus poses 41–44).
-  const POR_REFERENTE = { pillin_central: 'choripan', el_rana_central: 'choripan', chapero_central: 'choripan' };   // v92: Belgrano = fernet con coca (vaso de botella cortada, el mismo objeto)   // v70: Independiente = fernet   // v60: + Boca · v63: + San Lorenzo
-  const itemDe = (club, refId) => ITEMS[(refId && POR_REFERENTE[refId]) || POR_CLUB[String(club || 'river').replace(/-/g, '_')]] || null;   // v95: + referente
+  const POR_CLUB = { los_borrachos_del_tablon: 'damajuana', la_12: 'choripan', los_diablos_rojos: 'fernet', la_guardia_imperial: 'hamburguesa', los_cuervos: 'vino', pirata_cordobes: 'fernet', la_fiel: 'fernet', los_guerreros: 'vino', la_mas_popular: 'vino', los_gallos: 'damajuana', toreros: 'choripan', funebreros: 'vino', villeros: 'vino' };   // v104: Villeros (Villeros, El Tuerto, El Manco) = cartón de vino TORO   // v102: Funebreros = vino TORO (el de sus barras, FUNEBREROS_ORIGINALES_v1)   // v101: Los Gallos = damajuana original · Toreros = choripán original   // v97: La Más Popular (Leprosos, Pimpi, El Panadero) = vino de cartón TORO   // v95: La Fiel = fernet · Los Guerreros (sus barras) = vino de cartón
+  // v95 — OBJETO POR REFERENTE (tiene prioridad sobre el del club): los tres referentes de Los Guerreros toman CHORIPÁN (sus poses 41–44).
+  const POR_REFERENTE = { pillin_los_guerreros: 'choripan', el_rana_los_guerreros: 'choripan', chapero_los_guerreros: 'choripan' };   // v92: Pirata Cordobés = fernet con coca (vaso de botella cortada, el mismo objeto)   // v70: Los Diablos Rojos = fernet   // v60: + La 12 · v63: + Los Cuervos
+  const itemDe = (club, refId) => ITEMS[(refId && POR_REFERENTE[refId]) || POR_CLUB[String(club || 'los_borrachos_del_tablon').replace(/-/g, '_')]] || null;   // v95: + referente
   global.Damajuana = { CONFIG, ITEMS, POR_CLUB, POR_REFERENTE, itemDe };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,5 +1,5 @@
 /* =====================================================================
-   v68 — PERSPECTIVA POR ESCENARIO (adaptado de PERSPECTIVA_BOCA/perspectiva.js)
+   v68 — PERSPECTIVA POR ESCENARIO (adaptado de PERSPECTIVA_LA_12/perspectiva.js)
    ---------------------------------------------------------------------
    · Coordenadas LÓGICAS del mundo (1672 × 941, las del fondo). Nunca CSS.
    · La altura del cuerpo depende SOLO de la profundidad del punto de apoyo
@@ -27,7 +27,7 @@
     '07_esquina_estadio_v1':             Object.freeze({ farY: 730, nearY: 925, farHeight: 120, nearHeight: 366 }),
     // Plaza frente a la entrada principal (horizonte ≈ y 600). La entrada queda lejos: persona en el cordón (y 700) ≈ 113 px.
     '08_esquina_entrada_principal_v1':   Object.freeze({ farY: 700, nearY: 925, farHeight: 113, nearHeight: 366 }),
-    // v91 — INDEPENDIENTE 7 y 8 (fachada frontal de la Doble Visera, piso de baldosas delante). El piso empieza al pie de la fachada
+    // v91 — LOS DIABLOS ROJOS 7 y 8 (fachada frontal de la Doble Visera, piso de baldosas delante). El piso empieza al pie de la fachada
     // (y ≈ 750: base de persianas, rejas y escaleras). Referencias en ese plano: persianas ~190 px (≈ 3 m), policías dibujados
     // ~120 px, baranda de la valla ~70 px → una persona con los pies junto a la pared mide ≈ 122 px. Adelante, el tamaño de siempre.
     '07_lateral_alto_sin_frase_v1':      Object.freeze({ farY: 752, nearY: 925, farHeight: 122, nearHeight: 366 }),

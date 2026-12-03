@@ -1,4 +1,4 @@
-/* v307 — CABEZA DE PORONGA (referente de Boca): lote CABEZA_DE_PORONGA_125_PNG_INDIVIDUALES (125 PNG 1122 × 1402).
+/* v307 — CABEZA DE PORONGA (referente de La 12): lote CABEZA_DE_PORONGA_125_PNG_INDIVIDUALES (125 PNG 1122 × 1402).
    Recursos: assets/referentes/cdp/v307 (poses) y /v307/c8 (caminata). Mismo sistema que William: caminata 8 direcciones por
    distancia (01→08 en bucle, conserva la fase al cambiar de rumbo). NADA se espeja: cada pose de costado tiene su dibujo _e / _w
    (pares), así la muñequera azul y amarilla queda siempre en su muñeca derecha. Las poses sin lado (frente) tampoco se reflejan.

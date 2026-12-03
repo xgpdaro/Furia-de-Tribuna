@@ -18,12 +18,12 @@
   const R = window.ReglasCombate, C = window.Combate, N = window.Niveles, D = window.Defensa, DC = D.CONFIG;
   const CG = C.COMBO_GOLPES;             // v43: combo izquierda → izquierda → derecha (valores en js/combate.js)
   const DJ = window.Damajuana.CONFIG;    // v44: damajuana (recuperar vida) — valores en js/damajuana.js
-  // v58: el objeto de recuperación depende del club DEL JUGADOR (damajuana River · hamburguesa Independiente/Racing). null = no hay.
-  const ITEM = (() => { let c = 'river'; try { c = localStorage.getItem('barra14.barra') || 'river'; } catch (e) {}
+  // v58: el objeto de recuperación depende del club DEL JUGADOR (damajuana Los Borrachos del Tablón · hamburguesa Los Diablos Rojos/La Guardia Imperial). null = no hay.
+  const ITEM = (() => { let c = 'los_borrachos_del_tablon'; try { c = localStorage.getItem('barra14.barra') || 'los_borrachos_del_tablon'; } catch (e) {}
     // v94: un referente con la recuperación deshabilitada (arte pendiente: Gallego Emilio) no recibe objeto: no aparece ni se piden imágenes
     const s = R.leerSeleccion(), d = s && (window.SPRITES_REFERENTES || {})[s.id];
     if (d && d.recuperacionDeshabilitada) { console.info(`[Recuperación] deshabilitada para ${s.referenteName}: faltan sus poses`); return null; }
-    return window.Damajuana.itemDe(c, s && s.id); })();   // v95: el referente puede tener su propio objeto (Central: choripán)
+    return window.Damajuana.itemDe(c, s && s.id); })();   // v95: el referente puede tener su propio objeto (Los Guerreros: choripán)
 
   /* ---------------- Configuración general ---------------- */
   const MUNDO = { w: 1672, h: 941 };
@@ -83,13 +83,13 @@
   if (!sel || !sel.playerName) { volverAlSelector('replace'); return; }
   // v57 — el referente tiene que pertenecer al club del jugador. Si no, se vuelve al selector:
   // nunca se arranca con un personaje de respaldo. Se valida con el id GUARDADO (no con el reemplazo de un retirado).
-  { let club = 'river', guardado = null;
-    try { club = localStorage.getItem('barra14.barra') || 'river'; guardado = JSON.parse(localStorage.getItem('referenteSeleccionado') || localStorage.getItem('personajeSeleccionado') || 'null'); } catch (e) {}
+  { let club = 'los_borrachos_del_tablon', guardado = null;
+    try { club = localStorage.getItem('barra14.barra') || 'los_borrachos_del_tablon'; guardado = JSON.parse(localStorage.getItem('referenteSeleccionado') || localStorage.getItem('personajeSeleccionado') || 'null'); } catch (e) {}
     if (!guardado || guardado.id !== sel.id || !R.referentePermitido(club, sel.id)) {
       console.warn(`[Referente] ${sel.id} no está disponible para ${club}: se vuelve al selector`);
       volverAlSelector('replace'); return;
     } }
-  // v102 — referente elegido pero SIN animaciones (Chacarita: Muchinga, Chuky, Pajarito): no se arranca con poses de otro.
+  // v102 — referente elegido pero SIN animaciones (Funebreros: Muchinga, Chuky, Pajarito): no se arranca con poses de otro.
   if (R.referenteJugable && !R.referenteJugable(sel.id)) { console.warn(`[Referente] ${sel.id} todavía no tiene animaciones: se vuelve al selector`); volverAlSelector('replace'); return; }
 
   const cv = document.getElementById('juego'), g = cv.getContext('2d');
@@ -333,7 +333,7 @@
       barraComun: esBarraComun(def),
       barrasExtra: (st.barras || 1) - 1, fase: 1,   // v29: El Abuelo = 1 barra extra (una sola recuperación)
       iaPolicia: def.tipo === 'policia', escudazosSeguidos: 0, golpesSinAccion: 0, carga: 0,   // v32: IA propia del policía · v69: los cuatro + carga del especial
-      soloGolpe: def.soloGolpe || null, franja: def.alcance || null, distancia: def.distancia || 0, sinAtaque: !!def.sinAtaque,   // v225: barras especiales de River (sinAtaque = todavía sin secuencia de ataque completa)   // v34: GORDO ESCOBA (solo escobazo, pega con la paja)
+      soloGolpe: def.soloGolpe || null, franja: def.alcance || null, distancia: def.distancia || 0, sinAtaque: !!def.sinAtaque,   // v225: barras especiales de Los Borrachos del Tablón (sinAtaque = todavía sin secuencia de ataque completa)   // v34: GORDO ESCOBA (solo escobazo, pega con la paja)
       // defensa (js/defensa.js): se decide en el nivel actual, no se acumula al reintentar
       puedeCubrirse: D.enemigoPuedeCubrirse(def.id, nivel), jefeDefensa: D.esJefeDefensa(def.id),
       defPendiente: null, enfriarDef: 0, vistoAtaque: 0, impactos: [], cadenaEnfriar: 0, salidaCadena: false
@@ -347,7 +347,7 @@
      cuadros, incluidas caídas, bloqueos y la segunda vida/fase), especial / guardaespaldas / jefe, damajuana y, en el 10,
      el fondo de la pantalla 11. Mientras baja: pantalla de carga con «recursos listos / total». */
   let carga = null, cargaId = 0, minis = {}, fondoMenu = null, logoTitulo = null;
-  /* v64 — CAMPAÑA DE RIVER (js/campana.js). Con River, el «menú» es el GALPÓN DE TROFEOS: todo lo que antes volvía al menú
+  /* v64 — CAMPAÑA DE LOS BORRACHOS DEL TABLÓN (js/campana.js). Con Los Borrachos del Tablón, el «menú» es el GALPÓN DE TROFEOS: todo lo que antes volvía al menú
      (Esc, pausa → Esc, perder → Esc, fin de bloque) vuelve al galpón. Los demás clubes siguen con su selector de escenarios. */
   const CAMP = (window.Campana && window.Campana.BLOQUES.length > 0) ? window.Campana : null;   // v109 · v197: campaña con los rivales de SU categoría (Primera 8 · Ascenso 3)
   const galpon = { piezas: {}, hover: null, foco: null, fondo: null, fondos: [], capas: {}, mate: null, ocluye: null, ref: null, sala: 0, mov: null, transicion: false, aviso: null, avisoT: 0, faltas: [] };   // v108: dos salas   // v52: logo del título del menú
@@ -356,7 +356,7 @@
     const c = P.oleadas.length ? N.armarCamadas(n) : [];
     if (P.policias) c.push(P.policias.map(id => N.ESPECIALES[id]));   // v69: nivel 5 = los cuatro policías, una sola tanda (la unidad guía+perro cuenta 1)
     if (P.especialAlFinal) c.push([N.ESPECIALES[P.especialAlFinal]]);
-    if (P.especialesAlFinal) c.push(P.especialesAlFinal.map(id => N.ESPECIALES[id]));   // v258: varios especiales JUNTOS al final (Racing 7: los hermanos Moreira)
+    if (P.especialesAlFinal) c.push(P.especialesAlFinal.map(id => N.ESPECIALES[id]));   // v258: varios especiales JUNTOS al final (La Guardia Imperial 7: los hermanos Moreira)
     if (P.guardaespaldas) c.push([N.ESPECIALES[P.guardaespaldas]]);   // v30: el policía, solo; el Abuelo recién en la oleada siguiente
     if (P.jefe) c.push([N.ESPECIALES[P.jefe]]);
     return c;
@@ -635,7 +635,7 @@
       return;
     }
     if (estado === 'menu') {
-      if (k === 'arrowleft' || k === 'a') { cambiarSet(-1); return; }   // v55: juego de escenarios (Boca y San Lorenzo)
+      if (k === 'arrowleft' || k === 'a') { cambiarSet(-1); return; }   // v55: juego de escenarios (La 12 y Los Cuervos)
       if (k === 'arrowright' || k === 'd') { cambiarSet(+1); return; }
       if (k === 'enter') irAlNivel(1);
       if (/^[0-9]$/.test(k)) irAlNivel(k === '0' ? 10 : +k);
@@ -1760,7 +1760,7 @@
       const dxF = (p.x - e.x) * e.face, alguna = franjasDe(e).some(fr => dxF >= (fr[0] + 20) * s && dxF <= (fr[1] - 20) * s);
       if (e.ficha && !e.sinAtaque && p.st !== 'ko' && enLinea(e, p) && alguna && e.enfriar <= 0) {   // v249
         e.golpe = e.soloGolpe; e.st = 'preparar'; e.t = inicioAviso(e);
-        // v225: barras especiales de River — cada ataque es UNA secuencia completa con su objeto (lateral / ascendente), elegida al azar
+        // v225: barras especiales de Los Borrachos del Tablón — cada ataque es UNA secuencia completa con su objeto (lateral / ascendente), elegida al azar
         const SQ = ((window.SPRITES_ENEMIGOS || {})[e.luch.def.id] || {}).anim;
         // v226: solo las secuencias cuyo objeto LLEGA a la distancia actual (franja propia por secuencia y lado, js/niveles.js → alcanceSecu)
         const tipos = SQ && SQ.secuencias ? Object.keys(SQ.secuencias).filter(t => { const b = franjaSecu(e, t); return dxF >= (b[0] + 20) * s && dxF <= (b[1] - 20) * s; }) : [];
@@ -1777,7 +1777,7 @@
     // mientras entra desde fuera no se lo limita; una vez adentro del piso, no puede salir
     if (!e.adentro && adentroDelPiso(e)) e.adentro = true;
     if (e.adentro) encerrar(e);
-    andar8(e, e.x - x0, e.y - y0, dt);                         // v192: caminata en 8 direcciones (solo River 1–4)
+    andar8(e, e.x - x0, e.y - y0, dt);                         // v192: caminata en 8 direcciones (solo Los Borrachos del Tablón 1–4)
     e.diag8 = { dx: e.x - x0, dy: e.y - y0, dt };              // v248: desplazamiento real de este fotograma (después de los límites del piso)
     vigilarTurno(e, p, s, dt, Math.hypot(e.x - x0, e.y - y0), dd, paso);   // v194: progreso real con el turno tomado
     e.recorrido += Math.hypot(e.x - x0, e.y - y0);            // los pasos avanzan con lo que camina
@@ -1956,8 +1956,8 @@
       else { estado = 'superado'; estadoT = 0; }
     }
   }
-  // v64 — campaña de River: pantalla 1–9 ganada → se guarda dónde seguir; pantalla 10 ganada → bloque completo (una vez) → galpón.
-  /* v106 — BANDERAS CONQUISTADAS (clubes sin galpón: todos menos River, que las guarda en su campaña de js/campana.js).
+  // v64 — campaña de Los Borrachos del Tablón: pantalla 1–9 ganada → se guarda dónde seguir; pantalla 10 ganada → bloque completo (una vez) → galpón.
+  /* v106 — BANDERAS CONQUISTADAS (clubes sin galpón: todos menos Los Borrachos del Tablón, que las guarda en su campaña de js/campana.js).
      Se registran SOLO al ganar el nivel 10 habiendo jugado el recorrido completo 1 → 10 en orden (el jefe ya fue derrotado: el nivel
      no se gana sin él). Elegir el club, entrar a sus escenarios, ganar la 9, perder o abandonar el duelo NO las conceden.
      Una sola vez por (club del jugador, club local): repetir la victoria no duplica nada. Clave 'barra14.trofeos.v1'. */
@@ -1981,7 +1981,7 @@
       guardarResultado(true); registrarEnRanking('campaña'); CAMP.marcarRegistrado();
     }
     const Tg = CAMP.TROFEOS[b.rival];
-    galpon.aviso = CAMP.terminada() ? null : !CAMP.galpon ? `¡Le ganaste a ${b.nombre}! Sus banderas ya son tuyas.` : (!Tg || !(Tg.capa || Tg.panel) ? `¡Le ganaste a ${b.nombre}! Sus banderas ya son ${CAMP.CLUB === 'river' ? 'del Tablón' : 'tuyas'}.` : `¡Le ganaste a ${b.nombre}! Sus trapos ya cuelgan en la ${Tg.sala ? 'otra sala' : 'sala principal'}.`); galpon.avisoT = 0;
+    galpon.aviso = CAMP.terminada() ? null : !CAMP.galpon ? `¡Le ganaste a ${b.nombre}! Sus banderas ya son tuyas.` : (!Tg || !(Tg.capa || Tg.panel) ? `¡Le ganaste a ${b.nombre}! Sus banderas ya son ${CAMP.CLUB === 'los_borrachos_del_tablon' ? 'del Tablón' : 'tuyas'}.` : `¡Le ganaste a ${b.nombre}! Sus trapos ya cuelgan en la ${Tg.sala ? 'otra sala' : 'sala principal'}.`); galpon.avisoT = 0;
     if (CAMP.galpon) cargarGalpon(); estado = 'menu'; estadoT = 0; pausado = false; soltarTodo();
     if (window.Musica) Musica.detener(false);
   }
@@ -1998,7 +1998,7 @@
     }
     const b = CAMP.bloqueActual();
     if (!b) { console.warn('[Campaña] ningún rival pendiente tiene escenarios todavía'); galpon.transicion = false; return; }   // v112: solo consola   // v109
-    N.configurar(CAMP.CLUB || 'river', b.set);   // v133: el club del JUGADOR (antes fijo en River)
+    N.configurar(CAMP.CLUB || 'los_borrachos_del_tablon', b.set);   // v133: el club del JUGADOR (antes fijo en Los Borrachos del Tablón)
     for (const P of N.PANTALLAS) if (!minis[P.mini]) pedir(P.mini).then(im => { if (im) minis[P.mini] = im; });   // miniaturas de la pantalla de carga
     console.info(`[Campaña] bloque ${CAMP.indiceBloque() + 1}: ${b.nombre} ${b.lugar} · pantalla ${CAMP.estado.nivel}`);
     if (bonusCorresponde() && iniciarBonus('campana')) return;   // v315: quedó pendiente el BONUS YUTA (recarga o salida a mitad)
@@ -2013,7 +2013,7 @@
      Cambiar de sala no toca la campaña: ni avanza, ni premia, ni reinicia. */
   const BOTON_NUEVA = CAMP ? CAMP.BOTONES.nueva : { x: 30, y: 880, w: 250, h: 42 };
   const GAL = { fundido: 0.35, giro: 0.18, camino: 2.0 };   // segundos: levantarse (fundido entre sus sprites) · darse vuelta · caminar
-  // v202: salas con escena propia por referente (Talleres v5): fondo, completo y sectores del referente elegido
+  // v202: salas con escena propia por referente (La Fiel v5): fondo, completo y sectores del referente elegido
   const salaRef = i => { const S = CAMP.SALAS[i]; const R = S && S.porRef && S.porRef[sel.id]; return R ? { ...S, ...R } : S; };
   function cargarGalpon() {
     if (!CAMP || !CAMP.galpon) return;
@@ -2032,7 +2032,7 @@
     });
     galpon.cajas = {};   // v199: cajones de la sala principal (sectores sin trofeo)
     for (const [r, C] of Object.entries(CAMP.CAJAS || {})) fijar(C.src, im => { galpon.cajas[r] = im; });
-    const conRef = !!salaRef(0).conRef;   // v221: referente dibujado en la escena (River: Alan y Matute)
+    const conRef = !!salaRef(0).conRef;   // v221: referente dibujado en la escena (Los Borrachos del Tablón: Alan y Matute)
     const M = conRef ? null : CAMP.MATE[sel.id]; galpon.mate = null;
     if (M) fijar(M.src, im => { galpon.mate = im; }); else if (!conRef) galpon.faltas.push(`sentado con mate de ${sel.id}`);
     for (const club of Object.keys(CAMP.TROFEOS)) if (CAMP.TROFEOS[club].capa) fijar(CAMP.TROFEOS[club].capa, im => { galpon.capas[club] = im; });
@@ -2079,7 +2079,7 @@
     galpon.cuadro = id + (espejo ? '~' : '');
     return true;
   }
-  // v144: pose parada de la sala principal sin mate: River conserva su guardia (todos sus referentes tienen mate); los galpones nuevos, el descanso
+  // v144: pose parada de la sala principal sin mate: Los Borrachos del Tablón conserva su guardia (todos sus referentes tienen mate); los galpones nuevos, el descanso
   const poseSala0 = () => { const D = galpon.ref && galpon.ref.def; if (!D || CAMP.SIN_DE_PIE || salaRef(0).conRef) return null;   // v198: galpones del interior: solo sentado (si falta la imagen, la silla queda vacía)
     if (!CAMP.DESCANSO) return D.anim.quieto[0]; return (D.anim.damajuana || [])[1] || null; };
   const pasoGalpon = (nom, t) => { const L = galpon.ref && galpon.ref.def.anim[nom]; if (!L || !L.length) return null; const ms = msPaso(galpon.ref.def, nom) || 130; return L[Math.floor(t * 1000 / ms) % L.length]; };
@@ -2155,7 +2155,7 @@
 
   /* v151 — TROFEOS POR PIEZAS (v152: sin vista ampliada; los paneles son decorativos).
      dibujarTrofeo: trapos (con sombra suave, como colgados de la malla) e instrumentos sobre el estante, en el lugar que calcula
-     Campana.disponer(). River (sala principal) conserva su capa original. */
+     Campana.disponer(). Los Borrachos del Tablón (sala principal) conserva su capa original. */
   let huecosDebug = false;
   function dibujarTrofeo(club, T) {
     if (T.capa) { const im = galpon.capas[club]; if (im) g.drawImage(im, T.x, T.y, anW(im), anH(im)); return; }
@@ -2197,8 +2197,8 @@
       g.restore();
     } else lineas.forEach((l, k) => texto(l, B.x + B.w / 2, y0 + k * alto, tam, '#ffffff', 'center'));
   }
-  /* v109 — PANTALLA DE CAMPAÑA de las barras sin galpón propio (todas menos River): los 12 rivales en orden, con su estado.
-     No reutiliza el galpón de River. Mismo CONTINUAR / NUEVA CAMPAÑA / TAB que el galpón. */
+  /* v109 — PANTALLA DE CAMPAÑA de las barras sin galpón propio (todas menos Los Borrachos del Tablón): los 12 rivales en orden, con su estado.
+     No reutiliza el galpón de Los Borrachos del Tablón. Mismo CONTINUAR / NUEVA CAMPAÑA / TAB que el galpón. */
   function dibujarCampanaClub() {
     const f = fondoMenu; if (f) g.drawImage(f, 0, 0, MUNDO.w, MUNDO.h); else { g.fillStyle = ID.carbon; g.fillRect(0, 0, MUNDO.w, MUNDO.h); }
     velo(0.62);
@@ -2520,7 +2520,7 @@
     const L = C[DIR8[dir8(e)]], ms = D.pasoMs8 || 110;
     return L[Math.floor((e.relojPaso || 0) * 1000 / ms) % L.length];
   }
-  /* v192 — CAMINATA FLUIDA EN 8 DIRECCIONES (solo modelos con def.camina8v2: River 1–4). Se calcula en la ACTUALIZACIÓN con el dt del
+  /* v192 — CAMINATA FLUIDA EN 8 DIRECCIONES (solo modelos con def.camina8v2: Los Borrachos del Tablón 1–4). Se calcula en la ACTUALIZACIÓN con el dt del
      bucle (tope 50 ms: volver de otra pestaña o de la pausa no adelanta pasos), nunca al dibujar:
      · Desplazamiento EFECTIVO (después de límites y empujones), en unidades de cuerpo: la profundidad se mueve al 70 % de la velocidad
        horizontal (así lo mueve la IA), por eso dy / 0,7 equivale al mismo recorrido en el piso; ÷ escalaEn(y) por la perspectiva.
@@ -2615,20 +2615,20 @@
     if (e.st === 'golpear' && e.t < TIEMPO.golpeVisible) { const a = (e.var && an[e.golpe + e.var]) || an[e.golpe]; if (a) return typeof a === 'string' ? a : a[lado]; }   // v83: variante A/B
     if (an.camina8 && D.camina8v2) {                       // v192: estado de caminata calculado en la ACTUALIZACIÓN (andar8), no al dibujar
       const anda = e.st === 'acercarse' || e.st === 'retirada' || e.st === 'esperar';   // 'esperar' incluido: la IA alterna acercarse/esperar junto al objetivo
-      // v246: caminata PARCIAL (barras de Boca 2–10): solo las direcciones con su ciclo completo de 8 usan camina8; en las demás
+      // v246: caminata PARCIAL (barras de La 12 2–10): solo las direcciones con su ciclo completo de 8 usan camina8; en las demás
       // sigue la caminata vigente de abajo (de costado), sin congelarse ni repetir un único cuadro.
       const d8 = DIR8[e.w8d != null ? e.w8d : (e.face < 0 ? 4 : 0)], tiene8 = an.camina8[d8] && an.camina8[d8].length === 8;
       if (anda && e.w8on && tiempo - (e.w8ult || -9) < 0.15 && tiene8) return pose8v2(e, D, an.camina8);
       if (tiene8 || !D.camina8parcial) { if (e.st === 'acercarse' || e.st === 'retirada') return an.quieto; }   // sin desplazamiento real (frenado o contra un límite): reposo
     }
     if (D.camina8parcial && (e.st === 'acercarse' || e.st === 'retirada') && !e.w8on) return an.quieto;
-    if ((e.st === 'acercarse' || e.st === 'retirada') && an.camina8 && !D.camina8v2) return pose8(e, D, an.camina8);   // v190: River 1–4, 8 direcciones
+    if ((e.st === 'acercarse' || e.st === 'retirada') && an.camina8 && !D.camina8v2) return pose8(e, D, an.camina8);   // v190: Los Borrachos del Tablón 1–4, 8 direcciones
     if (e.st === 'acercarse' || e.st === 'retirada') {
       // de frente / de espaldas si camina sobre todo en profundidad y tiene esos cuadros; si no, de costado hacia donde mira
       const vertical = Math.abs(e.my || 0) > Math.abs(e.mx || 0) * 1.3;
       const lista = vertical && e.my > 0 && an.caminaAbajo ? an.caminaAbajo : vertical && e.my < 0 && an.caminaArriba ? an.caminaArriba : (e.face < 0 ? an.caminaIzq : an.caminaDer);
       const z = (lista === an.caminaDer || lista === an.caminaIzq) && D.zancadaLado ? D.zancadaLado : D.zancada;   // v47: ciclo de 4 de costado, avanzado por distancia
-      // v92: barras con «caminaEntrada» (Belgrano 02 → 03): los primeros pasos de cada tramo de costado son la transición desde la guardia
+      // v92: barras con «caminaEntrada» (Pirata Cordobés 02 → 03): los primeros pasos de cada tramo de costado son la transición desde la guardia
       if (an.caminaEntrada && (lista === an.caminaDer || lista === an.caminaIzq)) {
         const i = Math.floor((e.tramo || 0) / (z * escalaEn(e.y)));
         if (i < an.caminaEntrada.length) return an.caminaEntrada[i];
@@ -2661,7 +2661,7 @@
     if (!A.imgs[id]) { avisarFalta(A, id); id = A.def.anim.quieto; }   // nunca desaparece: usa la guardia
     e.dibujado = id;   // v248: para el indicador de caminata
     let m = A.def.frames[id];
-    // v225: si el cuadro tiene su versión dibujada del otro lado (guardia izquierda de las barras especiales de River), se usa esa en vez de espejar
+    // v225: si el cuadro tiene su versión dibujada del otro lado (guardia izquierda de las barras especiales de Los Borrachos del Tablón), se usa esa en vez de espejar
     if (m.otroLado && A.imgs[m.otroLado] && (m.mira === 'der' ? 1 : m.mira === 'izq' ? -1 : 0) === -e.face) { id = m.otroLado; m = A.def.frames[id]; }
     let img = A.imgs[id]; if (!img) return;
     const dir = m.mira === 'der' ? 1 : m.mira === 'izq' ? -1 : 0;     // frente/espalda: no se espeja
@@ -2884,7 +2884,7 @@
   }
 
   /* v55 — SELECTOR DE ESCENARIO (antes «menú de niveles»): 10 escenarios del juego de escenarios activo, cada uno con su club.
-     Si el club tiene más de un juego (Boca y San Lorenzo, provisorio), pestañas para cambiar: ← / → o clic. */
+     Si el club tiene más de un juego (La 12 y Los Cuervos, provisorio), pestañas para cambiar: ← / → o clic. */
   const setsDelClub = () => N.CLUBES[N.activo.club].sets;
   function pestanasMenu() {
     const sets = setsDelClub(); if (sets.length < 2) return [];
@@ -3006,7 +3006,7 @@
   }
 
 
-  // v65 — presentación del bloque de campaña: «RIVER VS SAN LORENZO» (rival del set activo; sede ≠ rival)
+  // v65 — presentación del bloque de campaña: «LOS BORRACHOS DEL TABLÓN VS LOS CUERVOS» (rival del set activo; sede ≠ rival)
   // v106: con la regla de visitante TODO recorrido es «<club del jugador> VS <local>»
   const rivalDeCampana = () => { const b = CAMP && CAMP.bloqueActual(); return b && b.set === N.activo.set ? `RIVAL ${CAMP.indiceBloque() + 1} DE ${CAMP.BLOQUES.length}` : ''; };   // v109 · v197
   const vsCampana = () => N.activo.sede ? `${rivalDeCampana() ? rivalDeCampana() + ' · ' : ''}${N.CLUBES[N.activo.club].corto} VS ${String(N.activo.rival).toUpperCase()}` : null;
@@ -3020,7 +3020,7 @@
       const miraDer = AJ && AJ.def.frames[AJ.def.anim.quieto].mira === 'der';
       g.save(); if (miraDer) { g.translate(2 * (MUNDO.w - 120) - w, 0); g.scale(-1, 1); }
       g.drawImage(im, MUNDO.w - w - 120, MUNDO.h - h - 40, w, h); g.restore();
-      if (vsCampana()) texto(vsCampana(), 110, 130, 34, ID.doradoClaro);   // v65: RIVER VS <rival> en la campaña
+      if (vsCampana()) texto(vsCampana(), 110, 130, 34, ID.doradoClaro);   // v65: LOS BORRACHOS DEL TABLÓN VS <rival> en la campaña
       texto(`${N.tituloNivel(nivel)} DE 10`, 110, 200, 44, ID.dorado);   // v71: sin subtítulo con el nombre del lugar
       texto(JF.nombre.toUpperCase(), 110, 300, 96, ID.hueso);
       const palabras = NIV.frase.split(' '); let linea = '', y = 390;
@@ -3088,7 +3088,7 @@
   }
 
   function dibujar() {
-    if (estado === 'menu') { if (CAMP) { if (CAMP.galpon) dibujarGalpon(); else dibujarCampanaClub(); dibujarAvisoMusica(); dibujarAvisoTruco(); } else dibujarMenu(); return; }   // v64: River = galpón
+    if (estado === 'menu') { if (CAMP) { if (CAMP.galpon) dibujarGalpon(); else dibujarCampanaClub(); dibujarAvisoMusica(); dibujarAvisoTruco(); } else dibujarMenu(); return; }   // v64: Los Borrachos del Tablón = galpón
     if (estado === 'cargando') { dibujarCarga(); dibujarAvisoMusica(); return; }   // v45
     if (estado === 'ranking') { dibujarRanking(); dibujarAvisoMusica(); return; }   // v40: pantalla 11 (no se dibuja el combate)
     if (estado === 'bonus') { dibujarBonus(); if (pausado) dibujarPausa(); dibujarAvisoMusica(); return; }   // v315
@@ -3198,7 +3198,7 @@
       else if (performance.now() - t0 > 20000) clearInterval(iv); }, 120); }
     if (!CAMP || !CAMP.galpon) pedir('assets/escenarios/mini/menu_fondo.webp').then(im => { fondoMenu = im; });
     pedir('assets/logos/furia_de_tribuna.webp').then(im => { logoTitulo = im; });   // v52
-    // v55: miniaturas de todos los juegos de escenarios que puede elegir el club (River: 10 · Boca y San Lorenzo: 30)
+    // v55: miniaturas de todos los juegos de escenarios que puede elegir el club (Los Borrachos del Tablón: 10 · La 12 y Los Cuervos: 30)
     if (!CAMP) for (const sid of N.CLUBES[N.activo.club].sets) for (const P of N.SETS[sid].niveles) pedir(P.mini).then(im => { minis[P.mini] = im; });   // v64: con la campaña, las del bloque se piden al CONTINUAR
     archivosJugador().forEach(f => pedir(f, 'alta'));
     if (ITEM) cajaDama = { y0: ITEM.cajaObjeto.y0, y1: ITEM.cajaObjeto.y1, cx: (ITEM.cajaObjeto.x0 + ITEM.cajaObjeto.x1) / 2 };   // v58: del objeto del club   // v44: caja fija de la damajuana (px del original)

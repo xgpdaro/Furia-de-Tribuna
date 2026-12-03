@@ -1,6 +1,6 @@
 /* =====================================================================
-   FURIA DE TRIBUNA — v64: CAMPAÑA DE RIVER y GALPÓN DE TROFEOS
-   Solo para el jugador que elige River / Los Borrachos del Tablón.
+   FURIA DE TRIBUNA — v64: CAMPAÑA DE LOS BORRACHOS DEL TABLÓN y GALPÓN DE TROFEOS
+   Solo para el jugador que elige Los Borrachos del Tablón.
    Recorrido: club → referente → GALPÓN (el elegido tomando mate) → CONTINUAR → bloque 1 … bloque 4 → galpón completo.
    Cada bloque = las 10 pantallas de su SEDE con las barras y el jefe de su RIVAL (sede y rival son datos separados).
    Completar un bloque = ganar su pantalla 10 (incluido su jefe). Recién ahí se agregan los trapos de ese rival.
@@ -10,72 +10,72 @@
    ===================================================================== */
 (function (global) {
   'use strict';
-  const CLAVE = 'barra14.campanaRiver.v1', CLAVE_ELEGIDO = 'barra14.campanaRiver.elegido';
-  // Orden de COMBATE (no es el orden de la pared). set = juego de escenarios de js/niveles.js (CLUBES.river.campana).
-  /* v106 — EL JUGADOR SIEMPRE ES VISITANTE: los bloques salen de Niveles.DESTINOS sin el club del jugador (River), en el orden vigente.
-     El bloque de San Lorenzo ahora se juega en los escenarios de SAN LORENZO (set visita_san_lorenzo), no en el Monumental; conserva su id
-     'river_vs_san_lorenzo' para que las campañas guardadas sigan valiendo. Se suma Belgrano al final (su trofeo: banderas de Belgrano). */
-  const IDS_VIEJOS = { san_lorenzo: 'river_vs_san_lorenzo', racing: 'racing_vs_racing', independiente: 'independiente_vs_independiente', boca: 'boca_vs_boca', belgrano: 'belgrano_vs_belgrano' };
+  const CLAVE = 'barra14.campanaLosBorrachosDelTablon.v1', CLAVE_ELEGIDO = 'barra14.campanaLosBorrachosDelTablon.elegido';
+  // Orden de COMBATE (no es el orden de la pared). set = juego de escenarios de js/niveles.js (CLUBES.los_borrachos_del_tablon.campana).
+  /* v106 — EL JUGADOR SIEMPRE ES VISITANTE: los bloques salen de Niveles.DESTINOS sin el club del jugador (Los Borrachos del Tablón), en el orden vigente.
+     El bloque de Los Cuervos ahora se juega en los escenarios de LOS CUERVOS (set visita_los_cuervos), no en el Monumental; conserva su id
+     'los_borrachos_del_tablon_vs_los_cuervos' para que las campañas guardadas sigan valiendo. Se suma Pirata Cordobés al final (su trofeo: banderas de Pirata Cordobés). */
+  const IDS_VIEJOS = { los_cuervos: 'los_borrachos_del_tablon_vs_los_cuervos', la_guardia_imperial: 'la_guardia_imperial_vs_la_guardia_imperial', los_diablos_rojos: 'los_diablos_rojos_vs_los_diablos_rojos', la_12: 'la_12_vs_la_12', pirata_cordobes: 'pirata_cordobes_vs_pirata_cordobes' };
   const N = global.Niveles;
   /* v109 — ÓRDENES DEFINITIVOS DE CAMPAÑA DE LAS 13 BARRAS (configuración única). Cada barra enfrenta a las otras 12, en este orden.
-     Ids reales del juego: river, boca, san_lorenzo, racing, independiente, belgrano, talleres, central, newells, chicago, chacarita, laferrere, moron.
+     Ids reales del juego: los_borrachos_del_tablon, la_12, los_cuervos, la_guardia_imperial, los_diablos_rojos, pirata_cordobes, la_fiel, los_guerreros, la_mas_popular, toreros, funebreros, villeros, los_gallos.
      Un rival es JUGABLE solo si su estadio tiene recorrido completo en js/niveles.js (Niveles.DESTINOS: 10 escenarios aprobados, sus barras y su jefe).
      Los que todavía no lo tienen conservan su lugar en el orden, sin vencer; CONTINUAR va al primer rival jugable pendiente. */
   const ORDENES = {
-    river:         ['laferrere', 'chacarita', 'chicago', 'moron', 'talleres', 'belgrano', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'boca'],
-    boca:          ['laferrere', 'chacarita', 'chicago', 'moron', 'talleres', 'belgrano', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'river'],
-    san_lorenzo:   ['laferrere', 'chacarita', 'chicago', 'moron', 'talleres', 'belgrano', 'central', 'newells', 'racing', 'independiente', 'river', 'boca'],
-    racing:        ['laferrere', 'chacarita', 'chicago', 'moron', 'talleres', 'belgrano', 'central', 'newells', 'san_lorenzo', 'river', 'boca', 'independiente'],
-    independiente: ['laferrere', 'chacarita', 'chicago', 'moron', 'talleres', 'belgrano', 'central', 'newells', 'san_lorenzo', 'river', 'boca', 'racing'],
-    belgrano:      ['chicago', 'chacarita', 'laferrere', 'moron', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'river', 'boca', 'talleres'],
-    talleres:      ['chicago', 'chacarita', 'laferrere', 'moron', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'river', 'boca', 'belgrano'],
-    central:       ['chicago', 'chacarita', 'laferrere', 'moron', 'belgrano', 'talleres', 'san_lorenzo', 'racing', 'independiente', 'boca', 'river', 'newells'],
-    newells:       ['chicago', 'chacarita', 'laferrere', 'moron', 'belgrano', 'talleres', 'san_lorenzo', 'racing', 'independiente', 'boca', 'river', 'central'],
-    chicago:       ['belgrano', 'talleres', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'laferrere', 'moron', 'river', 'chacarita', 'boca'],
-    chacarita:     ['belgrano', 'talleres', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'laferrere', 'moron', 'river', 'chicago', 'boca'],
-    laferrere:     ['belgrano', 'talleres', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'river', 'boca', 'chacarita', 'moron', 'chicago'],
-    moron:         ['belgrano', 'talleres', 'central', 'newells', 'san_lorenzo', 'racing', 'independiente', 'river', 'boca', 'laferrere', 'chicago', 'chacarita']
+    los_borrachos_del_tablon:         ['villeros', 'funebreros', 'toreros', 'los_gallos', 'la_fiel', 'pirata_cordobes', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'la_12'],
+    la_12:          ['villeros', 'funebreros', 'toreros', 'los_gallos', 'la_fiel', 'pirata_cordobes', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon'],
+    los_cuervos:   ['villeros', 'funebreros', 'toreros', 'los_gallos', 'la_fiel', 'pirata_cordobes', 'los_guerreros', 'la_mas_popular', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12'],
+    la_guardia_imperial:        ['villeros', 'funebreros', 'toreros', 'los_gallos', 'la_fiel', 'pirata_cordobes', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'los_borrachos_del_tablon', 'la_12', 'los_diablos_rojos'],
+    los_diablos_rojos: ['villeros', 'funebreros', 'toreros', 'los_gallos', 'la_fiel', 'pirata_cordobes', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'los_borrachos_del_tablon', 'la_12', 'la_guardia_imperial'],
+    pirata_cordobes:      ['toreros', 'funebreros', 'villeros', 'los_gallos', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12', 'la_fiel'],
+    la_fiel:      ['toreros', 'funebreros', 'villeros', 'los_gallos', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12', 'pirata_cordobes'],
+    los_guerreros:       ['toreros', 'funebreros', 'villeros', 'los_gallos', 'pirata_cordobes', 'la_fiel', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'la_12', 'los_borrachos_del_tablon', 'la_mas_popular'],
+    la_mas_popular:       ['toreros', 'funebreros', 'villeros', 'los_gallos', 'pirata_cordobes', 'la_fiel', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'la_12', 'los_borrachos_del_tablon', 'los_guerreros'],
+    toreros:       ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'villeros', 'los_gallos', 'los_borrachos_del_tablon', 'funebreros', 'la_12'],
+    funebreros:     ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'villeros', 'los_gallos', 'los_borrachos_del_tablon', 'toreros', 'la_12'],
+    villeros:     ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12', 'funebreros', 'los_gallos', 'toreros'],
+    los_gallos:         ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12', 'villeros', 'toreros', 'funebreros']
   };
-  const NOMBRES = { river: ['River', 'en el Monumental'], boca: ['Boca', 'en la Bombonera'], san_lorenzo: ['San Lorenzo', 'en el Nuevo Gasómetro'],
-    racing: ['Racing', 'en el Cilindro'], independiente: ['Independiente', 'en la Doble Visera'], belgrano: ['Belgrano', 'en el Gigante de Alberdi'],
-    talleres: ['Talleres', 'en barrio Jardín'], central: ['Rosario Central', 'en el Gigante de Arroyito'], newells: ["Newell's", 'en el Coloso del Parque'],
-    chicago: ['Nueva Chicago', 'en Mataderos'], chacarita: ['Chacarita', 'en San Martín'], laferrere: ['Laferrere', 'en Gregorio de Laferrere'], moron: ['Morón', 'en el Francisco Urbano'] };
-  const CLUB = (N && N.activo && N.activo.club) || 'river';
+  const NOMBRES = { los_borrachos_del_tablon: ['Los Borrachos del Tablón', 'en el Monumental'], la_12: ['La 12', 'en la Bombonera'], los_cuervos: ['Los Cuervos', 'en el Nuevo Gasómetro'],
+    la_guardia_imperial: ['La Guardia Imperial', 'en el Cilindro'], los_diablos_rojos: ['Los Diablos Rojos', 'en la Doble Visera'], pirata_cordobes: ['Pirata Cordobés', 'en el Gigante de Alberdi'],
+    la_fiel: ['La Fiel', 'en barrio Jardín'], los_guerreros: ['Los Guerreros', 'en el Gigante de Arroyito'], la_mas_popular: ["La Más Popular", 'en el Coloso del Parque'],
+    toreros: ['Toreros', 'en Mataderos'], funebreros: ['Funebreros', 'en San Martín'], villeros: ['Villeros', 'en La Matanza'], los_gallos: ['Los Gallos', 'en el Francisco Urbano'] };
+  const CLUB = (N && N.activo && N.activo.club) || 'los_borrachos_del_tablon';
   /* v197 — MODO HISTORIA EN DOS CATEGORÍAS. Cada barra enfrenta SOLO a las de su categoría (sin cruces, ni después de terminar).
      El orden dentro de la categoría es el de ORDENES (sin los de la otra categoría). Primera: 8 rivales · Ascenso: 3 rivales. */
-  const CATEGORIAS = { primera: ['river', 'boca', 'racing', 'independiente', 'san_lorenzo', 'belgrano', 'talleres', 'central', 'newells'],
-                       ascenso: ['moron', 'chicago', 'chacarita', 'laferrere'] };
+  const CATEGORIAS = { primera: ['los_borrachos_del_tablon', 'la_12', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos', 'pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular'],
+                       ascenso: ['los_gallos', 'toreros', 'funebreros', 'villeros'] };
   const categoriaDe = club => Object.keys(CATEGORIAS).find(c => CATEGORIAS[c].includes(club)) || null;
   const CATEGORIA = categoriaDe(CLUB);
   const DEST = N ? N.destinosDe(CLUB) : [];
-  // bloque = un rival. id = id del club rival (estable). Las campañas viejas de River usaban otros ids: ver migrar().
+  // bloque = un rival. id = id del club rival (estable). Las campañas viejas de Los Borrachos del Tablón usaban otros ids: ver migrar().
   const BLOQUES = (ORDENES[CLUB] || []).filter(club => club !== CLUB && categoriaDe(club) === CATEGORIA).map(club => {
     const d = DEST.find(x => x.club === club), nm = NOMBRES[club] || [club, ''];
     return { id: club, sede: club, rival: club, set: d ? d.set : null, nombre: nm[0], lugar: d ? d.lugar : nm[1], jugable: !!d };
   });
-  const ORDEN_RIVER = ORDENES.river;
-  /* v108 — GALPÓN DE TROFEOS DE GUERRA de River en DOS SALAS (TROFEOS_DE_GUERRA/ENTREGA_RIVER_DOS_SALAS_FINAL).
-     Estructura reutilizable por club (GALPONES[club]); por ahora solo River.
-     · Sala principal (01_sala_principal.png): Boca · Racing · Independiente · San Lorenzo. El fondo trae los trofeos dibujados:
+  const ORDEN_LOS_BORRACHOS_DEL_TABLON = ORDENES.los_borrachos_del_tablon;
+  /* v108 — GALPÓN DE TROFEOS DE GUERRA de Los Borrachos del Tablón en DOS SALAS (TROFEOS_DE_GUERRA/ENTREGA_LOS_BORRACHOS_DEL_TABLON_DOS_SALAS_FINAL).
+     Estructura reutilizable por club (GALPONES[club]); por ahora solo Los Borrachos del Tablón.
+     · Sala principal (01_sala_principal.png): La 12 · La Guardia Imperial · Los Diablos Rojos · Los Cuervos. El fondo trae los trofeos dibujados:
        se publica la sala VACÍA (vitrinas restauradas con la base vacía del galpón anterior, alineada y con el color igualado,
        sin tocar a los tres hinchas) + una CAPA por club recortada del original (trapos, bombos y redoblantes de ese club).
        Fondo vacío + las cuatro capas = la imagen original. Cada capa aparece solo con su bloque ganado.
-     · Sala derecha (02_sala_derecha.png, sin cambios): ocho vitrinas vacías. Belgrano y Talleres con sus banderas originales
+     · Sala derecha (02_sala_derecha.png, sin cambios): ocho vitrinas vacías. Pirata Cordobés y La Fiel con sus banderas originales
        (BANDERAS/<CLUB>/v1, Barrio Alberdi / Barrio Jardín más grandes). El resto todavía sin recursos (capa: null).
      · El referente elegido se dibuja aparte: sentado tomando mate en la silla vacía (capa propia) o parado observando en la otra sala.
      Coordenadas en el mundo 1672 × 941. */
   const SALAS = [
-    { id: 'principal', nombre: 'Sala principal', fondo: 'assets/galpon/river_sala1_william_v4.webp',   // v224: fondo de respaldo = escena acero (los tres referentes tienen la suya)
-      // v121: radio vieja sobre la mesa, al lado del termo (recortada de galpon_river_sala_principal_con_radio_v1, misma cámara). Decoración fija.
+    { id: 'principal', nombre: 'Sala principal', fondo: 'assets/galpon/los_borrachos_del_tablon_sala1_william_v4.webp',   // v224: fondo de respaldo = escena acero (los tres referentes tienen la suya)
+      // v121: radio vieja sobre la mesa, al lado del termo (recortada de galpon_los_borrachos_del_tablon_sala_principal_con_radio_v1, misma cámara). Decoración fija.
       radio: { src: null, parlante: { x: 66, y: 686, r: 16 } },   // v224: radio dibujada en las escenas acero
       referente: { pie: { x: 300, y: 905 }, alto: 460, mira: 1 } },               // de pie junto a la silla vacía (arranca y vuelve acá)
-    // v197: sala derecha con DEPÓSITO PROPIO abajo (TROFEOS_DE_GUERRA/PRIMERA_DEPOSITOS_PROPIOS_v1/RIVER). Original: river_sala2.webp (respaldo).
-    // v312 — sala TRASERA v3 (river_galpon_trasero_{sin,con}_trofeos_v3.png), compartida por Alan, William y Matute. Arriba, de izquierda a derecha:
-    // Belgrano, Talleres, Rosario Central y Newell's (cada uno se revela recortado del fondo completo cuando se vence a ese rival). El depósito de
-    // abajo (banderas y bombos de River) ya viene en el fondo y no cuenta como trofeo. Personas, mesas, fernet, mate y utilería: del dibujo.
-    { id: 'derecha', nombre: 'Sala derecha', fondo: 'assets/galpon/river_sala2_v3.webp', conRef: true, completo: 'assets/galpon/river_sala2_v3_completa.webp',
-      sectores: Object.fromEntries(Object.entries({ belgrano: [728, 262], talleres: [940, 262], central: [1150, 262], newells: [1378, 262] })
-        .map(([r, [x, y]]) => [r, { src: `assets/galpon/river_sala2_${r}_v3.webp`, x, y }])),
+    // v197: sala derecha con DEPÓSITO PROPIO abajo (TROFEOS_DE_GUERRA/PRIMERA_DEPOSITOS_PROPIOS_v1/LOS BORRACHOS DEL TABLÓN). Original: los_borrachos_del_tablon_sala2.webp (respaldo).
+    // v312 — sala TRASERA v3 (los_borrachos_del_tablon_galpon_trasero_{sin,con}_trofeos_v3.png), compartida por Alan, William y Matute. Arriba, de izquierda a derecha:
+    // Pirata Cordobés, La Fiel, Los Guerreros y La Más Popular (cada uno se revela recortado del fondo completo cuando se vence a ese rival). El depósito de
+    // abajo (banderas y bombos de Los Borrachos del Tablón) ya viene en el fondo y no cuenta como trofeo. Personas, mesas, fernet, mate y utilería: del dibujo.
+    { id: 'derecha', nombre: 'Sala derecha', fondo: 'assets/galpon/los_borrachos_del_tablon_sala2_v3.webp', conRef: true, completo: 'assets/galpon/los_borrachos_del_tablon_sala2_v3_completa.webp',
+      sectores: Object.fromEntries(Object.entries({ pirata_cordobes: [728, 262], la_fiel: [940, 262], los_guerreros: [1150, 262], la_mas_popular: [1378, 262] })
+        .map(([r, [x, y]]) => [r, { src: `assets/galpon/los_borrachos_del_tablon_sala2_${r}_v3.webp`, x, y }])),
       referente: { pie: { x: 680, y: 800 }, alto: 302, pose: 'quietoEspalda' } }  // primer plano libre, de espaldas mirando los trofeos
   ];
   const BOTON = { x: 1436, y: 855, w: 210, h: 53, k: 0.7 };   // v115: botones del galpón al 70 % (mismo borde derecho e inferior que antes)
@@ -85,27 +85,27 @@
                     volver: { x: 20, y: 863, w: 210, h: 53, k: 0.7, lineas: ['← VOLVER A LA', 'SALA PRINCIPAL'] },
                     nueva: { x: 1384, y: 14, w: 262, h: 42 } };
   const TROFEOS = {
-    boca:          { sala: 0, capa: null,          x: 238,  y: 262, banderas: ['b_copello', 'fiorito_centrado_sin_escudo', 'catan', 'villa_lugano'] },
-    racing:        { sala: 0, capa: null,        x: 560,  y: 262, banderas: ['villa_corina', 'dock_sud', 'berazategui', 'villa_lugano'] },
-    independiente: { sala: 0, capa: null, x: 895,  y: 262, banderas: ['avellaneda', 'dock_sud', 'quilmes', 'moreno', 'merlo', 'pineyro'] },
-    san_lorenzo:   { sala: 0, capa: null,   x: 1243, y: 262, banderas: ['boedo', 'almagro', 'bajo_flores', 'villa_lugano', 'barrio_rivadavia'] },
-    belgrano:      { sala: 1, capa: null,      x: 743,  y: 277, banderas: ['barrio_alberdi', 'villa_paez', 'barrio_san_martin', 'barrio_yofre', 'barrio_guinazu', 'villa_el_libertador', 'lejos_la_mas_popular'] },
-    talleres:      { sala: 1, capa: null,      x: 948,  y: 277, banderas: ['barrio_jardin', 'las_violetas', 'barrio_jose_ignacio_diaz', 'villa_el_libertador', 'barrio_guemes', 'villa_boedo', 'villa_revol'] },
-    // v133 — River como rival de las DEMÁS barras (BANDERAS/RIVER/v1: 13 barrios). River no tiene vitrina en su propio galpón (nunca es su rival).
-    river:     { sala: -1, capa: null, banderas: ['nunez', 'belgrano', 'constitucion', 'palermo', 'ramos_mejia', 'beccar', 'moreno', 'merlo', 'villa_caraza', 'solano', 'budge', 'ciudadela', 'almagro'] },
-    // Vitrinas ya dibujadas en la sala derecha, sin banderas originales todavía (y hoy no son destinos de River): TODO(arte)
-    central:   { sala: 1, capa: null, x: 1160, y: 271, banderas: ['los_guerreros', 'arroyito', 'barrio_tablada', 'empalme_graneros'] },   // v142 (BANDERAS/ROSARIO_CENTRAL/ENTREGA_4_BANDERAS_v2; Cristalería descartada)
-    newells:   { sala: 1, capa: null, x: 1381, y: 268, banderas: ['villa_la_lata', 'fonavi', 'las_flores', 'saladillo', 'la_tablada', 'larrea', 'villa_la_ceramica', 'villa_gobernador_galvez'] },   // v143 (BANDERAS/NEWELLS/v1)
-    chicago:   { sala: 1, capa: null, x: 743, y: 461, banderas: ['ciudad_oculta', 'los_perales', 'las_antenas', 'mataderos', 'la_tablada', 'la_pireli', 'villa_madero'] },   // v140 (BANDERAS/CHICAGO/v1, Ciudad Oculta y Los Perales principales)
-    chacarita: { sala: 1, capa: null, x: 948, y: 461, banderas: ['la_famosa_banda_de_san_martin', 'villa_maipu', 'barrio_libertador', 'loyola', 'jose_leon_suarez', 'villa_la_carcova', 'billinghurst', 'villa_martelli'] },   // v139 (BANDERAS/CHACARITA/v1, La Famosa Banda de San Martín principal)
-    laferrere: { sala: 1, capa: null, x: 1160, y: 461, banderas: ['la_79', 'la_familia_villera', 'ruta_21', 'san_pedro', 'la_palangana', 'altos_de_laferrere'] },   // v138 (BANDERAS/LAFERRERE/v1, La 79 principal)
-    moron:     { sala: 1, capa: null, x: 1381, y: 461, banderas: ['los_borrachos_de_moron', 'barrio_santa_laura', 'villa_san_jose', 'barrio_texalar', 'haedo', 'castelar', 'barrios_blanco', 'san_francisco'] }   // v141 (BANDERAS/MORON/v1, Los Borrachos de Morón principal)
+    la_12:          { sala: 0, capa: null,          x: 238,  y: 262, banderas: ['b_copello', 'fiorito_centrado_sin_escudo', 'catan', 'villa_lugano'] },
+    la_guardia_imperial:        { sala: 0, capa: null,        x: 560,  y: 262, banderas: ['villa_corina', 'dock_sud', 'berazategui', 'villa_lugano'] },
+    los_diablos_rojos: { sala: 0, capa: null, x: 895,  y: 262, banderas: ['avellaneda', 'dock_sud', 'quilmes', 'moreno', 'merlo', 'pineyro'] },
+    los_cuervos:   { sala: 0, capa: null,   x: 1243, y: 262, banderas: ['boedo', 'almagro', 'bajo_flores', 'villa_lugano', 'barrio_rivadavia'] },
+    pirata_cordobes:      { sala: 1, capa: null,      x: 743,  y: 277, banderas: ['barrio_alberdi', 'villa_paez', 'barrio_san_martin', 'barrio_yofre', 'barrio_guinazu', 'villa_el_libertador', 'lejos_la_mas_popular'] },
+    la_fiel:      { sala: 1, capa: null,      x: 948,  y: 277, banderas: ['barrio_jardin', 'las_violetas', 'barrio_jose_ignacio_diaz', 'villa_el_libertador', 'barrio_guemes', 'villa_boedo', 'villa_revol'] },
+    // v133 — Los Borrachos del Tablón como rival de las DEMÁS barras (BANDERAS/LOS BORRACHOS DEL TABLÓN/v1: 13 barrios). Los Borrachos del Tablón no tiene vitrina en su propio galpón (nunca es su rival).
+    los_borrachos_del_tablon:     { sala: -1, capa: null, banderas: ['nunez', 'pirata_cordobes', 'constitucion', 'palermo', 'ramos_mejia', 'beccar', 'moreno', 'merlo', 'villa_caraza', 'solano', 'budge', 'ciudadela', 'almagro'] },
+    // Vitrinas ya dibujadas en la sala derecha, sin banderas originales todavía (y hoy no son destinos de Los Borrachos del Tablón): TODO(arte)
+    los_guerreros:   { sala: 1, capa: null, x: 1160, y: 271, banderas: ['los_guerreros', 'arroyito', 'barrio_tablada', 'empalme_graneros'] },   // v142 (BANDERAS/LOS_GUERREROS/ENTREGA_4_BANDERAS_v2; Cristalería descartada)
+    la_mas_popular:   { sala: 1, capa: null, x: 1381, y: 268, banderas: ['villa_la_lata', 'fonavi', 'las_flores', 'saladillo', 'la_tablada', 'larrea', 'villa_la_ceramica', 'villa_gobernador_galvez'] },   // v143 (BANDERAS/LA MÁS POPULAR/v1)
+    toreros:   { sala: 1, capa: null, x: 743, y: 461, banderas: ['ciudad_oculta', 'los_perales', 'las_antenas', 'mataderos', 'la_tablada', 'la_pireli', 'villa_madero'] },   // v140 (BANDERAS/TOREROS/v1, Ciudad Oculta y Los Perales principales)
+    funebreros: { sala: 1, capa: null, x: 948, y: 461, banderas: ['la_famosa_banda_de_san_martin', 'villa_maipu', 'barrio_libertador', 'loyola', 'jose_leon_suarez', 'villa_la_carcova', 'billinghurst', 'villa_martelli'] },   // v139 (BANDERAS/FUNEBREROS/v1, La Famosa Banda de San Martín principal)
+    villeros: { sala: 1, capa: null, x: 1160, y: 461, banderas: ['la_79', 'la_familia_villera', 'ruta_21', 'san_pedro', 'la_palangana', 'altos_de_villeros'] },   // v138 (BANDERAS/VILLEROS/v1, La 79 principal)
+    los_gallos:     { sala: 1, capa: null, x: 1381, y: 461, banderas: ['los_borrachos_de_los_gallos', 'barrio_santa_laura', 'villa_san_jose', 'barrio_texalar', 'haedo', 'castelar', 'barrios_blanco', 'san_francisco'] }   // v141 (BANDERAS/LOS GALLOS/v1, Los Gallos principal)
   };
   // Desbloqueo por pantalla: preparado pero APAGADO (hoy se gana el lote entero del rival al completar su bloque).
   const DESBLOQUEO_POR_PANTALLA = null;
   // Referente sentado tomando mate en la silla vacía de la sala principal (capas transparentes de sus imágenes del galpón;
   // la silla del fondo nuevo coincide con la del galpón anterior). William: recortado de su galpón anterior (v108).
-  const MATE = {};   // v224: River — William, Alan y Matute ya vienen sentados en sus escenas acero (capas de mate borradas)
+  const MATE = {};   // v224: Los Borrachos del Tablón — William, Alan y Matute ya vienen sentados en sus escenas acero (capas de mate borradas)
   /* v111 — POSE DE DESCANSO de la sala derecha: PARADO, quieto, BRAZOS CRUZADOS sobre el pecho, DE PERFIL mirando a la DERECHA
      (hacia los exhibidores), cara de costado, pies naturales, sin postura de combate. Una imagen propia de cada referente (su cara,
      cuerpo y ropa). NO se sustituye por caminar, guardia, brazos caídos ni vista de espaldas: sin esa imagen el referente se queda
@@ -116,18 +116,18 @@
     alan:    { src: null, falta: 'animaciones_nuevas/alan/alan_brazos_cruzados_perfil_derecha.png' },
     matute:  { src: null, falta: 'animaciones_nuevas/matute/matute_brazos_cruzados_perfil_derecha.png' }
   };
-  /* v144 — GALPONES DOBLES de BOCA, SAN LORENZO, INDEPENDIENTE y RACING (TROFEOS_DE_GUERRA/<CLUB>: BOCA/ENTREGA_v3, SAN_LORENZO/ENTREGA_v2,
-     INDEPENDIENTE/v1, RACING/v1 → 01_sala_principal_vacia / 02_sala_derecha_vacia). Fondos sin trofeos rivales; los propios del club ya están dibujados.
+  /* v144 — GALPONES DOBLES de LA 12, LOS CUERVOS, LOS DIABLOS ROJOS y LA GUARDIA IMPERIAL (TROFEOS_DE_GUERRA/<CLUB>: LA 12/ENTREGA_v3, LOS_CUERVOS/ENTREGA_v2,
+     LOS DIABLOS ROJOS/v1, LA GUARDIA IMPERIAL/v1 → 01_sala_principal_vacia / 02_sala_derecha_vacia). Fondos sin trofeos rivales; los propios del club ya están dibujados.
      Capas por rival (assets/galpon/<club>/<rival>.webp, en un atlas por galpón): las BANDERAS originales del rival (BANDERAS/<RIVAL>), montadas en
-     la malla de SU vitrina (rects medidos en cada fondo, no copiados del galpón de River). Sala principal: los 4 rivales grandes que rotula cada fondo;
-     sala 2: Belgrano, Talleres, Central, Newell's (arriba) y Chicago, Chacarita, Laferrere, Morón (abajo). Bombos/redoblantes rivales: TODO(arte) —
+     la malla de SU vitrina (rects medidos en cada fondo, no copiados del galpón de Los Borrachos del Tablón). Sala principal: los 4 rivales grandes que rotula cada fondo;
+     sala 2: Pirata Cordobés, La Fiel, Los Guerreros, La Más Popular (arriba) y Toreros, Funebreros, Villeros, Los Gallos (abajo). Bombos/redoblantes rivales: TODO(arte) —
      no hay capas transparentes de instrumentos. ocluye = hinchas parados delante de las vitrinas de la sala 2 (recortados del mismo fondo).
      La radio ya está dibujada en cada sala principal: el latido del parlante usa el propio fondo (radio.src = null). */
   const TROFEOS_DE = club => Object.fromEntries(Object.entries(GALPON_CONF[club].trofeos).map(([r, t]) => [r, { ...t, capa: `assets/galpon/${club}/${r}.webp`, banderas: (TROFEOS[r] || {}).banderas || [] }]));
-  const GALPON_CONF = {"boca":{"trofeos":{"river":{"sala":0,"x":289,"y":261},"racing":{"sala":0,"x":605,"y":261},"independiente":{"sala":0,"x":935,"y":263},"san_lorenzo":{"sala":0,"x":1259,"y":262},"belgrano":{"sala":1,"x":732,"y":262},"talleres":{"sala":1,"x":946,"y":270},"central":{"sala":1,"x":1156,"y":267},"newells":{"sala":1,"x":1379,"y":262},"chicago":{"sala":1,"x":733,"y":460},"chacarita":{"sala":1,"x":946,"y":459},"laferrere":{"sala":1,"x":1156,"y":459},"moron":{"sala":1,"x":1379,"y":459}},"ocluye":{"x":1420,"y":486}},"san_lorenzo":{"trofeos":{"river":{"sala":0,"x":328,"y":263},"boca":{"sala":0,"x":642,"y":264},"racing":{"sala":0,"x":951,"y":263},"independiente":{"sala":0,"x":1266,"y":263},"belgrano":{"sala":1,"x":651,"y":238},"talleres":{"sala":1,"x":897,"y":238},"central":{"sala":1,"x":1137,"y":238},"newells":{"sala":1,"x":1383,"y":237},"chicago":{"sala":1,"x":651,"y":436},"chacarita":{"sala":1,"x":891,"y":437},"laferrere":{"sala":1,"x":1130,"y":436},"moron":{"sala":1,"x":1383,"y":436}},"ocluye":{"x":1480,"y":474}},"independiente":{"trofeos":{"river":{"sala":0,"x":330,"y":265},"boca":{"sala":0,"x":641,"y":265},"racing":{"sala":0,"x":949,"y":266},"san_lorenzo":{"sala":0,"x":1273,"y":265},"belgrano":{"sala":1,"x":618,"y":276},"talleres":{"sala":1,"x":862,"y":275},"central":{"sala":1,"x":1107,"y":275},"newells":{"sala":1,"x":1351,"y":275},"chicago":{"sala":1,"x":618,"y":473},"chacarita":{"sala":1,"x":863,"y":473},"laferrere":{"sala":1,"x":1108,"y":473},"moron":{"sala":1,"x":1352,"y":473}},"ocluye":{"x":560,"y":497}},"racing":{"trofeos":{"river":{"sala":0,"x":330,"y":266},"boca":{"sala":0,"x":642,"y":266},"independiente":{"sala":0,"x":949,"y":266},"san_lorenzo":{"sala":0,"x":1274,"y":266},"belgrano":{"sala":1,"x":789,"y":299},"talleres":{"sala":1,"x":977,"y":299},"central":{"sala":1,"x":1169,"y":299},"newells":{"sala":1,"x":1368,"y":299},"chicago":{"sala":1,"x":789,"y":474},"chacarita":{"sala":1,"x":977,"y":474},"laferrere":{"sala":1,"x":1169,"y":474},"moron":{"sala":1,"x":1368,"y":474}},"ocluye":{"x":1488,"y":464}}};
+  const GALPON_CONF = {"la_12":{"trofeos":{"los_borrachos_del_tablon":{"sala":0,"x":289,"y":261},"la_guardia_imperial":{"sala":0,"x":605,"y":261},"los_diablos_rojos":{"sala":0,"x":935,"y":263},"los_cuervos":{"sala":0,"x":1259,"y":262},"pirata_cordobes":{"sala":1,"x":732,"y":262},"la_fiel":{"sala":1,"x":946,"y":270},"los_guerreros":{"sala":1,"x":1156,"y":267},"la_mas_popular":{"sala":1,"x":1379,"y":262},"toreros":{"sala":1,"x":733,"y":460},"funebreros":{"sala":1,"x":946,"y":459},"villeros":{"sala":1,"x":1156,"y":459},"los_gallos":{"sala":1,"x":1379,"y":459}},"ocluye":{"x":1420,"y":486}},"los_cuervos":{"trofeos":{"los_borrachos_del_tablon":{"sala":0,"x":328,"y":263},"la_12":{"sala":0,"x":642,"y":264},"la_guardia_imperial":{"sala":0,"x":951,"y":263},"los_diablos_rojos":{"sala":0,"x":1266,"y":263},"pirata_cordobes":{"sala":1,"x":651,"y":238},"la_fiel":{"sala":1,"x":897,"y":238},"los_guerreros":{"sala":1,"x":1137,"y":238},"la_mas_popular":{"sala":1,"x":1383,"y":237},"toreros":{"sala":1,"x":651,"y":436},"funebreros":{"sala":1,"x":891,"y":437},"villeros":{"sala":1,"x":1130,"y":436},"los_gallos":{"sala":1,"x":1383,"y":436}},"ocluye":{"x":1480,"y":474}},"los_diablos_rojos":{"trofeos":{"los_borrachos_del_tablon":{"sala":0,"x":330,"y":265},"la_12":{"sala":0,"x":641,"y":265},"la_guardia_imperial":{"sala":0,"x":949,"y":266},"los_cuervos":{"sala":0,"x":1273,"y":265},"pirata_cordobes":{"sala":1,"x":618,"y":276},"la_fiel":{"sala":1,"x":862,"y":275},"los_guerreros":{"sala":1,"x":1107,"y":275},"la_mas_popular":{"sala":1,"x":1351,"y":275},"toreros":{"sala":1,"x":618,"y":473},"funebreros":{"sala":1,"x":863,"y":473},"villeros":{"sala":1,"x":1108,"y":473},"los_gallos":{"sala":1,"x":1352,"y":473}},"ocluye":{"x":560,"y":497}},"la_guardia_imperial":{"trofeos":{"los_borrachos_del_tablon":{"sala":0,"x":330,"y":266},"la_12":{"sala":0,"x":642,"y":266},"los_diablos_rojos":{"sala":0,"x":949,"y":266},"los_cuervos":{"sala":0,"x":1274,"y":266},"pirata_cordobes":{"sala":1,"x":789,"y":299},"la_fiel":{"sala":1,"x":977,"y":299},"los_guerreros":{"sala":1,"x":1169,"y":299},"la_mas_popular":{"sala":1,"x":1368,"y":299},"toreros":{"sala":1,"x":789,"y":474},"funebreros":{"sala":1,"x":977,"y":474},"villeros":{"sala":1,"x":1169,"y":474},"los_gallos":{"sala":1,"x":1368,"y":474}},"ocluye":{"x":1488,"y":464}}};
   // v157 — capa de PRIMER PLANO por sala: todas las personas del fondo que quedan delante de los compartimentos (silueta completa,
   // recortada del mismo fondo): se dibuja SIEMPRE después de los trofeos.
-  const OCLUYE = {"boca": [{"x": 643, "y": 574}, {"x": 27, "y": 428}], "san_lorenzo": [{"x": 968, "y": 562}, {"x": 0, "y": 378}], "independiente": [{"x": 755, "y": 600}, {"x": 12, "y": 496}], "racing": [{"x": 793, "y": 596}, {"x": 20, "y": 464}]};
+  const OCLUYE = {"la_12": [{"x": 643, "y": 574}, {"x": 27, "y": 428}], "los_cuervos": [{"x": 968, "y": 562}, {"x": 0, "y": 378}], "los_diablos_rojos": [{"x": 755, "y": 600}, {"x": 12, "y": 496}], "la_guardia_imperial": [{"x": 793, "y": 596}, {"x": 20, "y": 464}]};
   const SALAS_DE = (club, parlante) => [
     { id: 'principal', nombre: 'Sala principal', fondo: `assets/galpon/${club}/sala1.webp`, ocluye: { src: `assets/galpon/${club}/ocluye1.webp`, ...OCLUYE[club][0] }, radio: { src: null, parlante: { x: parlante[0], y: parlante[1], r: 16 } },
       referente: { pie: { x: 530, y: 900 }, alto: 410, mira: 1 } },   // parado junto a la silla libre (izquierda), mirando hacia la mesa
@@ -137,59 +137,59 @@
       referente: { pie: { x: 680, y: 820 }, alto: 300 } }
   ];
   // v145 — referentes SENTADOS TOMANDO MATE en la silla de la izquierda (TROFEOS_DE_GUERRA/<CLUB>/MATE/*.png, recortados solo en la zona de la silla)
-  const MATES_CLUBES = {"boca":{"cdp":{"src":"assets/galpon/boca/mate_cdp.webp","x":182,"y":572},"abuelo":{"src":"assets/galpon/boca/mate_abuelo.webp","x":173,"y":566},"manzanita":{"src":"assets/galpon/boca/mate_manzanita.webp","x":170,"y":568},"corea":{"src":"assets/galpon/boca/mate_corea.webp","x":173,"y":564}},"san_lorenzo":{"el_chivo":{"src":"assets/galpon/san_lorenzo/mate_el_chivo.webp","x":144,"y":534},"gallego_emilio_san_lorenzo":{"src":"assets/galpon/san_lorenzo/mate_gallego_emilio_san_lorenzo.webp","x":147,"y":529}},"independiente":{"el_gallego":{"src":"assets/galpon/independiente/mate_el_gallego.webp","x":146,"y":542}},"racing":{"cacho":{"src":"assets/galpon/racing/mate_cacho.webp","x":144,"y":540},"el_armenio":{"src":"assets/galpon/racing/mate_el_armenio.webp","x":179,"y":527}}};
-  const GALPONES = { river: { salas: SALAS, trofeos: TROFEOS, mate: MATE, reposo: REPOSO, botones: BOTONES } };
-  /* v311 — RIVER, sala delantera v4 (river_galpon_v4: <ref>_river_galpon_{sin,con}_trofeos_v4.png, 1672 × 941) para ALAN, WILLIAM y MATUTE.
+  const MATES_CLUBES = {"la_12":{"cdp":{"src":"assets/galpon/la_12/mate_cdp.webp","x":182,"y":572},"abuelo":{"src":"assets/galpon/la_12/mate_abuelo.webp","x":173,"y":566},"manzanita":{"src":"assets/galpon/la_12/mate_manzanita.webp","x":170,"y":568},"corea":{"src":"assets/galpon/la_12/mate_corea.webp","x":173,"y":564}},"los_cuervos":{"el_chivo":{"src":"assets/galpon/los_cuervos/mate_el_chivo.webp","x":144,"y":534},"gallego_emilio_los_cuervos":{"src":"assets/galpon/los_cuervos/mate_gallego_emilio_los_cuervos.webp","x":147,"y":529}},"los_diablos_rojos":{"el_gallego":{"src":"assets/galpon/los_diablos_rojos/mate_el_gallego.webp","x":146,"y":542}},"la_guardia_imperial":{"cacho":{"src":"assets/galpon/la_guardia_imperial/mate_cacho.webp","x":144,"y":540},"el_armenio":{"src":"assets/galpon/la_guardia_imperial/mate_el_armenio.webp","x":179,"y":527}}};
+  const GALPONES = { los_borrachos_del_tablon: { salas: SALAS, trofeos: TROFEOS, mate: MATE, reposo: REPOSO, botones: BOTONES } };
+  /* v311 — LOS BORRACHOS DEL TABLÓN, sala delantera v4 (los_borrachos_del_tablon_galpon_v4: <ref>_los_borrachos_del_tablon_galpon_{sin,con}_trofeos_v4.png, 1672 × 941) para ALAN, WILLIAM y MATUTE.
      Cada fondo ya trae al referente SENTADO tomando mate a la izquierda, la radio, el termo, los tres de la mesa y la utilería (cuchillos, cadena,
      bates): conRef = sin sprite de pie, sin capa de mate y sin capas de trofeos viejas. Sin trofeos → fondo sin trofeos; los cuatro → fondo completo
      tal cual; parcial → fondo sin trofeos + el sector de cada vitrina ganada recortado del completo (personas y muebles de adelante transparentes). */
   SALAS[0].porRef = Object.fromEntries(['alan', 'william', 'matute'].map(rid => [rid, { conRef: true,
-    fondo: `assets/galpon/river_sala1_${rid}_v4.webp`, completo: `assets/galpon/river_sala1_${rid}_v4_completa.webp`,
+    fondo: `assets/galpon/los_borrachos_del_tablon_sala1_${rid}_v4.webp`, completo: `assets/galpon/los_borrachos_del_tablon_sala1_${rid}_v4_completa.webp`,
     radio: { src: null, parlante: { x: 73, y: 692, r: 15 } },
-    sectores: Object.fromEntries(Object.entries({ boca: [228, 240], racing: [552, 240], independiente: [888, 240], san_lorenzo: [1238, 240] })
-      .map(([r, [x, y]]) => [r, { src: `assets/galpon/river_trofeo1_${rid}_${r}_v4.webp`, x, y }])) }]));
-  GALPONES.boca = { salas: SALAS_DE('boca', [75, 703]), trofeos: TROFEOS_DE('boca'), mate: MATES_CLUBES.boca, reposo: {}, botones: BOTONES, descanso: true };   // v144
-  GALPONES.san_lorenzo = { salas: SALAS_DE('san_lorenzo', [81, 703]), trofeos: TROFEOS_DE('san_lorenzo'), mate: MATES_CLUBES.san_lorenzo, reposo: {}, botones: BOTONES, descanso: true };   // v144
-  GALPONES.independiente = { salas: SALAS_DE('independiente', [74, 705]), trofeos: TROFEOS_DE('independiente'), mate: MATES_CLUBES.independiente, reposo: {}, botones: BOTONES, descanso: true };   // v144
-  GALPONES.racing = { salas: SALAS_DE('racing', [76, 706]), trofeos: TROFEOS_DE('racing'), mate: MATES_CLUBES.racing, reposo: {}, botones: BOTONES, descanso: true };   // v144
+    sectores: Object.fromEntries(Object.entries({ la_12: [228, 240], la_guardia_imperial: [552, 240], los_diablos_rojos: [888, 240], los_cuervos: [1238, 240] })
+      .map(([r, [x, y]]) => [r, { src: `assets/galpon/los_borrachos_del_tablon_trofeo1_${rid}_${r}_v4.webp`, x, y }])) }]));
+  GALPONES.la_12 = { salas: SALAS_DE('la_12', [75, 703]), trofeos: TROFEOS_DE('la_12'), mate: MATES_CLUBES.la_12, reposo: {}, botones: BOTONES, descanso: true };   // v144
+  GALPONES.los_cuervos = { salas: SALAS_DE('los_cuervos', [81, 703]), trofeos: TROFEOS_DE('los_cuervos'), mate: MATES_CLUBES.los_cuervos, reposo: {}, botones: BOTONES, descanso: true };   // v144
+  GALPONES.los_diablos_rojos = { salas: SALAS_DE('los_diablos_rojos', [74, 705]), trofeos: TROFEOS_DE('los_diablos_rojos'), mate: MATES_CLUBES.los_diablos_rojos, reposo: {}, botones: BOTONES, descanso: true };   // v144
+  GALPONES.la_guardia_imperial = { salas: SALAS_DE('la_guardia_imperial', [76, 706]), trofeos: TROFEOS_DE('la_guardia_imperial'), mate: MATES_CLUBES.la_guardia_imperial, reposo: {}, botones: BOTONES, descanso: true };   // v144
   /* v151 — TROFEOS DE GUERRA REDISTRIBUIDOS (generado por t151/build151.py + datos151.py). Cada trapo es una imagen propia recortada a su
      diseño real (sin márgenes transparentes) y con el tono del galpón; el motor los ubica en la malla de cada exhibidor (disponer()).
      ARTE_TROFEOS.trapos[club] = { p: cuántos son principales, t: [[ancho, alto], …] } en el orden aprobado de BANDERAS/<CLUB>.
      ARTE_TROFEOS.inst[club] = [[tipo b=bombo · r=redoblante, ancho, alto], …]: SOLO los clubes con instrumentos recortables completos.
      PANELES[galpón].p[rival] = [sala, x, y, ancho, alto] = interior de la malla · estante = [techo, piso] del estante del medio (sala principal). */
-  const ARTE_TROFEOS = {"trapos":{"river":{"p":1,"t":[[820,322],[440,161],[440,164],[440,169],[440,170],[440,167],[440,167],[440,158],[440,172],[440,158],[440,158],[440,152],[440,169]]},"boca":{"p":1,"t":[[820,260],[440,173],[440,119],[440,166]]},"racing":{"p":1,"t":[[820,240],[440,107],[440,122],[440,175]]},"independiente":{"p":1,"t":[[820,247],[440,176],[440,124],[440,174],[440,108],[440,142]]},"san_lorenzo":{"p":1,"t":[[820,273],[440,125],[440,197],[440,124],[440,153]]},"belgrano":{"p":1,"t":[[820,214],[440,181],[440,119],[440,284],[440,199],[232,300],[440,64]]},"talleres":{"p":1,"t":[[820,208],[440,208],[440,117],[440,175],[276,300],[440,128],[440,275]]},"central":{"p":1,"t":[[820,235],[440,171],[440,236],[440,232]]},"newells":{"p":1,"t":[[679,330],[440,146],[440,190],[440,173],[440,239],[440,177],[440,234],[440,166]]},"chicago":{"p":2,"t":[[820,238],[820,265],[440,190],[440,140],[308,300],[440,185],[440,211]]},"chacarita":{"p":1,"t":[[820,258],[440,219],[440,180],[440,139],[440,216],[317,300],[440,105],[440,213]]},"laferrere":{"p":1,"t":[[820,252],[440,171],[440,173],[299,300],[440,124],[440,199]]},"moron":{"p":1,"t":[[820,266],[440,166],[440,198],[440,219],[440,149],[440,192],[440,213],[440,217]]}},"inst":{"boca":[["b",184,194],["b",180,202],["b",198,200],["b",188,200],["r",126,76],["r",126,70],["r",134,80]],"san_lorenzo":[["b",182,196],["b",200,202],["b",158,214],["b",148,210],["b",196,206],["r",128,84],["r",128,88],["r",128,88]]}};
-  const PANELES = {"boca":{"p":{"river":[0,289,261,302,218],"racing":[0,605,261,310,218],"independiente":[0,935,263,302,216],"san_lorenzo":[0,1259,262,332,216],"belgrano":[1,732,262,198,118],"talleres":[1,946,270,194,111],"central":[1,1156,267,208,113],"newells":[1,1379,262,205,117],"chicago":[1,733,460,197,112],"chacarita":[1,946,459,194,113],"laferrere":[1,1156,459,208,113],"moron":[1,1379,459,205,113]},"estante":[486,548]},"san_lorenzo":{"p":{"river":[0,328,263,293,216],"boca":[0,642,264,289,214],"racing":[0,951,263,301,215],"independiente":[0,1266,263,324,215],"belgrano":[1,651,238,228,107],"talleres":[1,897,238,222,107],"central":[1,1137,238,228,107],"newells":[1,1383,237,233,110],"chicago":[1,651,436,228,109],"chacarita":[1,891,437,228,108],"laferrere":[1,1130,436,236,109],"moron":[1,1383,436,233,109]},"estante":[486,547]},"independiente":{"p":{"river":[0,330,265,285,214],"boca":[0,641,265,283,214],"racing":[0,949,266,297,213],"san_lorenzo":[0,1273,265,311,213],"belgrano":[1,618,276,222,115],"talleres":[1,862,275,224,115],"central":[1,1107,275,223,115],"newells":[1,1351,275,231,115],"chicago":[1,618,473,223,88],"chacarita":[1,863,473,224,88],"laferrere":[1,1108,473,222,88],"moron":[1,1352,473,231,88]},"estante":[486,547]},"racing":{"p":{"river":[0,330,266,285,212],"boca":[0,642,266,281,213],"independiente":[0,949,266,297,212],"san_lorenzo":[0,1274,266,310,212],"belgrano":[1,789,299,174,112],"talleres":[1,977,299,175,112],"central":[1,1169,299,184,113],"newells":[1,1368,299,162,113],"chicago":[1,789,474,174,111],"chacarita":[1,977,474,175,111],"laferrere":[1,1169,474,183,111],"moron":[1,1368,474,151,112]},"estante":[486,549]},"river":{"p":{"belgrano":[1,745,281,181,99],"talleres":[1,950,281,188,99],"central":[1,1162,281,199,99],"newells":[1,1384,281,200,99],"chicago":[1,745,466,181,106],"chacarita":[1,950,466,188,106],"laferrere":[1,1162,466,199,106],"moron":[1,1384,466,200,106]},"estante":null}};
+  const ARTE_TROFEOS = {"trapos":{"los_borrachos_del_tablon":{"p":1,"t":[[820,322],[440,161],[440,164],[440,169],[440,170],[440,167],[440,167],[440,158],[440,172],[440,158],[440,158],[440,152],[440,169]]},"la_12":{"p":1,"t":[[820,260],[440,173],[440,119],[440,166]]},"la_guardia_imperial":{"p":1,"t":[[820,240],[440,107],[440,122],[440,175]]},"los_diablos_rojos":{"p":1,"t":[[820,247],[440,176],[440,124],[440,174],[440,108],[440,142]]},"los_cuervos":{"p":1,"t":[[820,273],[440,125],[440,197],[440,124],[440,153]]},"pirata_cordobes":{"p":1,"t":[[820,214],[440,181],[440,119],[440,284],[440,199],[232,300],[440,64]]},"la_fiel":{"p":1,"t":[[820,208],[440,208],[440,117],[440,175],[276,300],[440,128],[440,275]]},"los_guerreros":{"p":1,"t":[[820,235],[440,171],[440,236],[440,232]]},"la_mas_popular":{"p":1,"t":[[679,330],[440,146],[440,190],[440,173],[440,239],[440,177],[440,234],[440,166]]},"toreros":{"p":2,"t":[[820,238],[820,265],[440,190],[440,140],[308,300],[440,185],[440,211]]},"funebreros":{"p":1,"t":[[820,258],[440,219],[440,180],[440,139],[440,216],[317,300],[440,105],[440,213]]},"villeros":{"p":1,"t":[[820,252],[440,171],[440,173],[299,300],[440,124],[440,199]]},"los_gallos":{"p":1,"t":[[820,266],[440,166],[440,198],[440,219],[440,149],[440,192],[440,213],[440,217]]}},"inst":{"la_12":[["b",184,194],["b",180,202],["b",198,200],["b",188,200],["r",126,76],["r",126,70],["r",134,80]],"los_cuervos":[["b",182,196],["b",200,202],["b",158,214],["b",148,210],["b",196,206],["r",128,84],["r",128,88],["r",128,88]]}};
+  const PANELES = {"la_12":{"p":{"los_borrachos_del_tablon":[0,289,261,302,218],"la_guardia_imperial":[0,605,261,310,218],"los_diablos_rojos":[0,935,263,302,216],"los_cuervos":[0,1259,262,332,216],"pirata_cordobes":[1,732,262,198,118],"la_fiel":[1,946,270,194,111],"los_guerreros":[1,1156,267,208,113],"la_mas_popular":[1,1379,262,205,117],"toreros":[1,733,460,197,112],"funebreros":[1,946,459,194,113],"villeros":[1,1156,459,208,113],"los_gallos":[1,1379,459,205,113]},"estante":[486,548]},"los_cuervos":{"p":{"los_borrachos_del_tablon":[0,328,263,293,216],"la_12":[0,642,264,289,214],"la_guardia_imperial":[0,951,263,301,215],"los_diablos_rojos":[0,1266,263,324,215],"pirata_cordobes":[1,651,238,228,107],"la_fiel":[1,897,238,222,107],"los_guerreros":[1,1137,238,228,107],"la_mas_popular":[1,1383,237,233,110],"toreros":[1,651,436,228,109],"funebreros":[1,891,437,228,108],"villeros":[1,1130,436,236,109],"los_gallos":[1,1383,436,233,109]},"estante":[486,547]},"los_diablos_rojos":{"p":{"los_borrachos_del_tablon":[0,330,265,285,214],"la_12":[0,641,265,283,214],"la_guardia_imperial":[0,949,266,297,213],"los_cuervos":[0,1273,265,311,213],"pirata_cordobes":[1,618,276,222,115],"la_fiel":[1,862,275,224,115],"los_guerreros":[1,1107,275,223,115],"la_mas_popular":[1,1351,275,231,115],"toreros":[1,618,473,223,88],"funebreros":[1,863,473,224,88],"villeros":[1,1108,473,222,88],"los_gallos":[1,1352,473,231,88]},"estante":[486,547]},"la_guardia_imperial":{"p":{"los_borrachos_del_tablon":[0,330,266,285,212],"la_12":[0,642,266,281,213],"los_diablos_rojos":[0,949,266,297,212],"los_cuervos":[0,1274,266,310,212],"pirata_cordobes":[1,789,299,174,112],"la_fiel":[1,977,299,175,112],"los_guerreros":[1,1169,299,184,113],"la_mas_popular":[1,1368,299,162,113],"toreros":[1,789,474,174,111],"funebreros":[1,977,474,175,111],"villeros":[1,1169,474,183,111],"los_gallos":[1,1368,474,151,112]},"estante":[486,549]},"los_borrachos_del_tablon":{"p":{"pirata_cordobes":[1,745,281,181,99],"la_fiel":[1,950,281,188,99],"los_guerreros":[1,1162,281,199,99],"la_mas_popular":[1,1384,281,200,99],"toreros":[1,745,466,181,106],"funebreros":[1,950,466,188,106],"villeros":[1,1162,466,199,106],"los_gallos":[1,1384,466,200,106]},"estante":null}};
   // v155 — instrumentos de los demás clubes. 'g' = GRUPO (bombos + redoblantes juntos, recortados de la referencia
-  // galpon_river_sala_derecha_trofeos_completos_v1 con autorización de Darío); b/r sueltos de Racing, Independiente y River = recortes de
-  // los instrumentos PROPIOS dibujados en sus galpones (sala derecha). Laferrere: solo un par de redoblantes (su bombo está tapado).
-  Object.assign(ARTE_TROFEOS.inst, {"belgrano":[["g",183,64]],"talleres":[["g",182,62]],"central":[["g",200,61]],"newells":[["g",199,63]],"chicago":[["g",172,52]],"chacarita":[["g",186,52]],"laferrere":[["g",45,45]],"moron":[["g",176,52]],"racing":[["b",174,180],["b",122,136],["r",62,26],["r",57,27]],"independiente":[["b",124,140],["b",98,118],["r",65,44],["r",55,45]],"river":[["b",96,137],["b",102,119],["r",48,33],["r",46,31]]});
-  // v162 — River, Racing e Independiente: bombos (con cuerpo, en tres cuartos) y redoblantes recortados de sus PROPIOS galpones (sala
+  // galpon_los_borrachos_del_tablon_sala_derecha_trofeos_completos_v1 con autorización de Darío); b/r sueltos de La Guardia Imperial, Los Diablos Rojos y Los Borrachos del Tablón = recortes de
+  // los instrumentos PROPIOS dibujados en sus galpones (sala derecha). Villeros: solo un par de redoblantes (su bombo está tapado).
+  Object.assign(ARTE_TROFEOS.inst, {"pirata_cordobes":[["g",183,64]],"la_fiel":[["g",182,62]],"los_guerreros":[["g",200,61]],"la_mas_popular":[["g",199,63]],"toreros":[["g",172,52]],"funebreros":[["g",186,52]],"villeros":[["g",45,45]],"los_gallos":[["g",176,52]],"la_guardia_imperial":[["b",174,180],["b",122,136],["r",62,26],["r",57,27]],"los_diablos_rojos":[["b",124,140],["b",98,118],["r",65,44],["r",55,45]],"los_borrachos_del_tablon":[["b",96,137],["b",102,119],["r",48,33],["r",46,31]]});
+  // v162 — Los Borrachos del Tablón, La Guardia Imperial e Los Diablos Rojos: bombos (con cuerpo, en tres cuartos) y redoblantes recortados de sus PROPIOS galpones (sala
   // derecha, sin nadie delante), a su tamaño original. Reemplazan a los bombos «disco» de v155.
-  Object.assign(ARTE_TROFEOS.inst, {"river":[["b",111,106],["b",81,103],["b",85,94],["b",96,137],["b",91,122],["b",102,119],["r",45,29],["r",37,24],["r",46,33],["r",34,22],["r",41,32],["r",46,31],["r",41,27]],"racing":[["b",178,188],["b",160,168],["b",148,152],["b",136,140],["r",62,26],["r",57,27],["r",57,27],["r",53,26],["r",62,29],["r",57,30]],"independiente":[["b",212,192],["b",167,171],["b",147,158],["b",128,148],["b",118,139],["b",111,132],["b",102,128],["r",69,39],["r",55,45],["r",49,41],["r",57,44],["r",53,42],["r",52,35],["r",52,36]]});
-  // v163 — LAFERRERE: sus 6 banderas en versión TELA (colgadas con arrugas y ojales, recortadas de su propio nivel 10, mismos diseños
+  Object.assign(ARTE_TROFEOS.inst, {"los_borrachos_del_tablon":[["b",111,106],["b",81,103],["b",85,94],["b",96,137],["b",91,122],["b",102,119],["r",45,29],["r",37,24],["r",46,33],["r",34,22],["r",41,32],["r",46,31],["r",41,27]],"la_guardia_imperial":[["b",178,188],["b",160,168],["b",148,152],["b",136,140],["r",62,26],["r",57,27],["r",57,27],["r",53,26],["r",62,29],["r",57,30]],"los_diablos_rojos":[["b",212,192],["b",167,171],["b",147,158],["b",128,148],["b",118,139],["b",111,132],["b",102,128],["r",69,39],["r",55,45],["r",49,41],["r",57,44],["r",53,42],["r",52,35],["r",52,36]]});
+  // v163 — VILLEROS: sus 6 banderas en versión TELA (colgadas con arrugas y ojales, recortadas de su propio nivel 10, mismos diseños
   // aprobados) y el grupo de instrumentos con un redoblante más (de la referencia). Se muestran TODAS sus banderas.
-  ARTE_TROFEOS.trapos.laferrere = { p: 1, t: [[834, 241], [259, 128], [274, 131], [222, 140], [264, 132], [263, 124]] };
-  ARTE_TROFEOS.inst.laferrere = [['g', 91, 45]];
-  // v169 — NEWELL'S: sus 8 banderas en versión TELA (colgadas con arrugas y ojales, recortadas de su propio nivel 10, mismos diseños
-  // aprobados), como Laferrere. Sus bombos y redoblantes NO cambian (aprobados).
-  ARTE_TROFEOS.trapos.newells = { p: 1, t: [[302, 151], [299, 135], [296, 138], [295, 136], [300, 136], [292, 134], [318, 144], [332, 142]] };
+  ARTE_TROFEOS.trapos.villeros = { p: 1, t: [[834, 241], [259, 128], [274, 131], [222, 140], [264, 132], [263, 124]] };
+  ARTE_TROFEOS.inst.villeros = [['g', 91, 45]];
+  // v169 — LA MÁS POPULAR: sus 8 banderas en versión TELA (colgadas con arrugas y ojales, recortadas de su propio nivel 10, mismos diseños
+  // aprobados), como Villeros. Sus bombos y redoblantes NO cambian (aprobados).
+  ARTE_TROFEOS.trapos.la_mas_popular = { p: 1, t: [[302, 151], [299, 135], [296, 138], [295, 136], [300, 136], [292, 134], [318, 144], [332, 142]] };
   // v169 — clubes con telas «a lo grande» en la parte de arriba del panel (sala derecha, instrumentos abajo sin tocar):
   // el principal a la izquierda a toda la altura y las secundarias en una grilla de 2 filas a su derecha. Valor = cuántas secundarias.
-  const TELAS_IZQ = { newells: 4 };
-  // v170 — CENTRAL: sus 4 banderas en TELA (de su nivel 10). Principal apaisado (Los Guerreros) → a lo ancho arriba, como La 79 de
-  // Laferrere, y debajo una fila con las secundarias. Valor = cuántas secundarias. Bombos y redoblantes sin tocar.
-  ARTE_TROFEOS.trapos.central = { p: 1, t: [[1035, 229], [346, 181], [311, 178], [377, 182]] };
-  const TELAS_ARRIBA = { central: 3 };
+  const TELAS_IZQ = { la_mas_popular: 4 };
+  // v170 — LOS GUERREROS: sus 4 banderas en TELA (de su nivel 10). Principal apaisado (Los Guerreros) → a lo ancho arriba, como La 79 de
+  // Villeros, y debajo una fila con las secundarias. Valor = cuántas secundarias. Bombos y redoblantes sin tocar.
+  ARTE_TROFEOS.trapos.los_guerreros = { p: 1, t: [[1035, 229], [346, 181], [311, 178], [377, 182]] };
+  const TELAS_ARRIBA = { los_guerreros: 3 };
   // v171 — px que la malla empieza ARRIBA (+) o abajo (−) del panel registrado (medido en capturas de cada galpón): las banderas suben
-  // hasta el cartel y tapan los ganchitos. River: franja con ganchos sobre todos los paneles · Boca/Belgrano: el cartel baja más.
-  const TECHO_MALLA = { '1162,281': 12, '1384,281': 17, '745,281': 8, '950,281': 9, '745,466': 8, '950,466': 8, '1384,466': 8, '732,262': -11, '289,261': 6, '328,263': 8, '330,265': 9, '330,266': 9 };   // v175: + panel de River en la sala principal
+  // hasta el cartel y tapan los ganchitos. Los Borrachos del Tablón: franja con ganchos sobre todos los paneles · La 12/Pirata Cordobés: el cartel baja más.
+  const TECHO_MALLA = { '1162,281': 12, '1384,281': 17, '745,281': 8, '950,281': 9, '745,466': 8, '950,466': 8, '1384,466': 8, '732,262': -11, '289,261': 6, '328,263': 8, '330,265': 9, '330,266': 9 };   // v175: + panel de Los Borrachos del Tablón en la sala principal
   // v171 — clubes cuyas banderas LLENAN todo el espacio libre del panel (principal arriba a lo ancho + filas de secundarias)
-  const TELAS_LLENAR = { belgrano: 1, talleres: 1, chicago: 1, chacarita: 1, moron: 1 };
-  // v172 — secundarias elegidas por Darío (índices de BANDERAS/<CLUB>): Chicago → solo Las Antenas y La Tablada (sin Mataderos)
-  const TELAS_SEC = { chicago: [2, 4], river: [1, 2, 3, 4] };
-  // v175 — River (sala principal de los demás galpones): Núñez arriba tapando los ganchos y Belgrano, Constitución y Palermo grandes
-  const PRINCIPAL_MAX = { chicago: 1 };   // elegidas por Darío con el principal al máximo
-  TELAS_LLENAR.river = 1;
+  const TELAS_LLENAR = { pirata_cordobes: 1, la_fiel: 1, toreros: 1, funebreros: 1, los_gallos: 1 };
+  // v172 — secundarias elegidas por Darío (índices de BANDERAS/<CLUB>): Toreros → solo Las Antenas y La Tablada (sin Mataderos)
+  const TELAS_SEC = { toreros: [2, 4], los_borrachos_del_tablon: [1, 2, 3, 4] };
+  // v175 — Los Borrachos del Tablón (sala principal de los demás galpones): Núñez arriba tapando los ganchos y Pirata Cordobés, Constitución y Palermo grandes
+  const PRINCIPAL_MAX = { toreros: 1 };   // elegidas por Darío con el principal al máximo
+  TELAS_LLENAR.los_borrachos_del_tablon = 1;
   /* Espacio libre para banderas: de lado a lado de la malla y desde el cartel hasta justo arriba de los instrumentos
      (o, con estante bajo propio, hasta el piso de la malla). */
   function zonaTelas(T, r) {
@@ -198,47 +198,47 @@
     return { X0, Y0, Wd: P.w - 2, Hd: techoInst - 2 - Y0 };
   }
   const PREF_TROFEOS = 'assets/galpon/trofeos/';
-  // v159 — pilas COMPLETAS de redoblantes recortadas del galpón original de River (sin nadie delante): se suman a las de su club
-  const PILAS = {};   // v162: la pila de Racing ya no hace falta (sus redoblantes sueltos vienen de su galpón)
+  // v159 — pilas COMPLETAS de redoblantes recortadas del galpón original de Los Borrachos del Tablón (sin nadie delante): se suman a las de su club
+  const PILAS = {};   // v162: la pila de La Guardia Imperial ya no hace falta (sus redoblantes sueltos vienen de su galpón)
   // v159 — secundarios COLGADOS como máximo (el resto: dobladas y apiladas → recurso PENDIENTE, no se muestran como cuadritos)
-  const MAX_COLGADOS = { 0: 3, 1: 2 }, MAX_COLGADOS_CLUB = { laferrere: 5 };
+  const MAX_COLGADOS = { 0: 3, 1: 2 }, MAX_COLGADOS_CLUB = { villeros: 5 };
   const DOBLADAS_PENDIENTES = {};
-  ARTE_TROFEOS.drape = {"boca": [299, 214], "racing": [312, 214], "independiente": [327, 214], "san_lorenzo": [355, 214]};
-  const BAJO = { boca: [490, 651], san_lorenzo: [490, 652], independiente: [489, 650], racing: [489, 650] };   // v161: compartimento ÚNICO y alto (se quitaron los dos estantes intermedios del fondo)
-  const NATIVO = { boca: 0.5, san_lorenzo: 0.5 };   // sus piezas están guardadas al doble del tamaño original
+  ARTE_TROFEOS.drape = {"la_12": [299, 214], "la_guardia_imperial": [312, 214], "los_diablos_rojos": [327, 214], "los_cuervos": [355, 214]};
+  const BAJO = { la_12: [490, 651], los_cuervos: [490, 652], los_diablos_rojos: [489, 650], la_guardia_imperial: [489, 650] };   // v161: compartimento ÚNICO y alto (se quitaron los dos estantes intermedios del fondo)
+  const NATIVO = { la_12: 0.5, los_cuervos: 0.5 };   // sus piezas están guardadas al doble del tamaño original
   const BOMBOS_DISCO = [];   // solo hay bombos vistos de frente: pendientes (no se muestran)   // compartimento inferior (sala principal, ya sin cajas)
   /* v160 — PENDIENTE (no dar por corregida la sala derecha): fondos que necesitan compartimento inferior + estante intermedio reales
-     (hoy solo un riel bajo la malla). Ver claude/inventario_trofeos_galpon.md del proyecto. Referencia: galpon_river_sala_derecha_trofeos_completos_v1.
+     (hoy solo un riel bajo la malla). Ver claude/inventario_trofeos_galpon.md del proyecto. Referencia: galpon_los_borrachos_del_tablon_sala_derecha_trofeos_completos_v1.
      También pendientes: banderas colgadas/dobladas sueltas (un PNG por bandera) y bombos/redoblantes completos por club. */
-  const FONDOS_PENDIENTES = { boca: 'sala2: los 8 sectores', racing: 'sala2: los 8 sectores', river: 'sala2: los 8 sectores',
-    san_lorenzo: 'sala2: fila de arriba', independiente: 'sala2: fila de arriba' };
-  const BAJO2 = { san_lorenzo: [549, 632], independiente: [565, 642] };                                        // estante bajo de la fila de abajo (sala derecha)
-  const REPISA = { boca: 22, river: 22, san_lorenzo: 26, independiente: 18, racing: 10 };   // px del riel/estante bajo la malla (sala derecha)
+  const FONDOS_PENDIENTES = { la_12: 'sala2: los 8 sectores', la_guardia_imperial: 'sala2: los 8 sectores', los_borrachos_del_tablon: 'sala2: los 8 sectores',
+    los_cuervos: 'sala2: fila de arriba', los_diablos_rojos: 'sala2: fila de arriba' };
+  const BAJO2 = { los_cuervos: [549, 632], los_diablos_rojos: [565, 642] };                                        // estante bajo de la fila de abajo (sala derecha)
+  const REPISA = { la_12: 22, los_borrachos_del_tablon: 22, los_cuervos: 26, los_diablos_rojos: 18, la_guardia_imperial: 10 };   // px del riel/estante bajo la malla (sala derecha)
   /* v152 — INSTRUMENTOS: espacio reservado en todos los paneles para 2 bombos + 2 redoblantes por club (PNG transparentes individuales
      a entregar en TROFEOS_DE_GUERRA/INSTRUMENTOS/<CLUB>/bombo_1.png, bombo_2.png, redoblante_1.png, redoblante_2.png).
-     Integrados: Boca y San Lorenzo (recortes del galpón original de River, se conservan). PENDIENTES: el resto (no se simulan ni se
+     Integrados: La 12 y Los Cuervos (recortes del galpón original de Los Borrachos del Tablón, se conservan). PENDIENTES: el resto (no se simulan ni se
      recortan de la imagen de referencia). Al integrar un club: sumar sus medidas a ARTE_TROFEOS.inst[club] y sus imágenes al atlas. */
   const FRANJA_INST = 0.45;   // v162: la mitad de abajo de la malla es el compartimento de instrumentos (sala derecha)                                     // sala derecha: fracción de abajo de la malla para instrumentos
   const PLAN_INST = [['b', 115, 100], ['b', 115, 100], ['r', 170, 100], ['r', 170, 100]];   // proporciones nominales del plan
   const INSTRUMENTOS_ENTREGA = club => ['bombo_1', 'bombo_2', 'redoblante_1', 'redoblante_2'].map(n => `TROFEOS_DE_GUERRA/INSTRUMENTOS/${club.toUpperCase()}/${n}.png`);
   // Paneles: cada trofeo del galpón pasa a dibujarse por PIEZAS (trapos + instrumentos) en el interior de su exhibidor.
-  // River conserva sus cuatro capas originales de la sala principal (trapos, bombos y redoblantes dibujados en el original): solo se amplían.
+  // Los Borrachos del Tablón conserva sus cuatro capas originales de la sala principal (trapos, bombos y redoblantes dibujados en el original): solo se amplían.
   for (const [club, G] of Object.entries(GALPONES)) {
     const conf = PANELES[club]; if (!conf) continue;
     for (const [rival, T] of Object.entries(G.trofeos)) {
       const q = conf.p[rival];
-      if (club === 'river' && T.sala === 0 && T.capa) { T.original = true; continue; }
+      if (club === 'los_borrachos_del_tablon' && T.sala === 0 && T.capa) { T.original = true; continue; }
       if (!q) continue;
       T.sala = q[0]; T.panel = { x: q[1], y: q[2], w: q[3], h: q[4] }; T.capa = null;
       T.estante = q[0] === 0 && conf.estante ? { y0: conf.estante[0], y1: conf.estante[1] } : null; T.repisa = REPISA[club] || 0;
       T.bajo = q[0] === 0 ? BAJO[club] || null : (q[2] > 400 && BAJO2[club]) || null;
     }
   }
-  /* v197 — GALPONES DE PRIMERA: los cuatro sectores de ABAJO de la sala derecha (antes Chicago, Chacarita, Laferrere y Morón) son ahora
+  /* v197 — GALPONES DE PRIMERA: los cuatro sectores de ABAJO de la sala derecha (antes Toreros, Funebreros, Villeros y Los Gallos) son ahora
      el DEPÓSITO PROPIO del club, dibujado en el fondo: se ve completo desde el principio y no es un trofeo. Se quitan esos cuatro
      trofeos de estos galpones (sin banderas, instrumentos ni nada encima). Los cuatro sectores siguen existiendo en el fondo para
      asignarlos más adelante a otros clubes de Primera. Regla: un galpón solo exhibe trofeos de rivales de SU categoría. */
-  /* v198 — GALPONES DEL INTERIOR: ROSARIO CENTRAL, NEWELL'S, TALLERES y BELGRANO (TROFEOS_DE_GUERRA/CUATRO_GALPONES_INTERIOR_CONVERSACIONES_SERIAS_v4).
+  /* v198 — GALPONES DEL INTERIOR: LOS GUERREROS, LA MÁS POPULAR, LA FIEL y PIRATA CORDOBÉS (TROFEOS_DE_GUERRA/CUATRO_GALPONES_INTERIOR_CONVERSACIONES_SERIAS_v4).
      La entrega trae las dos salas CON LA COLECCIÓN COMPLETA dibujada (todos los trofeos rivales ya en el fondo) y no hay fondos vacíos
      ni capas por rival. Para no mostrar conquistas que no se ganaron, el galpón de estos clubes se habilita RECIÉN con la campaña
      completa (aspecto final de la entrega); mientras tanto sigue la pantalla de campaña con la lista de rivales. Con los fondos vacíos
@@ -250,78 +250,78 @@
      toma la composición de la imagen completa v4 (sin tocarla): recorte de ese sector con máscara = donde las dos versiones difieren,
      así los hinchas que están delante quedan del fondo vacío, sin rectángulos ni personas duplicadas. Con los cuatro sectores de una
      sala ganados se muestra la imagen completa v4 tal cual. Las vacías miden 1670–1672 px: se dibujan en el mismo rectángulo (1672×941). */
-  const PARCHES_INTERIOR = {"central": [{"newells": [222, 261], "talleres": [539, 261], "belgrano": [825, 261], "boca": [1116, 261]}, {"river": [671, 239], "racing": [895, 239], "independiente": [1132, 239], "san_lorenzo": [1363, 239]}], "newells": [{"central": [228, 261], "talleres": [547, 261], "belgrano": [878, 261], "river": [1227, 261]}, {"boca": [671, 239], "racing": [896, 239], "independiente": [1131, 239], "san_lorenzo": [1365, 239]}], "talleres": [{"belgrano": [228, 261], "newells": [541, 261], "central": [877, 261], "river": [1229, 261]}, {"boca": [671, 239], "racing": [902, 239], "independiente": [1134, 239], "san_lorenzo": [1373, 239]}], "belgrano": [{"talleres": [228, 261], "central": [543, 261], "newells": [878, 261], "boca": [1228, 261]}, {"river": [671, 239], "racing": [920, 239], "independiente": [1127, 239], "san_lorenzo": [1362, 239]}]};
+  const PARCHES_INTERIOR = {"los_guerreros": [{"la_mas_popular": [222, 261], "la_fiel": [539, 261], "pirata_cordobes": [825, 261], "la_12": [1116, 261]}, {"los_borrachos_del_tablon": [671, 239], "la_guardia_imperial": [895, 239], "los_diablos_rojos": [1132, 239], "los_cuervos": [1363, 239]}], "la_mas_popular": [{"los_guerreros": [228, 261], "la_fiel": [547, 261], "pirata_cordobes": [878, 261], "los_borrachos_del_tablon": [1227, 261]}, {"la_12": [671, 239], "la_guardia_imperial": [896, 239], "los_diablos_rojos": [1131, 239], "los_cuervos": [1365, 239]}], "la_fiel": [{"pirata_cordobes": [228, 261], "la_mas_popular": [541, 261], "los_guerreros": [877, 261], "los_borrachos_del_tablon": [1229, 261]}, {"la_12": [671, 239], "la_guardia_imperial": [902, 239], "los_diablos_rojos": [1134, 239], "los_cuervos": [1373, 239]}], "pirata_cordobes": [{"la_fiel": [228, 261], "los_guerreros": [543, 261], "la_mas_popular": [878, 261], "la_12": [1228, 261]}, {"los_borrachos_del_tablon": [671, 239], "la_guardia_imperial": [920, 239], "los_diablos_rojos": [1127, 239], "los_cuervos": [1362, 239]}]};
   const SALAS_INTERIOR = club => [0, 1].map(k => ({ id: k ? 'derecha' : 'principal', nombre: k ? 'Sala trasera' : 'Sala principal',
     fondo: `assets/galpon/${club}/sala${k + 1}_vacia.webp`, completo: `assets/galpon/${club}/sala${k + 1}_completa.webp`,
     sectores: Object.fromEntries(Object.entries(PARCHES_INTERIOR[club][k]).map(([r, [x, y]]) => [r, { src: `assets/galpon/${club}/trofeo${k + 1}_${r}.webp`, x, y }])),
     referente: k ? { pie: { x: 680, y: 820 }, alto: 300 } : { pie: { x: 130, y: 760 }, alto: 360, mira: 1 } }));
   const SECTORES = {
-    central:  { principal: ['newells', 'talleres', 'belgrano', 'boca'],  trasera: ['river', 'racing', 'independiente', 'san_lorenzo'] },
-    newells:  { principal: ['central', 'talleres', 'belgrano', 'river'], trasera: ['boca', 'racing', 'independiente', 'san_lorenzo'] },
-    talleres: { principal: ['belgrano', 'newells', 'central', 'river'], trasera: ['boca', 'racing', 'independiente', 'san_lorenzo'] },
-    belgrano: { principal: ['talleres', 'central', 'newells', 'boca'],  trasera: ['river', 'racing', 'independiente', 'san_lorenzo'] }
+    los_guerreros:  { principal: ['la_mas_popular', 'la_fiel', 'pirata_cordobes', 'la_12'],  trasera: ['los_borrachos_del_tablon', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos'] },
+    la_mas_popular:  { principal: ['los_guerreros', 'la_fiel', 'pirata_cordobes', 'los_borrachos_del_tablon'], trasera: ['la_12', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos'] },
+    la_fiel: { principal: ['pirata_cordobes', 'la_mas_popular', 'los_guerreros', 'los_borrachos_del_tablon'], trasera: ['la_12', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos'] },
+    pirata_cordobes: { principal: ['la_fiel', 'los_guerreros', 'la_mas_popular', 'la_12'],  trasera: ['los_borrachos_del_tablon', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos'] }
   };
   // v201 — referentes SENTADOS con mate (REFERENTES_INTERIOR_11_SENTADOS_MATE_v1): capa recortada de cada escena (persona + su silla,
   // máscara = segmentación de la persona ∪ zona baja que cambió respecto del fondo vacío, para tapar la silla original corrida).
-  /* v202 — TALLERES, sala delantera v5 (TALLERES_REFERENTES_MATE_COMPARTIDO_v5): una escena por referente con él ya sentado en una silla
+  /* v202 — LA FIEL, sala delantera v5 (LA_FIEL_REFERENTES_MATE_COMPARTIDO_v5): una escena por referente con él ya sentado en una silla
      de adulto. Sin trofeos = <ref>_sentado_mate_v5 (la base exacta de la versión con trofeos); con trofeos = CON_TROFEOS/<ref>_con_trofeos_v5
      tal cual. Por sector: recorte con máscara de la versión con trofeos (las personas quedan del fondo). Sin capa de mate aparte. */
-  const TALLERES_V5 = {"el_capo_talleres": {"belgrano": [228, 261], "newells": [540, 261], "central": [879, 261], "river": [1227, 261]}, "el_toro_talleres": {"belgrano": [228, 261], "newells": [539, 261], "central": [878, 261], "river": [1224, 261]}, "el_viejo_talleres": {"belgrano": [228, 261], "newells": [537, 261], "central": [878, 261], "river": [1227, 261]}};
+  const LA_FIEL_V5 = {"el_capo_la_fiel": {"pirata_cordobes": [228, 261], "la_mas_popular": [540, 261], "los_guerreros": [879, 261], "los_borrachos_del_tablon": [1227, 261]}, "el_toro_la_fiel": {"pirata_cordobes": [228, 261], "la_mas_popular": [539, 261], "los_guerreros": [878, 261], "los_borrachos_del_tablon": [1224, 261]}, "el_viejo_la_fiel": {"pirata_cordobes": [228, 261], "la_mas_popular": [537, 261], "los_guerreros": [878, 261], "los_borrachos_del_tablon": [1227, 261]}};
   for (const club of Object.keys(SECTORES))
     GALPONES[club] = { salas: SALAS_INTERIOR(club), trofeos: {}, mate: {}, reposo: {}, botones: BOTONES, sinDePie: true, sectores: SECTORES[club] };   // v200: galpón desde el inicio (fondos vacíos)
-  { const S0 = GALPONES.talleres.salas[0];   // v202
+  { const S0 = GALPONES.la_fiel.salas[0];   // v202
     S0.radio = { src: null, parlante: { x: 118, y: 712, r: 20 } };   // radio de la mesa lateral, junto al referente
-    S0.porRef = Object.fromEntries(Object.entries({"el_capo_talleres": {"belgrano": [228, 258], "newells": [538, 258], "central": [874, 258], "river": [1231, 258]}, "el_toro_talleres": {"belgrano": [228, 258], "newells": [538, 258], "central": [872, 258], "river": [1224, 258]}, "el_viejo_talleres": {"belgrano": [228, 258], "newells": [540, 258], "central": [868, 258], "river": [1230, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,   // v223: ACERO (talleres-galpon-adelante-[ref-]{sin,con}-trofeos-acero), alineadas al encuadre del juego; completa = base + 4 recortes
-      fondo: `assets/galpon/talleres/sala1_${rid}_vacia_acero.webp`,
-      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/talleres/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
-    GALPONES.talleres.mate = {};   // el referente ya está dibujado en la escena
-    // v203 — sala trasera con FERNET (TALLERES_TRASERA_FERNET_v5): completa = 02_sala_trasera_completa_fernet_v5 tal cual; la vacía se compone
+    S0.porRef = Object.fromEntries(Object.entries({"el_capo_la_fiel": {"pirata_cordobes": [228, 258], "la_mas_popular": [538, 258], "los_guerreros": [874, 258], "los_borrachos_del_tablon": [1231, 258]}, "el_toro_la_fiel": {"pirata_cordobes": [228, 258], "la_mas_popular": [538, 258], "los_guerreros": [872, 258], "los_borrachos_del_tablon": [1224, 258]}, "el_viejo_la_fiel": {"pirata_cordobes": [228, 258], "la_mas_popular": [540, 258], "los_guerreros": [868, 258], "los_borrachos_del_tablon": [1230, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,   // v223: ACERO (la_fiel-galpon-adelante-[ref-]{sin,con}-trofeos-acero), alineadas al encuadre del juego; completa = base + 4 recortes
+      fondo: `assets/galpon/la_fiel/sala1_${rid}_vacia_acero.webp`,
+      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_fiel/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
+    GALPONES.la_fiel.mate = {};   // el referente ya está dibujado en la escena
+    // v203 — sala trasera con FERNET (LA_FIEL_TRASERA_FERNET_v5): completa = 02_sala_trasera_completa_fernet_v5 tal cual; la vacía se compone
     // con la sin trofeos v2 + la mesa de adelante de la versión fernet (fernet a la izquierda, sin mate del medio). Falta la vacía propia.
-    // v223 — trasera ACERO (talleres-galpon-atras-{sin,con}-trofeos-acero), alineada al encuadre del juego; con los 4 ganados = base + 4 recortes (sin el aviso TRUCO ACTIVADO del PNG)
-    Object.assign(GALPONES.talleres.salas[1], { fondo: 'assets/galpon/talleres/sala2_vacia_acero.webp', completo: null,
-      sectores: Object.fromEntries(Object.entries({"boca": [665, 241], "racing": [898, 241], "independiente": [1133, 241], "san_lorenzo": [1366, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/talleres/trofeo2_${r}_acero.webp`, x, y }])) });
+    // v223 — trasera ACERO (la_fiel-galpon-atras-{sin,con}-trofeos-acero), alineada al encuadre del juego; con los 4 ganados = base + 4 recortes (sin el aviso TRUCO ACTIVADO del PNG)
+    Object.assign(GALPONES.la_fiel.salas[1], { fondo: 'assets/galpon/la_fiel/sala2_vacia_acero.webp', completo: null,
+      sectores: Object.fromEntries(Object.entries({"la_12": [665, 241], "la_guardia_imperial": [898, 241], "los_diablos_rojos": [1133, 241], "los_cuervos": [1366, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_fiel/trofeo2_${r}_acero.webp`, x, y }])) });
   }
-  { const S0 = GALPONES.belgrano.salas[0];   // v204 — BELGRANO, sala delantera v3/v1 (BELGRANO_SALA_DELANTERA_v3): escena propia por referente
+  { const S0 = GALPONES.pirata_cordobes.salas[0];   // v204 — PIRATA CORDOBÉS, sala delantera v3/v1 (PIRATA_CORDOBES_SALA_DELANTERA_v3): escena propia por referente
     S0.radio = { src: null, parlante: { x: 118, y: 757, r: 26 } };   // radio de la mesa chica, junto al referente
-    S0.porRef = Object.fromEntries(Object.entries({"el_loco_tito": {"talleres": [228, 261], "central": [544, 261], "newells": [885, 261], "boca": [1228, 261]}, "gitano": {"talleres": [228, 261], "central": [553, 261], "newells": [892, 261], "boca": [1238, 261]}, "lucas": {"talleres": [228, 261], "central": [553, 261], "newells": [885, 261], "boca": [1228, 261]}}).map(([rid, L]) => [rid, {   // v220: frente ACERO (belgrano-referente-N-{sin,con}-trofeos, 1=El Loco Tito 2=Gitano 3=Lucas), alineado al encuadre del juego, sin compresión
-      fondo: `assets/galpon/belgrano/sala1_${rid}_vacia_acero.webp`, completo: `assets/galpon/belgrano/sala1_${rid}_completa_acero.webp`,
-      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/belgrano/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
-    GALPONES.belgrano.mate = {};   // el referente ya está dibujado en la escena
-    // v215 — trasera ACERO v2 (belgrano-galpon-atras-{sin,con}-trofeos-v2): alineadas al encuadre del juego (escala ≈1,02, desplazamiento de pocos px; los botones dibujados coinciden con los del juego), sin compresión
-    Object.assign(GALPONES.belgrano.salas[1], { fondo: 'assets/galpon/belgrano/sala2_vacia_acero_v2.webp', completo: 'assets/galpon/belgrano/sala2_completa_acero_v2.webp',
-      sectores: Object.fromEntries(Object.entries({"river": [663, 241], "racing": [892, 241], "independiente": [1127, 241], "san_lorenzo": [1362, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/belgrano/trofeo2_${r}_acero_v2.webp`, x, y }])) });
+    S0.porRef = Object.fromEntries(Object.entries({"el_loco_tito": {"la_fiel": [228, 261], "los_guerreros": [544, 261], "la_mas_popular": [885, 261], "la_12": [1228, 261]}, "gitano": {"la_fiel": [228, 261], "los_guerreros": [553, 261], "la_mas_popular": [892, 261], "la_12": [1238, 261]}, "lucas": {"la_fiel": [228, 261], "los_guerreros": [553, 261], "la_mas_popular": [885, 261], "la_12": [1228, 261]}}).map(([rid, L]) => [rid, {   // v220: frente ACERO (pirata_cordobes-referente-N-{sin,con}-trofeos, 1=El Loco Tito 2=Gitano 3=Lucas), alineado al encuadre del juego, sin compresión
+      fondo: `assets/galpon/pirata_cordobes/sala1_${rid}_vacia_acero.webp`, completo: `assets/galpon/pirata_cordobes/sala1_${rid}_completa_acero.webp`,
+      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/pirata_cordobes/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
+    GALPONES.pirata_cordobes.mate = {};   // el referente ya está dibujado en la escena
+    // v215 — trasera ACERO v2 (pirata_cordobes-galpon-atras-{sin,con}-trofeos-v2): alineadas al encuadre del juego (escala ≈1,02, desplazamiento de pocos px; los botones dibujados coinciden con los del juego), sin compresión
+    Object.assign(GALPONES.pirata_cordobes.salas[1], { fondo: 'assets/galpon/pirata_cordobes/sala2_vacia_acero_v2.webp', completo: 'assets/galpon/pirata_cordobes/sala2_completa_acero_v2.webp',
+      sectores: Object.fromEntries(Object.entries({"los_borrachos_del_tablon": [663, 241], "la_guardia_imperial": [892, 241], "los_diablos_rojos": [1127, 241], "los_cuervos": [1362, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/pirata_cordobes/trofeo2_${r}_acero_v2.webp`, x, y }])) });
   }
-  { const S0 = GALPONES.central.salas[0];   // v212 — ROSARIO CENTRAL, sala delantera v5 (CENTRAL_SALA_DELANTERA_v5): escena propia por referente
+  { const S0 = GALPONES.los_guerreros.salas[0];   // v212 — LOS GUERREROS, sala delantera v5 (LOS_GUERREROS_SALA_DELANTERA_v5): escena propia por referente
     S0.radio = { src: null, parlante: { x: 450, y: 658, r: 30 } };   // radio de la mesa junto al referente
-    S0.porRef = Object.fromEntries(Object.entries({"pillin_central": {"newells": [223, 265], "talleres": [534, 265], "belgrano": [831, 265], "boca": [1115, 265]}, "el_rana_central": {"newells": [223, 265], "talleres": [521, 265], "belgrano": [828, 265], "boca": [1113, 265]}, "chapero_central": {"newells": [223, 265], "talleres": [533, 265], "belgrano": [824, 265], "boca": [1106, 265]}}).map(([rid, L]) => [rid, {   // v213: fondos y recortes v6 (CENTRAL_SALA_DELANTERA_v6), sin compresión
-      fondo: `assets/galpon/central/sala1_${rid}_vacia_v6.webp`, completo: `assets/galpon/central/sala1_${rid}_completa_v6.webp`,
-      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/central/trofeo1_${rid}_${r}_v6.webp`, x, y }])) }]));
-    GALPONES.central.mate = {};   // el referente ya está dibujado en la escena
-    // v214 — trasera con BOMBOS propios (CENTRAL_SALA_TRASERA_v9): sin trofeos y con trofeos bombos_v9, tal cual y sin compresión; revelado en los 4 compartimentos de arriba
-    Object.assign(GALPONES.central.salas[1], { fondo: 'assets/galpon/central/sala2_vacia_bombos_v9.webp', completo: 'assets/galpon/central/sala2_completa_bombos_v9.webp',
-      sectores: Object.fromEntries(Object.entries({"river": [663, 241], "racing": [890, 241], "independiente": [1126, 241], "san_lorenzo": [1370, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/central/trofeo2_${r}_bombos_v9.webp`, x, y }])) });
+    S0.porRef = Object.fromEntries(Object.entries({"pillin_los_guerreros": {"la_mas_popular": [223, 265], "la_fiel": [534, 265], "pirata_cordobes": [831, 265], "la_12": [1115, 265]}, "el_rana_los_guerreros": {"la_mas_popular": [223, 265], "la_fiel": [521, 265], "pirata_cordobes": [828, 265], "la_12": [1113, 265]}, "chapero_los_guerreros": {"la_mas_popular": [223, 265], "la_fiel": [533, 265], "pirata_cordobes": [824, 265], "la_12": [1106, 265]}}).map(([rid, L]) => [rid, {   // v213: fondos y recortes v6 (LOS_GUERREROS_SALA_DELANTERA_v6), sin compresión
+      fondo: `assets/galpon/los_guerreros/sala1_${rid}_vacia_v6.webp`, completo: `assets/galpon/los_guerreros/sala1_${rid}_completa_v6.webp`,
+      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/los_guerreros/trofeo1_${rid}_${r}_v6.webp`, x, y }])) }]));
+    GALPONES.los_guerreros.mate = {};   // el referente ya está dibujado en la escena
+    // v214 — trasera con BOMBOS propios (LOS_GUERREROS_SALA_TRASERA_v9): sin trofeos y con trofeos bombos_v9, tal cual y sin compresión; revelado en los 4 compartimentos de arriba
+    Object.assign(GALPONES.los_guerreros.salas[1], { fondo: 'assets/galpon/los_guerreros/sala2_vacia_bombos_v9.webp', completo: 'assets/galpon/los_guerreros/sala2_completa_bombos_v9.webp',
+      sectores: Object.fromEntries(Object.entries({"los_borrachos_del_tablon": [663, 241], "la_guardia_imperial": [890, 241], "los_diablos_rojos": [1126, 241], "los_cuervos": [1370, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/los_guerreros/trofeo2_${r}_bombos_v9.webp`, x, y }])) });
   }
-  { const S0 = GALPONES.newells.salas[0];   // v206 — NEWELL'S v7 (NEWELLS_GALPON_v7): delantera por referente (cartón de Toro abierto) y trasera con un solo mate
+  { const S0 = GALPONES.la_mas_popular.salas[0];   // v206 — LA MÁS POPULAR v7 (LA_MAS_POPULAR_GALPON_v7): delantera por referente (cartón de Toro abierto) y trasera con un solo mate
     S0.radio = { src: null, parlante: { x: 318, y: 662, r: 26 } };   // radio grande de la mesa chica, junto al referente
-    S0.porRef = Object.fromEntries(Object.entries({"pimpi_newells": {"central": [235, 258], "talleres": [556, 258], "belgrano": [857, 258], "river": [1210, 258]}, "el_panadero_newells": {"central": [235, 258], "talleres": [556, 258], "belgrano": [859, 258], "river": [1219, 258]}}).map(([rid, L]) => [rid, {   // v218: frente ACERO (newells-frente-<ref>-{sin,con}-trofeos-acero), sin compresión; recortes con máscara de personas
-      fondo: `assets/galpon/newells/sala1_${rid}_vacia_acero.webp`, completo: `assets/galpon/newells/sala1_${rid}_completa_acero.webp`,
-      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/newells/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
-    GALPONES.newells.mate = {};   // el referente ya está dibujado en la escena
-    // v216 — trasera ACERO (newells-galpon-atras-{sin,con}-trofeos-acero): alineadas al encuadre del juego (escala ≈0,99; botones dibujados = botones del juego), sin compresión
-    Object.assign(GALPONES.newells.salas[1], { fondo: 'assets/galpon/newells/sala2_vacia_acero.webp', completo: 'assets/galpon/newells/sala2_completa_acero.webp',
-      sectores: Object.fromEntries(Object.entries({"boca": [666, 241], "racing": [901, 241], "independiente": [1135, 241], "san_lorenzo": [1368, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/newells/trofeo2_${r}_acero.webp`, x, y }])) });
+    S0.porRef = Object.fromEntries(Object.entries({"pimpi_la_mas_popular": {"los_guerreros": [235, 258], "la_fiel": [556, 258], "pirata_cordobes": [857, 258], "los_borrachos_del_tablon": [1210, 258]}, "el_panadero_la_mas_popular": {"los_guerreros": [235, 258], "la_fiel": [556, 258], "pirata_cordobes": [859, 258], "los_borrachos_del_tablon": [1219, 258]}}).map(([rid, L]) => [rid, {   // v218: frente ACERO (la_mas_popular-frente-<ref>-{sin,con}-trofeos-acero), sin compresión; recortes con máscara de personas
+      fondo: `assets/galpon/la_mas_popular/sala1_${rid}_vacia_acero.webp`, completo: `assets/galpon/la_mas_popular/sala1_${rid}_completa_acero.webp`,
+      sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_mas_popular/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
+    GALPONES.la_mas_popular.mate = {};   // el referente ya está dibujado en la escena
+    // v216 — trasera ACERO (la_mas_popular-galpon-atras-{sin,con}-trofeos-acero): alineadas al encuadre del juego (escala ≈0,99; botones dibujados = botones del juego), sin compresión
+    Object.assign(GALPONES.la_mas_popular.salas[1], { fondo: 'assets/galpon/la_mas_popular/sala2_vacia_acero.webp', completo: 'assets/galpon/la_mas_popular/sala2_completa_acero.webp',
+      sectores: Object.fromEntries(Object.entries({"la_12": [666, 241], "la_guardia_imperial": [901, 241], "los_diablos_rojos": [1135, 241], "los_cuervos": [1368, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_mas_popular/trofeo2_${r}_acero.webp`, x, y }])) });
   }
-  /* v199 — CAJONES de la sala principal (Boca, Racing, Independiente, San Lorenzo), como en el galpón de River: mientras un sector
+  /* v199 — CAJONES de la sala principal (La 12, La Guardia Imperial, Los Diablos Rojos, Los Cuervos), como en el galpón de Los Borrachos del Tablón: mientras un sector
      no tiene trofeo, abajo se ven los cajones de madera y el estante del fondo ORIGINAL de cada galpón (ENTREGA de cada club, recortados
      del mismo encuadre, solo la zona que cambia). Al ganar ese rival, los cajones se retiran y se exhiben sus instrumentos. */
-  const CAJAS = (() => { const C = {"boca": {"river": [283, 479], "racing": [599, 479], "independiente": [929, 479], "san_lorenzo": [1253, 478]}, "racing": {"river": [324, 478], "boca": [636, 479], "independiente": [943, 478], "san_lorenzo": [1268, 478]}, "independiente": {"river": [324, 479], "boca": [635, 479], "racing": [943, 479], "san_lorenzo": [1267, 478]}, "san_lorenzo": {"river": [322, 479], "boca": [636, 478], "racing": [945, 478], "independiente": [1260, 478]}}, out = {};
+  const CAJAS = (() => { const C = {"la_12": {"los_borrachos_del_tablon": [283, 479], "la_guardia_imperial": [599, 479], "los_diablos_rojos": [929, 479], "los_cuervos": [1253, 478]}, "la_guardia_imperial": {"los_borrachos_del_tablon": [324, 478], "la_12": [636, 479], "los_diablos_rojos": [943, 478], "los_cuervos": [1268, 478]}, "los_diablos_rojos": {"los_borrachos_del_tablon": [324, 479], "la_12": [635, 479], "la_guardia_imperial": [943, 479], "los_cuervos": [1267, 478]}, "los_cuervos": {"los_borrachos_del_tablon": [322, 479], "la_12": [636, 478], "la_guardia_imperial": [945, 478], "los_diablos_rojos": [1260, 478]}}, out = {};
     for (const [club, L] of Object.entries(C)) { out[club] = {}; for (const [r, [x, y]] of Object.entries(L)) out[club][r] = { src: `assets/galpon/${club}/cajas_${r}.webp`, x, y }; }
     return out; })();
-  const DEPOSITO_PROPIO = ['river', 'boca', 'racing', 'independiente', 'san_lorenzo'];
+  const DEPOSITO_PROPIO = ['los_borrachos_del_tablon', 'la_12', 'la_guardia_imperial', 'los_diablos_rojos', 'los_cuervos'];
   for (const club of DEPOSITO_PROPIO) { const G = GALPONES[club]; if (!G) continue;
     for (const r of Object.keys(G.trofeos)) if (categoriaDe(r) !== categoriaDe(club) || r === club) delete G.trofeos[r]; }
   /* v151 — DISTRIBUCIÓN de los trofeos de un exhibidor (coordenadas de mundo; la vista ampliada usa la misma, escalada).
-     · Trapo principal (el primero aprobado; Chicago: los dos primeros) arriba, lo más grande posible a lo ancho, sin deformar.
+     · Trapo principal (el primero aprobado; Toreros: los dos primeros) arriba, lo más grande posible a lo ancho, sin deformar.
      · Secundarios en 1 fila (1–2 trapos) o 2 filas (3 o más), todos con el mismo «peso» visual (área normalizada:
        un trapo cuadrado no queda gigante ni diminuto al lado de uno apaisado). Se prueban todos los cortes de fila y alturas del
        principal (que ocupa ≥ 78 % del ancho útil) y se elige el que deja los secundarios más grandes con el principal claramente mayor
@@ -332,7 +332,7 @@
      instrumentos y secundaria. Todo en el interior de la malla + riel, sin superponer, a escala común (sin agrandar de más). */
   function disponerLleno(rival, T) {
     const M = ARTE_TROFEOS.trapos[rival], P = T.panel, src = i => `${PREF_TROFEOS}${rival}_${String(i + 1).padStart(2, '0')}.webp`;
-    const G = ARTE_TROFEOS.inst[rival][0], m = 3, gap = 3, X0 = P.x + m, Wd = P.w - 2 * m, Y0 = P.y + m, Y1 = T.bajo ? T.bajo[1] - 3 : P.y + P.h + (T.repisa || 0) - 2;   // con estante bajo propio (San Lorenzo, Independiente) se usa hasta su piso
+    const G = ARTE_TROFEOS.inst[rival][0], m = 3, gap = 3, X0 = P.x + m, Wd = P.w - 2 * m, Y0 = P.y + m, Y1 = T.bajo ? T.bajo[1] - 3 : P.y + P.h + (T.repisa || 0) - 2;   // con estante bajo propio (Los Cuervos, Los Diablos Rojos) se usa hasta su piso
     const t = M.t, filaA = [1, 2, 3], filaB = [4, 'g', 5];
     const dim = i => i === 'g' ? [G[1], G[2]] : t[i];
     // alturas relativas: principal hp, fila A ha, fila B hb (instrumentos a 1,25 × las telas de su fila); se busca la escala que llena el alto
@@ -412,12 +412,12 @@
     for (const L of filas) { pone(L, hr, y); y += hr + gap + sobra / (filas.length + 1); }
     return out;
   }
-  /* v177 — SALA DERECHA = COPIA EXACTA DEL GALPÓN DE RIVER (aprobado por Darío): en los otros galpones cada trofeo del fondo se arma
-     igual que en River (mismas banderas, orden, tamaños relativos e instrumentos) y se lleva entero a su panel con UNA sola escala
+  /* v177 — SALA DERECHA = COPIA EXACTA DEL GALPÓN DE LOS BORRACHOS DEL TABLÓN (aprobado por Darío): en los otros galpones cada trofeo del fondo se arma
+     igual que en Los Borrachos del Tablón (mismas banderas, orden, tamaños relativos e instrumentos) y se lleva entero a su panel con UNA sola escala
      (sin deformar): las banderas pegadas arriba (tapan los ganchitos) y los instrumentos apoyados donde apoyan en ese galpón. */
   const cacheCopia = {};
   function disponer(rival, T) {
-    const TR = GALPONES.river && GALPONES.river.trofeos[rival];
+    const TR = GALPONES.los_borrachos_del_tablon && GALPONES.los_borrachos_del_tablon.trofeos[rival];
     if (!T || T.sala !== 1 || !TR || TR === T || TR.sala !== 1 || !TR.panel) return disponerPropio(rival, T);
     const clave = rival + '@' + T.panel.x + ',' + T.panel.y; if (cacheCopia[clave]) return cacheCopia[clave];
     const R = disponerPropio(rival, TR), L = disponerPropio(rival, T); if (!R || !L) return L;
@@ -432,7 +432,7 @@
   function disponerPropio(rival, T) {
     const r = disponerBase(rival, T);
     if (r && TELAS_IZQ[rival] && T && T.sala === 1 && !T.bajo && !r.telas) { r.trapos = telasIzq(rival, T, r); r.telas = true; }
-    if (r && TELAS_LLENAR[rival] && T && (T.sala === 1 || rival === 'river') && !r.telas) { const L = telasLlenar(rival, T, r); if (L) r.trapos = L; r.telas = true; }
+    if (r && TELAS_LLENAR[rival] && T && (T.sala === 1 || rival === 'los_borrachos_del_tablon') && !r.telas) { const L = telasLlenar(rival, T, r); if (L) r.trapos = L; r.telas = true; }
     if (r && TELAS_ARRIBA[rival] && T && T.sala === 1 && !T.bajo && !r.telas) { r.trapos = telasArriba(rival, T, r); r.telas = true; }
     return r;
   }
@@ -453,7 +453,7 @@
     sec.forEach(o => { const b = Math.sqrt(A0 / (o.w * o.h)); o.nw = o.w * b; o.nh = o.h * b; });
     const cortes = (n, r) => { const out = []; const rec = (ini, quedan, acc) => { if (quedan === 1) { out.push([...acc, [ini, n]]); return; } for (let c = ini + 1; c <= n - quedan + 1; c++) rec(c, quedan - 1, [...acc, [ini, c]]); }; if (n >= r) rec(0, r, []); return out; };
     let mejor = null;
-    const filasPosibles = !sec.length ? [0] : sec.length > 3 ? [2] : [1];   // v159: una sola fila de telas colgadas, de tamaño visible   // 2 filas; 3 si son muchos (River: 12)
+    const filasPosibles = !sec.length ? [0] : sec.length > 3 ? [2] : [1];   // v159: una sola fila de telas colgadas, de tamaño visible   // 2 filas; 3 si son muchos (Los Borrachos del Tablón: 12)
     for (const r of filasPosibles) for (const F of (r ? cortes(sec.length, r) : [[]])) for (let f = sec.length ? 0.30 : 1; f <= (sec.length ? 0.66 : 1) + 1e-9; f += 0.02) {
       const kp = Math.min((Wd - gap * (pr.length - 1)) / pr.reduce((a, o) => a + o.w, 0), Hd * f / Math.max(...pr.map(o => o.h)));
       const hp = Math.max(...pr.map(o => o.h)) * kp;
@@ -476,7 +476,7 @@
     if (!mejor) return null;
     const trapos = [];
     const DR = T.estante && ARTE_TROFEOS.drape[rival];
-    if (DR) {   // v157: Boca, Racing, Independiente y San Lorenzo → sus trapos COLGADOS de verdad (con caída y pliegues), tal cual el galpón original
+    if (DR) {   // v157: La 12, La Guardia Imperial, Los Diablos Rojos y Los Cuervos → sus trapos COLGADOS de verdad (con caída y pliegues), tal cual el galpón original
       const k = Math.min((P.w - 4) / DR[0], (P.h - 2) / DR[1]), w = DR[0] * k, h = DR[1] * k;
       trapos.push({ src: `assets/galpon/trofeos/colgados_${rival}.webp`, x: P.x + (P.w - w) / 2, y: P.y + 2, w, h, colgado: true });
     } else {
@@ -494,8 +494,8 @@
     fila(pr, mejor.kp, mejor.hp); y += mejor.hp + gap + extra;
     filas.forEach((L, i) => { fila(L, mejor.ks, altos[i + 1]); y += altos[i + 1] + gap + extra; });
     }
-    // v157 — COMPARTIMENTOS DE ABAJO (sala principal: estante del medio + compartimento inferior sin cajas · sala derecha de San Lorenzo e
-    // Independiente: estante bajo sin cajas). Bombos grandes apoyados en el piso del compartimento y pilas de redoblantes; lo que no entra
+    // v157 — COMPARTIMENTOS DE ABAJO (sala principal: estante del medio + compartimento inferior sin cajas · sala derecha de Los Cuervos e
+    // Los Diablos Rojos: estante bajo sin cajas). Bombos grandes apoyados en el piso del compartimento y pilas de redoblantes; lo que no entra
     // sube al estante del medio. Sin duplicar piezas: solo las que existen para ese club.
     if (T.bajo && ARTE_TROFEOS.inst[rival]) {
       const real = ARTE_TROFEOS.inst[rival], inst = [], niveles = [{ y0: T.bajo[0], y1: T.bajo[1] }];
@@ -505,8 +505,8 @@
         inst.push({ src: `${PREF_TROFEOS}inst_${rival}_1.webp`, tipo: 'g', x: P.x + (P.w - w) / 2, y: N0.y1 - h, w, h });
       } else {
         /* v161 — UN SOLO COMPARTIMENTO ALTO (sin estante del medio): bombos apilados de a dos sobre la base y una columna de redoblantes
-           apilados al costado, como el galpón de River. Nunca más grandes que su tamaño original (×1,1): no se ven borrosos.
-           Bombos de River, Racing e Independiente: solo existen vistos de frente (discos) → NO se muestran; quedan pendientes. */
+           apilados al costado, como el galpón de Los Borrachos del Tablón. Nunca más grandes que su tamaño original (×1,1): no se ven borrosos.
+           Bombos de Los Borrachos del Tablón, La Guardia Imperial e Los Diablos Rojos: solo existen vistos de frente (discos) → NO se muestran; quedan pendientes. */
         const N0 = niveles[0], H = N0.y1 - N0.y0 - 2, nat = NATIVO[rival] || 1;
         const piezas = real.map(([t, w, h], j) => ({ src: `${PREF_TROFEOS}inst_${rival}_${j + 1}.webp`, tipo: t, w, h, max: h * nat * 1.1 }))
           .filter(o => !(o.tipo === 'b' && BOMBOS_DISCO.includes(rival)));
@@ -543,7 +543,7 @@
       }
       return (cacheDisp[clave] = { trapos, inst, huecos: [], zona: { x: P.x, w: P.w, y0: Math.min(...niveles.map(n => n.y0)), y1: niveles[0].y1 }, pendiente: false });
     }
-    // instrumentos en su zona: los reales (Boca, San Lorenzo y los que se integren) o, si faltan, los HUECOS del plan
+    // instrumentos en su zona: los reales (La 12, Los Cuervos y los que se integren) o, si faltan, los HUECOS del plan
     // (2 bombos + 2 redoblantes con proporciones nominales). Los huecos NO se dibujan en el juego: solo con BB_DEBUG.huecos.
     const inst = [], huecos = [], real = ARTE_TROFEOS.inst[rival], I = real || PLAN_INST, E = zona;
     {
@@ -572,7 +572,7 @@
 
   /* v109 — GUARDADO por identificadores estables, una campaña por barra: 'barra14.campana.v2.<club>' =
      { v: 2, club, personaje, rival (club rival actual), nivel (1–10 dentro de ese rival), completados (clubes rivales vencidos), puntaje, … }.
-     Los trofeos se DERIVAN de los rivales vencidos. Compatibilidad: la campaña vieja de River ('barra14.campanaRiver.v1', ids de bloque
+     Los trofeos se DERIVAN de los rivales vencidos. Compatibilidad: la campaña vieja de Los Borrachos del Tablón ('barra14.campanaLosBorrachosDelTablon.v1', ids de bloque
      viejos) y las banderas ganadas por las demás barras ('barra14.trofeos.v1') se convierten UNA vez en rivales vencidos verificables;
      el nivel guardado solo se conserva si era del mismo rival que ahora toca. Las claves viejas no se borran. */
   /* v191 — MODO DESARROLLADOR (botón DESARROLLADOR del selector de barras): sessionStorage 'barra14.dev' = { club, rival, nivel }.
@@ -580,19 +580,19 @@
   const BONUS_YUTA_TRAS = 5;   // v315: el BONUS YUTA va entre el Nivel 5 y el Nivel 6
   const DEV = (() => { try { const d = JSON.parse(sessionStorage.getItem('barra14.dev')); return d && d.club === CLUB && d.rival ? d : null; } catch (e) { return null; } })();
   const CLAVE2 = `barra14.campana.v2.${CLUB}` + (DEV ? '.dev' : '');
-  const VIEJOS_A_CLUB = { river_vs_san_lorenzo: 'san_lorenzo', racing_vs_racing: 'racing', independiente_vs_independiente: 'independiente', boca_vs_boca: 'boca', belgrano_vs_belgrano: 'belgrano', talleres_vs_talleres: 'talleres' };
+  const VIEJOS_A_CLUB = { los_borrachos_del_tablon_vs_los_cuervos: 'los_cuervos', la_guardia_imperial_vs_la_guardia_imperial: 'la_guardia_imperial', los_diablos_rojos_vs_los_diablos_rojos: 'los_diablos_rojos', la_12_vs_la_12: 'la_12', pirata_cordobes_vs_pirata_cordobes: 'pirata_cordobes', la_fiel_vs_la_fiel: 'la_fiel' };
   const vacio = personaje => ({ v: 2, club: CLUB, personaje, rival: null, completados: [], nivel: 1, puntaje: 0, partidaId: null, registrado: false, creada: Date.now() });
   const leerJ = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   function guardar(e) { if (e) e.rival = (BLOQUES.find(b => b.jugable && !e.completados.includes(b.id)) || {}).id || null; try { localStorage.setItem(CLAVE2, JSON.stringify(e)); } catch (err) {} return e; }
   function migrar() {
     const out = vacio(null); let hay = false;
-    if (CLUB === 'river') {
+    if (CLUB === 'los_borrachos_del_tablon') {
       const v = leerJ(CLAVE);
       if (v && v.v === 1 && Array.isArray(v.completados)) {
         hay = true; out.personaje = v.personaje; out.puntaje = v.puntaje || 0; out.partidaId = v.partidaId || null; out.trucos = !!v.trucos;
-        out.completados = [...new Set(v.completados.map(id => VIEJOS_A_CLUB[id]).filter(c => c && ORDENES.river.includes(c)))];
-        // el nivel viejo era del primer bloque pendiente del orden VIEJO (San Lorenzo, Racing, Independiente, Boca, Belgrano, Talleres)
-        const viejoActual = ['san_lorenzo', 'racing', 'independiente', 'boca', 'belgrano', 'talleres'].find(c => !out.completados.includes(c));
+        out.completados = [...new Set(v.completados.map(id => VIEJOS_A_CLUB[id]).filter(c => c && ORDENES.los_borrachos_del_tablon.includes(c)))];
+        // el nivel viejo era del primer bloque pendiente del orden VIEJO (Los Cuervos, La Guardia Imperial, Los Diablos Rojos, La 12, Pirata Cordobés, La Fiel)
+        const viejoActual = ['los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'la_12', 'pirata_cordobes', 'la_fiel'].find(c => !out.completados.includes(c));
         const nuevoActual = (BLOQUES.find(b => b.jugable && !out.completados.includes(b.id)) || {}).id;
         out.nivel = viejoActual && viejoActual === nuevoActual ? Math.max(1, Math.min(10, v.nivel || 1)) : 1;
       }
@@ -616,21 +616,21 @@
   let est = DEV ? null : leer(); if (est) guardar(est);
   const validos = () => est.completados.filter(id => BLOQUES.some(b => b.id === id));
   const api = {
-    CLUB, ORDENES, NOMBRES, CLAVE: CLAVE2, CLAVE_VIEJA: CLAVE, CLAVE_ELEGIDO, BLOQUES, FONDO, FONDOS, fondoDe, BOTON, BOTONES, SALAS: (GALPONES[CLUB] || GALPONES.river).salas, GALPONES, TROFEOS: (GALPONES[CLUB] || GALPONES.river).trofeos, MATE: (GALPONES[CLUB] || GALPONES.river).mate, REPOSO: (GALPONES[CLUB] || GALPONES.river).reposo, DESCANSO: !!(GALPONES[CLUB] || {}).descanso, ORDEN_RIVER, DESBLOQUEO_POR_PANTALLA,
+    CLUB, ORDENES, NOMBRES, CLAVE: CLAVE2, CLAVE_VIEJA: CLAVE, CLAVE_ELEGIDO, BLOQUES, FONDO, FONDOS, fondoDe, BOTON, BOTONES, SALAS: (GALPONES[CLUB] || GALPONES.los_borrachos_del_tablon).salas, GALPONES, TROFEOS: (GALPONES[CLUB] || GALPONES.los_borrachos_del_tablon).trofeos, MATE: (GALPONES[CLUB] || GALPONES.los_borrachos_del_tablon).mate, REPOSO: (GALPONES[CLUB] || GALPONES.los_borrachos_del_tablon).reposo, DESCANSO: !!(GALPONES[CLUB] || {}).descanso, ORDEN_LOS_BORRACHOS_DEL_TABLON, DESBLOQUEO_POR_PANTALLA,
     FONDOS_PENDIENTES, DOBLADAS_PENDIENTES, disponer, ARTE_TROFEOS, PANELES, INSTRUMENTOS_FALTANTES, INSTRUMENTOS_ENTREGA, instrumentosPendientes: () => Object.keys(NOMBRES).filter(c => !ARTE_TROFEOS.inst[c]),
     // v198: con galpón propio; los del interior (soloCompleta), recién con la campaña completa
     get galpon() { const G = GALPONES[CLUB]; return !!G && (!G.soloCompleta || api.terminada()); },
     CAJAS: CAJAS[CLUB] || null,   // v199
     SIN_DE_PIE: !!(GALPONES[CLUB] || {}).sinDePie, SECTORES: (GALPONES[CLUB] || {}).sectores || null,
     CATEGORIAS, CATEGORIA, categoriaDe,   // v197
-    vencidos() { return est ? validos() : []; },                                    // v144: River, Boca, San Lorenzo, Independiente y Racing tienen galpón propio
+    vencidos() { return est ? validos() : []; },                                    // v144: Los Borrachos del Tablón, La 12, Los Cuervos, Los Diablos Rojos y La Guardia Imperial tienen galpón propio
     get estado() { return est; },
     // Al entrar: si hay campaña guardada de esta barra, se CONTINÚA (aunque se elija otro referente de la misma barra: el referente
     // pasa a ser el elegido y no concede nada). Si no hay, empieza una NUEVA: rival 1, nivel 1, cero vencidos y cero trofeos.
     // Una campaña terminada queda terminada (no vuelve sola al rival 1): para empezar otra, NUEVA CAMPAÑA.
     iniciar(personaje) {
       let elegido = null; try { elegido = localStorage.getItem(CLAVE_ELEGIDO); localStorage.removeItem(CLAVE_ELEGIDO); } catch (e) {}
-      // v198: la marca vieja de River no se aplica a otra barra (antes podía pasar el referente de River a otra campaña)
+      // v198: la marca vieja de Los Borrachos del Tablón no se aplica a otra barra (antes podía pasar el referente de Los Borrachos del Tablón a otra campaña)
       const R = global.ReglasCombate, delClub = id => !R || !R.referentesDelClub || R.referentesDelClub(CLUB.replace(/_/g, '-')).some(r => r.id === id);
       const p = (elegido && delClub(elegido) ? elegido : null) || personaje;
       if (!est) est = vacio(p); else est.personaje = p;
