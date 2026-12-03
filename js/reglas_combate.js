@@ -79,6 +79,14 @@
       specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],   // = Alan
       danioFijo:{ Trompadas:8, Patadas:7 },                                                    // = Alan
       image:'assets/referentes/el_gallego/v349/el_gallego_tarjeta.webp', stats:{Fuerza:4,Aguante:3,Velocidad:5} },   // = Alan
+    // v351 — BEBOTE (Los Diablos Rojos): segunda opción de la barra. Atributos de pelea = El Gallego (= Alan); animaciones propias (js/referentes_v351.js).
+    { id:'bebote', title:'Bebote', origin:'Avellaneda',
+      description:'Flaco y rápido, de conjunto deportivo rojo y lentes oscuros.',
+      specialty:'Referente de la barra de Los Diablos Rojos / Peleador completo.',
+      bio:'Conjunto deportivo rojo de Los Diablos Rojos, lentes oscuros y zapatillas blancas. Pelea igual de completo que El Gallego: golpes, agarres y combinaciones.',
+      specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],
+      danioFijo:{ Trompadas:8, Patadas:7 },
+      image:'assets/referentes/bebote/v351/bebote_tarjeta.webp', stats:{Fuerza:4,Aguante:3,Velocidad:5} },
     // v59 — CACHO (La Guardia Imperial). No se le definió un perfil de pelea propio: se usan las REGLAS GENERALES
     // vigentes para referentes, sin daños fijos ni ventajas. Fuerza 3 = multiplicador neutro ×1,00; las seis técnicas como
     // especialidad = tabla base DANIO_ESPECIALIDAD tal cual (piña 7, patada 9, rodilla 6, codo 6, cabeza 7, agarre 8).
@@ -330,6 +338,7 @@
     cacho: [4, 5, 5, 4, 3, 5, 4, 4, 5],   // la_guardia_imperial:cacho · Cacho de Ciudadela
     el_armenio: [4, 5, 4, 5, 4, 4, 5, 3, 5],   // la_guardia_imperial:el_armenio · El Armenio
     el_gallego: [5, 5, 5, 4, 3, 5, 4, 4, 5],   // los_diablos_rojos:el_gallego · El Gallego
+    bebote: [5, 5, 5, 4, 3, 5, 4, 4, 5],   // los_diablos_rojos:bebote · Bebote (v351: = El Gallego)
     el_loco_tito: [4, 5, 3, 5, 4, 4, 5, 3, 5],   // pirata_cordobes:loco_tito · El Loco Tito
     gitano: [4, 5, 4, 4, 3, 5, 4, 4, 5],   // pirata_cordobes:gitano · Gitano
     lucas: [4, 4, 4, 5, 4, 4, 5, 3, 5],   // pirata_cordobes:lucas · Lucas
@@ -363,7 +372,7 @@
   // pero ya no aparecen en el selector. Para volver a sumarlos, agregar su id acá.
   // v105 — retratos del selector de El Gordo Cadena, El Abuelo de Los Gallos, El Paraguayo y El Tarta: PNG corregidos
   // (personajes/RETRATOS_LOS_GALLOS_TOREROS_CORREGIDOS_v2/*_selector_v2.png, alfa restaurada). Ruta propia SOLO para el selector: el combate sigue con sus 44 poses.
-  const IDS_SELECCIONABLES = ['william', 'alan', 'matute', 'el_gallego', 'cacho', 'cdp', 'abuelo', 'el_chivo', 'el_loco_tito', 'gitano', 'lucas', 'gallego_emilio_los_cuervos', 'el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel', 'pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros', 'pimpi_la_mas_popular', 'el_panadero_la_mas_popular', 'manzanita', 'corea', 'el_abuelo_los_gallos', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros', 'el_armenio', 'el_tuerto', 'el_manco'];   // v104: + Villeros   // v103: + El Armenio (La Guardia Imperial) · v102: + Funebreros (sin animaciones todavía)   // v101: + Los Gallos y Toreros   // v97: + La Más Popular · v98: + Manzanita (La 12)   // v95: + La Fiel y Los Guerreros · v92: + Pirata Cordobés (solo con Pirata Cordobés) · v94: + Gallego Emilio (solo Los Cuervos)   // v63: + El Chivo (solo Los Cuervos)   // v60: + Cabeza de Poronga y El Abuelo (solo La 12)   // v59: + Cacho (solo La Guardia Imperial)   // v58: + El Gallego (solo Los Diablos Rojos: ver REFERENTES_POR_CLUB)
+  const IDS_SELECCIONABLES = ['william', 'alan', 'matute', 'el_gallego', 'bebote', 'cacho', 'cdp', 'abuelo', 'el_chivo', 'el_loco_tito', 'gitano', 'lucas', 'gallego_emilio_los_cuervos', 'el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel', 'pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros', 'pimpi_la_mas_popular', 'el_panadero_la_mas_popular', 'manzanita', 'corea', 'el_abuelo_los_gallos', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros', 'el_armenio', 'el_tuerto', 'el_manco'];   // v104: + Villeros   // v103: + El Armenio (La Guardia Imperial) · v102: + Funebreros (sin animaciones todavía)   // v101: + Los Gallos y Toreros   // v97: + La Más Popular · v98: + Manzanita (La 12)   // v95: + La Fiel y Los Guerreros · v92: + Pirata Cordobés (solo con Pirata Cordobés) · v94: + Gallego Emilio (solo Los Cuervos)   // v63: + El Chivo (solo Los Cuervos)   // v60: + Cabeza de Poronga y El Abuelo (solo La 12)   // v59: + Cacho (solo La Guardia Imperial)   // v58: + El Gallego (solo Los Diablos Rojos: ver REFERENTES_POR_CLUB)
   const REEMPLAZO_RETIRADO = 'alan';     // si una partida guardada tiene uno retirado, se usa este
 
   // ---- Cálculos --------------------------------------------------------
@@ -378,7 +387,7 @@
      La clave es el club DEL JUGADOR (el elegido en el selector de barras), no el rival ni el estadio.
      Cada referente aparece solo en su club. Los clubes con lista vacía todavía no tienen referentes: el selector lo
      muestra y no deja jugar (no se usa un personaje de respaldo). */
-  const REFERENTES_POR_CLUB = { los_borrachos_del_tablon: ['william', 'alan', 'matute'], la_12: ['cdp', 'abuelo', 'manzanita', 'corea'], la_guardia_imperial: ['cacho', 'el_armenio'], los_diablos_rojos: ['el_gallego'], los_cuervos: ['el_chivo', 'gallego_emilio_los_cuervos'], pirata_cordobes: ['el_loco_tito', 'gitano', 'lucas'], la_fiel: ['el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel'], los_guerreros: ['pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros'], la_mas_popular: ['pimpi_la_mas_popular', 'el_panadero_la_mas_popular'], los_gallos: ['el_abuelo_los_gallos', 'el_gordo_cadena'], toreros: ['el_paraguayo', 'el_colo', 'el_tarta'], funebreros: ['muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros'], villeros: ['el_tuerto', 'el_manco'] };   // v102   // v101   // v97: La Más Popular   // v95   // v92: Pirata Cordobés, en este orden   // v58: El Gallego, único de Los Diablos Rojos · v59: Cacho, único de La Guardia Imperial · v60: La 12 = Cabeza de Poronga y El Abuelo · v63: Los Cuervos = El Chivo · v96: Los Borrachos del Tablón = William + Alan + Matute
+  const REFERENTES_POR_CLUB = { los_borrachos_del_tablon: ['william', 'alan', 'matute'], la_12: ['cdp', 'abuelo', 'manzanita', 'corea'], la_guardia_imperial: ['cacho', 'el_armenio'], los_diablos_rojos: ['el_gallego', 'bebote'], los_cuervos: ['el_chivo', 'gallego_emilio_los_cuervos'], pirata_cordobes: ['el_loco_tito', 'gitano', 'lucas'], la_fiel: ['el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel'], los_guerreros: ['pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros'], la_mas_popular: ['pimpi_la_mas_popular', 'el_panadero_la_mas_popular'], los_gallos: ['el_abuelo_los_gallos', 'el_gordo_cadena'], toreros: ['el_paraguayo', 'el_colo', 'el_tarta'], funebreros: ['muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros'], villeros: ['el_tuerto', 'el_manco'] };   // v102   // v101   // v97: La Más Popular   // v95   // v92: Pirata Cordobés, en este orden   // v58: El Gallego, único de Los Diablos Rojos · v59: Cacho, único de La Guardia Imperial · v60: La 12 = Cabeza de Poronga y El Abuelo · v63: Los Cuervos = El Chivo · v96: Los Borrachos del Tablón = William + Alan + Matute
   const clubNormal = club => String(club || '').replace(/-/g, '_');
   const idsDelClub = club => (REFERENTES_POR_CLUB[clubNormal(club)] || []).filter(id => IDS_SELECCIONABLES.includes(id));
   const referentesDelClub = club => idsDelClub(club).map(referentePorId).filter(Boolean);

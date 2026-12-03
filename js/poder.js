@@ -34,7 +34,8 @@
     // pose 0 = mano arriba · pose 1 = da la orden. La lluvia (y el resultado, una sola vez) arranca al entrar en la pose 1.
     matute: { orden: 0.45, fin: 1.10 },   // tiempos ya ajustados en la v35 (se conservan)
     alan:   { orden: 0.25, fin: 0.45 },   // pedido: ~250 ms la primera pose y ~200 ms la segunda
-    el_gallego: { orden: 0.25, fin: 0.45 }   // v58: = Alan
+    el_gallego: { orden: 0.25, fin: 0.45 },   // v58: = Alan
+    bebote: { orden: 0.25, fin: 0.45 }   // v351: = El Gallego
   };
   SENIAS.william = { ...SENIAS.alan };   // v82: William reutiliza el poder de Alan con sus poses 29 (preparar) y 30 (golpe)
   const SENIA_SIN_POSES = { orden: 0.25, fin: 0.45 };   // personaje sin poses de poder: su propia guardia

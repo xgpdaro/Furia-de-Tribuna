@@ -2113,7 +2113,7 @@
       if (CAMP.trofeos().includes(r)) { const D = CAMP.disponer && CAMP.disponer(r, CAMP.TROFEOS[r]); if (D && D.inst && D.inst.length) continue; }
       g.drawImage(im, C.x, C.y, anW(im), anH(im));
     }
-    if (!S.conRef) for (const club of CAMP.trofeos()) { const T = CAMP.TROFEOS[club]; if (T && T.sala === i) dibujarTrofeo(club, T); }   // v221: con escena propia, los trofeos de esta sala son sus recortes
+    if (!S.conRef) for (const club of CAMP.trofeos()) { const T = CAMP.TROFEOS[club]; if (T && T.sala === i && !(S.pintados || []).includes(club)) dibujarTrofeo(club, T); }   // v351: «pintados» = ya vienen en el fondo   // v221: con escena propia, los trofeos de esta sala son sus recortes
     { const O = galpon.ocluyes && galpon.ocluyes[i]; if (S.ocluye && O) g.drawImage(O, S.ocluye.x, S.ocluye.y, anW(O), anH(O)); }   // v157: personas SIEMPRE delante de los trofeos
     if (S.radio && S.radio.src && galpon.radio) { g.drawImage(galpon.radio, S.radio.x, S.radio.y, anW(galpon.radio), anH(galpon.radio)); dibujarParlante(S.radio, galpon.radio); }
     else if (S.radio && !S.radio.src && fRadio) dibujarParlante(S.radio, fRadio);   // v144: radio dibujada en el fondo
