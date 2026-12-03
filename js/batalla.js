@@ -232,6 +232,9 @@
   /* v82 — WILLIAM ya tiene sus 35 poses y su perfil en el juego (js/sprites_referentes.js · js/reglas_combate.js): se usan tal cual. */
   const refPorId = id => R.referentePorId(id);
   const DEF_REF = id => window.SPRITES_REFERENTES[id];
+  /* v345 — El Abuelo salía ~14 % más chico que los demás referentes (su escala V298 copiaba el alto de su dibujo anterior, más bajo):
+     en la batalla mide como el resto (el cuerpo de su guardia nueva mide 1173,5 px, como el de Corea, Matute, Cacho o El Gallego). */
+  { const D = DEF_REF('abuelo'); if (D && D.altoReferencia && D.altoReferencia.V298 > 1300) D.altoReferencia = { ...D.altoReferencia, V298: 1174 }; }
   const DEF_NPC = id => window.SPRITES_ENEMIGOS[id];
   function manifiesto() {
     const out = [];
