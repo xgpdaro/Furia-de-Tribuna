@@ -22,10 +22,9 @@
     william: {"src": "assets/referentes/william/derrota/william_muerto_acostado.webp", "ref": 1689, "pie": 700, "ancla": 890.5},
     matute: {"src": "assets/referentes/matute/derrota/matute_muerto_acostado.webp", "ref": 1587, "pie": 765, "ancla": 909.5},
     cacho: {"src": "assets/referentes/cacho/derrota/cacho_muerto_acostado.webp", "ref": 1584, "pie": 728, "ancla": 873.0},
-    el_gallego: {"src": "assets/referentes/el_gallego/derrota/el_gallego_muerto_acostado.webp", "ref": 1581, "pie": 736, "ancla": 886.5},
     el_chivo: {"src": "assets/referentes/el_chivo/derrota/el_chivo_muerto_acostado.webp", "ref": 1651, "pie": 727, "ancla": 901.5}
   };
-  const ENEMIGO = {"abuelo": "el_abuelo", "cdp": "cabeza_de_poronga", "matute": "matute", "cacho": "cacho", "el_gallego": "el_gallego", "el_chivo": "el_chivo"};
+  const ENEMIGO = {"abuelo": "el_abuelo", "cdp": "cabeza_de_poronga", "matute": "matute", "cacho": "cacho", "el_chivo": "el_chivo"};
   const R = window.SPRITES_REFERENTES || {}, E = window.SPRITES_ENEMIGOS || {}, aplicados = [];
   for (const [rid, m] of Object.entries(POSES)) {
     const D = R[rid];

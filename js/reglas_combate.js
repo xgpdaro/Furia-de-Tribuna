@@ -78,7 +78,7 @@
       bio:'Grandote de campera roja de Los Diablos Rojos, jean azul y zapatos. Pelea igual de completo que Alan: golpes, agarres y combinaciones.',
       specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],   // = Alan
       danioFijo:{ Trompadas:8, Patadas:7 },                                                    // = Alan
-      image:'assets/referentes/el_gallego/el_gallego_guardia_derecha.webp', stats:{Fuerza:4,Aguante:3,Velocidad:5} },   // = Alan
+      image:'assets/referentes/el_gallego/v349/el_gallego_tarjeta.webp', stats:{Fuerza:4,Aguante:3,Velocidad:5} },   // = Alan
     // v59 — CACHO (La Guardia Imperial). No se le definió un perfil de pelea propio: se usan las REGLAS GENERALES
     // vigentes para referentes, sin daños fijos ni ventajas. Fuerza 3 = multiplicador neutro ×1,00; las seis técnicas como
     // especialidad = tabla base DANIO_ESPECIALIDAD tal cual (piña 7, patada 9, rodilla 6, codo 6, cabeza 7, agarre 8).

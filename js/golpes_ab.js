@@ -26,16 +26,6 @@
       patadaB_D: {"src": "assets/referentes/cacho/golpes/cacho_patada_b_derecha.webp", "mira": "der", "ref": 1146, "pie": 1329, "ancla": 444.0, "alcance": 169.8},
       patadaB_I: {"src": "assets/referentes/cacho/golpes/cacho_patada_b_izquierda.webp", "mira": "izq", "ref": 1146, "pie": 1324, "ancla": 582.0, "alcance": 172.5}
     },
-    el_gallego: {
-      pinaA_D: {"src": "assets/referentes/el_gallego/golpes/el_gallego_pina_a_derecha.webp", "mira": "der", "ref": 1199, "pie": 1303, "ancla": 460.0, "alcance": 185.0},
-      pinaA_I: {"src": "assets/referentes/el_gallego/golpes/el_gallego_pina_a_izquierda.webp", "mira": "izq", "ref": 1199, "pie": 1291, "ancla": 681.0, "alcance": 181.3},
-      pinaB_D: {"src": "assets/referentes/el_gallego/golpes/el_gallego_pina_b_derecha.webp", "mira": "der", "ref": 1228, "pie": 1307, "ancla": 566.0, "alcance": 140.5},
-      pinaB_I: {"src": "assets/referentes/el_gallego/golpes/el_gallego_pina_b_izquierda.webp", "mira": "izq", "ref": 1228, "pie": 1295, "ancla": 605.0, "alcance": 138.8},
-      patadaA_D: {"src": "assets/referentes/el_gallego/golpes/el_gallego_patada_a_derecha.webp", "mira": "der", "ref": 1126, "pie": 1302, "ancla": 414.0, "alcance": 207.7},
-      patadaA_I: {"src": "assets/referentes/el_gallego/golpes/el_gallego_patada_a_izquierda.webp", "mira": "izq", "ref": 1126, "pie": 1322, "ancla": 740.0, "alcance": 213.3},
-      patadaB_D: {"src": "assets/referentes/el_gallego/golpes/el_gallego_patada_b_derecha.webp", "mira": "der", "ref": 1021, "pie": 1286, "ancla": 536.0, "alcance": 194.6},
-      patadaB_I: {"src": "assets/referentes/el_gallego/golpes/el_gallego_patada_b_izquierda.webp", "mira": "izq", "ref": 1021, "pie": 1240, "ancla": 603.0, "alcance": 189.9}
-    },
     cdp: {
       pinaA_D: {"src": "assets/referentes/cdp/golpes/cabeza_de_poronga_pina_a_derecha.webp", "mira": "der", "ref": 1211, "pie": 1286, "ancla": 459.0, "alcance": 183.2},
       pinaA_I: {"src": "assets/referentes/cdp/golpes/cabeza_de_poronga_pina_a_izquierda.webp", "mira": "izq", "ref": 1211, "pie": 1319, "ancla": 668.0, "alcance": 184.3},
@@ -88,7 +78,7 @@
   const BASES = ['pinaA', 'pinaB', 'patadaA', 'patadaB'];
   // Secuencias propias (si no figura, J = A → B → la de siempre · K = A → B → la de siempre)
   const SEQ = { william: { Trompadas: ['pinaA_D', 'cross_D', 'pinaB_D'], Patadas: ['patadaA_D', 'opuesta_D', 'patadaB_D'] } };
-  const ENEMIGO = { cacho: 'cacho', el_gallego: 'el_gallego', cdp: 'cabeza_de_poronga', abuelo: 'el_abuelo' };   // los mismos como rivales (jefes)
+  const ENEMIGO = { cacho: 'cacho', cdp: 'cabeza_de_poronga', abuelo: 'el_abuelo' };   // los mismos como rivales (jefes)
   const R = window.SPRITES_REFERENTES || {}, E = window.SPRITES_ENEMIGOS || {};
   for (const [rid, P] of Object.entries(POSES)) {
     const D = R[rid];

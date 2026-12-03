@@ -96,84 +96,10 @@ window.SPRITES_REFERENTES.matute = {
    parte más baja del cuerpo en caída/KO); ancla = mediana de la cintura (pecho en las patadas; centro en caída/KO).
    Guardia, piña, patada y bloqueo tienen dibujo propio a la izquierda (pares); el resto se espeja al dibujar.
    NO se usan como recuperación «recoger_botella» y «beber» (damajuana): quedan en la carpeta original. */
-window.SPRITES_REFERENTES.el_gallego = {
-  altoReferencia: { G: 1344, KO: 1560 },
-  frames: {
-      "guardiaDer": { src: "assets/referentes/el_gallego/el_gallego_guardia_derecha.webp", mira: "der", grupo: "G", pie: 1367, ancla: 548.0 },
-      "guardiaIzq": { src: "assets/referentes/el_gallego/el_gallego_guardia_izquierda.webp", mira: "izq", grupo: "G", pie: 1375, ancla: 585.0 },
-      "guardiaFrente": { src: "assets/referentes/el_gallego/el_gallego_guardia_frente.webp", mira: "frente", grupo: "G", pie: 1365, ancla: 544.0 },
-      "guardiaEspalda": { src: "assets/referentes/el_gallego/el_gallego_guardia_espalda.webp", mira: "espalda", grupo: "G", pie: 1363, ancla: 551.0 },
-      "camD1": { src: "assets/referentes/el_gallego/el_gallego_caminar_derecha_01.webp", mira: "der", grupo: "G", pie: 1362, ancla: 501.0 },   // caminata a la derecha: 01 → 03 → 02 → 03 (02 = corrección con la pierna contraria)
-      "camD2": { src: "assets/referentes/el_gallego/el_gallego_caminar_derecha_02.webp", mira: "der", grupo: "G", pie: 1353, ancla: 522.0 },
-      "camD3": { src: "assets/referentes/el_gallego/el_gallego_caminar_derecha_03.webp", mira: "der", grupo: "G", pie: 1334, ancla: 541.0 },
-      "camI1": { src: "assets/referentes/el_gallego/el_gallego_caminar_izquierda_01.webp", mira: "izq", grupo: "G", pie: 1358, ancla: 618.0 },
-      "camI2": { src: "assets/referentes/el_gallego/el_gallego_caminar_izquierda_02.webp", mira: "izq", grupo: "G", pie: 1352, ancla: 568.0 },   // corrección «dos brazos» (copia en ENTREGA)
-      "camI3": { src: "assets/referentes/el_gallego/el_gallego_caminar_izquierda_03.webp", mira: "izq", grupo: "G", pie: 1343, ancla: 604.0 },
-      "camF1": { src: "assets/referentes/el_gallego/el_gallego_caminar_frente_01.webp", mira: "frente", grupo: "G", pie: 1366, ancla: 517.0 },
-      "camF2": { src: "assets/referentes/el_gallego/el_gallego_caminar_frente_02.webp", mira: "frente", grupo: "G", pie: 1372, ancla: 600.0 },
-      "camF3": { src: "assets/referentes/el_gallego/el_gallego_caminar_frente_03.webp", mira: "frente", grupo: "G", pie: 1371, ancla: 593.0 },
-      "camFp": { src: "assets/referentes/el_gallego/el_gallego_caminar_frente_paso.webp", mira: "frente", grupo: "G", pie: 1360, ancla: 514.4 },   // v93: paso (transición) · ancla alineada por cabeza y torso con camF1
-      "camFb": { src: "assets/referentes/el_gallego/el_gallego_caminar_frente_b.webp", mira: "frente", grupo: "G", pie: 1368, ancla: 512.0 },   // v93: zancada con la OTRA pierna
-      "camE1": { src: "assets/referentes/el_gallego/el_gallego_caminar_espalda_01.webp", mira: "espalda", grupo: "G", pie: 1348, ancla: 520.0 },
-      "camE2": { src: "assets/referentes/el_gallego/el_gallego_caminar_espalda_02.webp", mira: "espalda", grupo: "G", pie: 1356, ancla: 507.0 },
-      "camE3": { src: "assets/referentes/el_gallego/el_gallego_caminar_espalda_03.webp", mira: "espalda", grupo: "G", pie: 1369, ancla: 526.0 },
-      "pinaDer": { src: "assets/referentes/el_gallego/el_gallego_pina_derecha.webp", mira: "der", grupo: "G", pie: 1332, ancla: 478.0 },
-      "pinaIzq": { src: "assets/referentes/el_gallego/el_gallego_pina_izquierda.webp", mira: "izq", grupo: "G", pie: 1328, ancla: 696.0 },
-      "patadaDer": { src: "assets/referentes/el_gallego/el_gallego_patada_derecha.webp", mira: "der", grupo: "G", pie: 1305, ancla: 462.0 },
-      "patadaIzq": { src: "assets/referentes/el_gallego/el_gallego_patada_izquierda.webp", mira: "izq", grupo: "G", pie: 1302, ancla: 634.0 },
-      "codazo": { src: "assets/referentes/el_gallego/el_gallego_codazo.webp", mira: "der", grupo: "G", pie: 1328, ancla: 594.5 },
-      "agarre": { src: "assets/referentes/el_gallego/el_gallego_agarre.webp", mira: "der", grupo: "G", pie: 1340, ancla: 443.0 },
-      "bloqueoDer": { src: "assets/referentes/el_gallego/el_gallego_bloqueo_derecha.webp", mira: "der", grupo: "G", pie: 1362, ancla: 540.0 },
-      "bloqueoIzq": { src: "assets/referentes/el_gallego/el_gallego_bloqueo_izquierda.webp", mira: "izq", grupo: "G", pie: 1369, ancla: 599.0 },
-      "golpe1": { src: "assets/referentes/el_gallego/el_gallego_recibir_golpe_01.webp", mira: "der", grupo: "G", pie: 1352, ancla: 611.0 },
-      "golpe2": { src: "assets/referentes/el_gallego/el_gallego_recibir_golpe_02.webp", mira: "der", grupo: "G", pie: 1355, ancla: 571.0 },
-      "golpe3": { src: "assets/referentes/el_gallego/el_gallego_recibir_golpe_03.webp", mira: "der", grupo: "G", pie: 1352, ancla: 564.0 },
-      "caida": { src: "assets/referentes/el_gallego/el_gallego_caida.webp", mira: "der", grupo: "G", pie: 1256, ancla: 567.0, sinGiro: true },   // caída hacia atrás (antes del KO)
-      "ko": { src: "assets/referentes/el_gallego/el_gallego_ko.webp", mira: "der", grupo: "KO", pie: 810, ancla: 890.0, sinGiro: true },   // tendido: lienzo 1774×887 (grupo KO: el cuerpo acostado mide ~1,05 veces el alto de pie, sin estirarlo)
-      "levantarse": { src: "assets/referentes/el_gallego/el_gallego_levantarse.webp", mira: "der", grupo: "G", pie: 1274, ancla: 580.0 },   // sin uso por ahora: el protagonista no tiene estado de levantarse en el motor (TODO)
-      "poder01": { src: "assets/referentes/el_gallego/el_gallego_poder_01.webp", mira: "der", grupo: "G", pie: 1365, ancla: 506.0 },
-      "poder02": { src: "assets/referentes/el_gallego/el_gallego_poder_02.webp", mira: "der", grupo: "G", pie: 1347, ancla: 434.0 },
-      // v70: recuperación de Los Diablos Rojos = FERNET CON COCA en botella cortada (reemplaza a la hamburguesa en esta acción).
-      // Mismo lienzo 1122×1402 y mismo tamaño de dibujo que la guardia → grupo G. pie = suela (en recoger, la suela de las botas;
-      // el vaso apoya a la misma altura); ancla = mediana de la cintura. Los PNG ya traen el vaso en la mano: no se dibuja otro.
-      "fer1": { src: "assets/referentes/el_gallego/recuperacion/el_gallego_fernet_01_recoger.webp", mira: "der", grupo: "G", pie: 1262, ancla: 497.0 },   // recoger (agachado, NO se estira)
-      "fer2": { src: "assets/referentes/el_gallego/recuperacion/el_gallego_fernet_02_sostener.webp", mira: "der", grupo: "G", pie: 1366, ancla: 533.0 },
-      "fer3": { src: "assets/referentes/el_gallego/recuperacion/el_gallego_fernet_03_tomar.webp", mira: "der", grupo: "G", pie: 1359, ancla: 513.0 },   // el vaso toca la la_12: se mantiene durante el sorbo
-      "fer4": { src: "assets/referentes/el_gallego/recuperacion/el_gallego_fernet_04_bajar.webp", mira: "der", grupo: "G", pie: 1367, ancla: 575.0 },
-  },
-  pares: { guardiaDer: 'guardiaIzq', pinaDer: 'pinaIzq', patadaDer: 'patadaIzq', bloqueoDer: 'bloqueoIzq' },
-  anim: {
-    bloqueo: ['bloqueoDer'],                                     // a la izquierda: bloqueoIzq (par)
-    quieto: ['guardiaDer'], quietoFrente: ['guardiaFrente'], quietoEspalda: ['guardiaEspalda'],
-    caminaLadoDer: ['camD1', 'camD3', 'camD2', 'camD3'],         // 01 → 03 → 02 → 03: las piernas se alternan
-    caminaLadoIzq: ['camI1', 'camI3', 'camI2', 'camI3'],         // dibujos propios mirando a la izquierda
-    caminaAbajo: ['camF1', 'camFp', 'camFb', 'camFp'],          // v93: A → paso → B → paso (antes 01 → 03 → 02 → 03: siempre la misma pierna)
-    caminaArriba: ['camE1', 'camE3', 'camE2', 'camE3'],
-    Trompadas: ['pinaDer'], Patadas: ['patadaDer'], Codazos: ['codazo'],
-    Rodillazos: ['patadaDer'],                                   // como Alan: no hay rodillazo, usa la patada
-    Cabezazos: ['agarre'],                                       // TODO(arte): no hay cabezazo; usa el agarre (manos al rival)
-    Agarres: ['pinaDer'], agarrando: ['agarre'], comboPina: ['pinaDer'], comboCabezazo: ['agarre'],
-    dolor: ['golpe1', 'golpe2', 'golpe3'],                       // inicio → reacción fuerte → recuperación
-    koCaida: ['caida'], ko: ['ko'],                              // derrota: cae hacia atrás y queda tendido (sin girar la imagen)
-    victoria: ['guardiaFrente'],
-    poder: ['poder01', 'poder02'],
-    damajuana: ['fer1', 'fer2', 'fer3', 'fer4']                  // v70: recuperación de Los Diablos Rojos: fernet (recoger → sostener → tomar → bajar → guardia)
-  },
-  tiempos: { dolor: [0.10, 0.20, 0.15], tomar: 0.7 },          // = Alan · v70: «tomar» ocupa el 70 % de la etapa de beber (sorbo); «bajar», el resto
-  zancada: 44, zancadaLado: 46,                                  // = Alan (misma velocidad de paso)
-  pasoMs: { caminaAbajo: 140 },                                  // v93: de frente, ciclo por tiempo (140 ms por cuadro); los otros rumbos siguen por distancia
-  fps: { camina: 7 }
+window.SPRITES_REFERENTES.el_gallego = {   // v349: sus cuadros vienen de js/referentes_v349.js (paquete de 125 PNG, campera sin escudo)
+  altoReferencia: {}, frames: {}, pares: {}, anim: { quieto: [] },
+  tiempos: {"dolor": [0.1, 0.2, 0.15], "tomar": 0.7}, zancada: 44, zancadaLado: 46, pasoMs: {"caminaAbajo": 140}, fps: {"camina": 7}
 };
-
-/* ---- CACHO (v59) — referente de LA GUARDIA IMPERIAL / La Guardia Imperial ----------------
-   Paquete animaciones_nuevas/cacho/ENTREGA (36 PNG). Se limpió solamente un ruido de alfa casi invisible (≤9 de 255)
-   lejos del cuerpo; los bordes son oscuros (sin halos claros). Escala: grupo G = alto de la guardia (1458 px en el lienzo
-   de 1024×1536). Algunas poses vinieron dibujadas a otro tamaño (medido comparando el tamaño de la cabeza) y tienen su
-   propio grupo para que el cuerpo mida igual: D2 (caminar 02, ×0,93), P (patadas, ×0,88), C (agachado: recoger y
-   levantarse, ×1,24) y KO (tendido, ×0,91). pie = suela (o lo más bajo del cuerpo); ancla = mediana de la cintura
-   (pecho en las patadas; centro en caída/KO/agachado).
-   CAMINATA A LA IZQUIERDA: con autorización de Darío se usan los cuadros hacia la DERECHA espejados por el motor
-   (caminar_izquierda_0X del paquete no se usan). Guardia, piña, patada y bloqueo sí tienen dibujo propio a la izquierda. */
 window.SPRITES_REFERENTES.cacho = {
   altoReferencia: { G: 1458, D2: 1356, P: 1283, C: 1808, KO: 1327 },
   frames: {
