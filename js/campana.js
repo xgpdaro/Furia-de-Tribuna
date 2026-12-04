@@ -316,6 +316,13 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
   /* v356 — LA FIEL: las dos salas usan como base los fondos SIN TROFEOS aprobados (talleres/*_sin_trofeos; delantera uno por referente con
      él ya sentado tomando mate — sin sprite extra —, trasera la misma para los tres). Los trofeos ganados se siguen poniendo con los mismos
      recortes por sector (calzan en el mismo lugar). Se borraron los vacíos viejos sala1_*_vacia_acero / sala2_vacia_acero. */
+  /* v357 — LA FIEL con TODOS los trofeos de la sala: el PNG completo aprobado tal cual (ya trae banderas, bombos, redoblantes y, en el
+     frente, al referente sentado con mate). En ese estado no se dibujan recortes por sector ni ningún sprite del referente. */
+  { const F = GALPONES.la_fiel, DIR = 'assets/galpon/la_fiel/';
+    const CON = { el_capo_la_fiel: '01_sala_principal_la_fiel_con_trofeos_v2.png', el_toro_la_fiel: '01_sala_principal_la_fiel_el_toro_con_trofeos_v2.png', el_viejo_la_fiel: '01_sala_principal_la_fiel_el_viejo_con_trofeos_v2.png' };
+    F.salas[0].completo = null;   // (el genérico sala1_completa.webp no existe)
+    for (const [rid, f] of Object.entries(CON)) if (F.salas[0].porRef[rid]) F.salas[0].porRef[rid].completo = DIR + f;
+    F.salas[1].completo = DIR + '02_sala_trasera_la_fiel_con_trofeos_v2.png'; }
   { const S0 = GALPONES.pirata_cordobes.salas[0];   // v204 — PIRATA CORDOBÉS, sala delantera v3/v1 (PIRATA_CORDOBES_SALA_DELANTERA_v3): escena propia por referente
     S0.radio = { src: null, parlante: { x: 118, y: 757, r: 26 } };   // radio de la mesa chica, junto al referente
     S0.porRef = Object.fromEntries(Object.entries({"el_loco_tito": {"la_fiel": [228, 261], "los_guerreros": [544, 261], "la_mas_popular": [885, 261], "la_12": [1228, 261]}, "gitano": {"la_fiel": [228, 261], "los_guerreros": [553, 261], "la_mas_popular": [892, 261], "la_12": [1238, 261]}, "lucas": {"la_fiel": [228, 261], "los_guerreros": [553, 261], "la_mas_popular": [885, 261], "la_12": [1228, 261]}}).map(([rid, L]) => [rid, {   // v220: frente ACERO (pirata_cordobes-referente-N-{sin,con}-trofeos, 1=El Loco Tito 2=Gitano 3=Lucas), alineado al encuadre del juego, sin compresión
