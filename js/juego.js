@@ -2021,7 +2021,8 @@
     galpon.sala = 0; galpon.mov = null; galpon.faltas = []; galpon.completos = [];
     galpon.fondoSrc = salaRef(0).fondo; galpon.radio = null; galpon.ocluye = null; galpon.ocluyes = [];
     CAMP.SALAS.forEach((S0, i) => { const S = salaRef(i);
-      fijar(S.fondo, im => { galpon.fondos[i] = im; if (!i) galpon.fondo = im; });
+      const nada = S.sinTrofeos && S.sectores && !Object.keys(S.sectores).some(r => CAMP.trofeos().includes(r));   // v355: sala sin ningún trofeo ganado
+      fijar(nada ? S.sinTrofeos : S.fondo, im => { galpon.fondos[i] = im; if (!i) galpon.fondo = im; });
       if (S.ocluye) fijar(S.ocluye.src, im => { galpon.ocluyes[i] = im; if (i) galpon.ocluye = im; });   // v157: una capa por sala
       if (S.sectores) {   // v200: galpones del interior: sector por sector (solo se piden los ganados) y la imagen completa si ya están los cuatro
         galpon.sectores = galpon.sectores || {}; const gan = CAMP.trofeos(), L = Object.keys(S.sectores);
