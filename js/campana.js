@@ -304,22 +304,18 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
   { const S0 = GALPONES.la_fiel.salas[0];   // v202
     S0.radio = { src: null, parlante: { x: 118, y: 712, r: 20 } };   // radio de la mesa lateral, junto al referente
     S0.porRef = Object.fromEntries(Object.entries({"el_capo_la_fiel": {"pirata_cordobes": [228, 258], "la_mas_popular": [538, 258], "los_guerreros": [874, 258], "los_borrachos_del_tablon": [1231, 258]}, "el_toro_la_fiel": {"pirata_cordobes": [228, 258], "la_mas_popular": [538, 258], "los_guerreros": [872, 258], "los_borrachos_del_tablon": [1224, 258]}, "el_viejo_la_fiel": {"pirata_cordobes": [228, 258], "la_mas_popular": [540, 258], "los_guerreros": [868, 258], "los_borrachos_del_tablon": [1230, 258]}}).map(([rid, L]) => [rid, { conRef: true, completo: null,   // v223: ACERO (la_fiel-galpon-adelante-[ref-]{sin,con}-trofeos-acero), alineadas al encuadre del juego; completa = base + 4 recortes
-      fondo: `assets/galpon/la_fiel/sala1_${rid}_vacia_acero.webp`,
+      fondo: 'assets/galpon/la_fiel/' + { el_capo_la_fiel: '01_sala_principal_la_fiel_sin_trofeos_v3.png', el_toro_la_fiel: '01_sala_principal_la_fiel_el_toro_sin_trofeos.png', el_viejo_la_fiel: '01_sala_principal_la_fiel_el_viejo_sin_trofeos.png' }[rid],   // v356: fondos sin trofeos aprobados (con el referente sentado con mate)
       sectores: Object.fromEntries(Object.entries(L).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_fiel/trofeo1_${rid}_${r}_acero.webp`, x, y }])) }]));
     GALPONES.la_fiel.mate = {};   // el referente ya está dibujado en la escena
     // v203 — sala trasera con FERNET (LA_FIEL_TRASERA_FERNET_v5): completa = 02_sala_trasera_completa_fernet_v5 tal cual; la vacía se compone
     // con la sin trofeos v2 + la mesa de adelante de la versión fernet (fernet a la izquierda, sin mate del medio). Falta la vacía propia.
     // v223 — trasera ACERO (la_fiel-galpon-atras-{sin,con}-trofeos-acero), alineada al encuadre del juego; con los 4 ganados = base + 4 recortes (sin el aviso TRUCO ACTIVADO del PNG)
-    Object.assign(GALPONES.la_fiel.salas[1], { fondo: 'assets/galpon/la_fiel/sala2_vacia_acero.webp', completo: null,
+    Object.assign(GALPONES.la_fiel.salas[1], { fondo: 'assets/galpon/la_fiel/02_sala_trasera_la_fiel_sin_trofeos_v2.png', completo: null,   // v356: trasera sin trofeos aprobada, igual para los tres
       sectores: Object.fromEntries(Object.entries({"la_12": [665, 241], "la_guardia_imperial": [898, 241], "los_diablos_rojos": [1133, 241], "los_cuervos": [1366, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_fiel/trofeo2_${r}_acero.webp`, x, y }])) });
   }
-  /* v355 — LA FIEL, fondos SIN TROFEOS aprobados (talleres/*_sin_trofeos): solo mientras la sala no tiene ningún trofeo ganado. Delantera:
-     uno por referente, con él ya sentado tomando mate (sin sprite extra: sinDePie, mate {}). Trasera: el mismo para los tres. Con algún
-     trofeo de la sala ganado sigue todo como antes (fondo vacío acero + recortes por sector). */
-  { const F = GALPONES.la_fiel, DIR = 'assets/galpon/la_fiel/';
-    const SIN = { el_capo_la_fiel: '01_sala_principal_la_fiel_sin_trofeos_v3.png', el_toro_la_fiel: '01_sala_principal_la_fiel_el_toro_sin_trofeos.png', el_viejo_la_fiel: '01_sala_principal_la_fiel_el_viejo_sin_trofeos.png' };
-    for (const [rid, f] of Object.entries(SIN)) if (F.salas[0].porRef[rid]) F.salas[0].porRef[rid].sinTrofeos = DIR + f;
-    F.salas[1].sinTrofeos = DIR + '02_sala_trasera_la_fiel_sin_trofeos_v2.png'; }
+  /* v356 — LA FIEL: las dos salas usan como base los fondos SIN TROFEOS aprobados (talleres/*_sin_trofeos; delantera uno por referente con
+     él ya sentado tomando mate — sin sprite extra —, trasera la misma para los tres). Los trofeos ganados se siguen poniendo con los mismos
+     recortes por sector (calzan en el mismo lugar). Se borraron los vacíos viejos sala1_*_vacia_acero / sala2_vacia_acero. */
   { const S0 = GALPONES.pirata_cordobes.salas[0];   // v204 — PIRATA CORDOBÉS, sala delantera v3/v1 (PIRATA_CORDOBES_SALA_DELANTERA_v3): escena propia por referente
     S0.radio = { src: null, parlante: { x: 118, y: 757, r: 26 } };   // radio de la mesa chica, junto al referente
     S0.porRef = Object.fromEntries(Object.entries({"el_loco_tito": {"la_fiel": [228, 261], "los_guerreros": [544, 261], "la_mas_popular": [885, 261], "la_12": [1228, 261]}, "gitano": {"la_fiel": [228, 261], "los_guerreros": [553, 261], "la_mas_popular": [892, 261], "la_12": [1238, 261]}, "lucas": {"la_fiel": [228, 261], "los_guerreros": [553, 261], "la_mas_popular": [885, 261], "la_12": [1228, 261]}}).map(([rid, L]) => [rid, {   // v220: frente ACERO (pirata_cordobes-referente-N-{sin,con}-trofeos, 1=El Loco Tito 2=Gitano 3=Lucas), alineado al encuadre del juego, sin compresión
