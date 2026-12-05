@@ -36,8 +36,12 @@
   /* v249 — LÍNEA DE PELEA DE LOS RIVALES. Antes un rival largaba el golpe con hasta 40 px de diferencia de profundidad con el jugador
      y conectaba hasta 42 px (se veía pegar desde otra línea). Ahora: se pone en la línea del jugador y recién ahí pega (≤ LINEA_ATAQUE);
      el golpe conecta solo si al impacto siguen en la misma línea (≤ LINEA_IMPACTO): si el jugador se corre arriba/abajo durante el aviso,
-     el golpe pasa de largo. px a escala 1, reducidos en los planos de atrás igual que PROF_GOLPE (factorProf). Los golpes del jugador no cambian. */
-  const LINEA_ATAQUE = 12, LINEA_IMPACTO = 18;
+     el golpe pasa de largo. px a escala 1, reducidos en los planos de atrás igual que PROF_GOLPE (factorProf). */
+  const LINEA_ATAQUE = 6, LINEA_IMPACTO = 9;   // v361: antes 12 y 18 (se veía pegar a un rival parado un poco más arriba o más abajo)
+  /* v361 — FRENTE A FRENTE DE VERDAD, para todos: los golpes del JUGADOR (referente contra barras, personajes, policías y jefes) conectan solo
+     con el rival en su misma línea horizontal: hasta LINEA_JUGADOR px de diferencia de profundidad (antes PROF_GOLPE = 42). Los rivales,
+     además, se ponen en la línea del jugador antes de largar y conectan solo si siguen en ella (LINEA_ATAQUE / LINEA_IMPACTO, arriba). */
+  const LINEA_JUGADOR = 16;
   // pega recién al llegar a la línea (quieto en su puesto) o si ya pasa casi encima de ella (≤ la mitad): no larga el golpe mientras todavía se está alineando
   const enLinea = (e, p) => { const d = Math.abs(p.y - e.y), l = LINEA_ATAQUE * factorProf(e.y); return d < l && (e.st === 'esperar' || d < l / 2); };
   const SECUENCIA_ATAQUE = [0.22, 0.45];   // v225: s en 'golpear' hasta pasar de efecto → continuación → recuperación
@@ -57,7 +61,7 @@
   /* Agarre automático + combo (V3). Los DAÑOS del combo y la ventana del 2.º J están en js/combate.js (COMBO_AGARRE). */
   const AGARRE = {
     distancia: 72,        // px (a escala 1) entre el jugador y el rival para que lo agarre
-    profundidad: 28,      // diferencia máxima en Y: tienen que estar en la misma línea (los golpes admiten 42)
+    profundidad: 16,      // diferencia máxima en Y: tienen que estar en la misma línea (v361: 28 → 16, como los golpes)
     empuje: 0.15,         // s que hay que seguir avanzando contra él (rozarlo no alcanza)
     separacion: 84,       // px (a escala 1) a los que queda el rival mientras está agarrado
     esperaPrimerJ: 1.5,   // s sin tocar J → lo suelta sin combo
@@ -1386,7 +1390,7 @@
   function conectarJugador() {
     if (estado === 'bonus') { bonusConectar(); return; }   // v315: en el BONUS YUTA el blanco es el patrullero
     const p = jugador, s = escalaEn(p.y), alcance = alcanceJugador(p) * s;
-    const blanco = enemigos.filter(e => enJuego(e) && golpeable(e) && Math.abs(e.y - p.y) < PROF_GOLPE * factorProf(p.y) && (e.x - p.x) * p.face > -20 && Math.abs(e.x - p.x) < alcance)
+    const blanco = enemigos.filter(e => enJuego(e) && golpeable(e) && Math.abs(e.y - p.y) < LINEA_JUGADOR * factorProf(p.y) && (e.x - p.x) * p.face > -20 && Math.abs(e.x - p.x) < alcance)
                            .sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
     if (!blanco) return;
     const cubierto = protegeEnemigo(blanco);
@@ -2867,7 +2871,7 @@
     texto(`DIAG IA · ${diagFps.fps.toFixed(0)} FPS · ${diagFps.juego.toFixed(2)} s de juego por s real`, 16, MUNDO.h - 17, 18, diagFps.juego < 0.95 ? '#ff8080' : '#a0ffa0');
     for (const e of enemigos) {
       if (!enJuego(e) || e.st === 'esperaEntrar') continue;
-      const s = escalaEn(e.y), tol = PROF_GOLPE * factorProf(e.y), y = e.y - ALTO_PERSONAJE * s - 70;
+      const s = escalaEn(e.y), tol = LINEA_ATAQUE * factorProf(e.y), y = e.y - ALTO_PERSONAJE * s - 70;
       const l1 = `${e.st}${e.ficha ? ' · TURNO' : ''} · ${motivoIA(e, p)}`;
       const l2 = `dx ${Math.round(Math.abs(p.x - e.x))}/${Math.round(ALCANCE.patada * s)} · dy ${Math.round(Math.abs(p.y - e.y))}/${Math.round(tol)}`;
       const l3 = `${e.st === 'preparar' ? '«!» ' + e.t.toFixed(2) + ' s · ' : ''}sin progreso ${(e.sinProg || 0).toFixed(1)} s · turno ${(e.fichaT || 0).toFixed(1)} s · enfr ${Math.max(0, e.enfriar).toFixed(1)}`;
@@ -3125,7 +3129,7 @@
       g.moveTo(ent.x + 30, ent.y); g.lineTo(ent.x + 30, ent.y - h); g.stroke();                                           // alto parado
       g.fillStyle = '#fff'; g.fillText(`${Math.round(h)}px ×${s.toFixed(2)}`, ent.x + 36, ent.y - h + 14);
       if (ent === jugador) {   // alcance del golpe y tolerancia de profundidad
-        const al = ALCANCE[jugador.tecnica || 'pina'] * s, pr = PROF_GOLPE * factorProf(ent.y);
+        const al = ALCANCE[jugador.tecnica || 'pina'] * s, pr = LINEA_JUGADOR * factorProf(ent.y);
         g.strokeStyle = 'rgba(255,224,102,.8)'; g.strokeRect(ent.face > 0 ? ent.x : ent.x - al, ent.y - pr, al, pr * 2);
       }
     }
