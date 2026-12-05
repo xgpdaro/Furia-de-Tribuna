@@ -38,7 +38,7 @@
     galpon: [{ ruta: 'assets/audio/menus/galpon_sangre_maleva.mp4', tipo: 'audio/mp4', ganancia: 1.00 }],   // v104: solo la copia MP3 (el .mp4 duplicado se quitó por espacio)
     // v149 — NIVELES 9 Y 10: canción de la barra LOCAL (el rival de esa cancha), los MISMOS archivos de los selectores de referentes
     //        (sin duplicarlos). La elige js/juego.js por Niveles.activo.sede, nunca por la barra ni el referente del jugador.
-    local_la_12:          [{ ruta: 'assets/audio/menus/selector_la_12_quiero_ver.mp3', tipo: 'audio/mpeg', ganancia: 0.72 }],            // -14.2 LUFS · «Quiero ver a La 12»
+    local_la_12:          [{ ruta: 'assets/audio/menus/selector_la_12_quiero_ver.mp3', tipo: 'audio/mpeg', ganancia: 0.72 }],            // -14.2 LUFS · «Quiero ver a 12»
     local_la_guardia_imperial:        [{ ruta: 'assets/audio/menus/selector_la_guardia_imperial_mi_buen_amigo.mp4', tipo: 'audio/mp4', ganancia: 0.52 }],             // -11.3 · «La Guardia Imperial mi buen amigo»
     local_los_diablos_rojos: [{ ruta: 'assets/audio/menus/selector_los_diablos_rojos_yo_soy_del_rojo.mp4', tipo: 'audio/mp4', ganancia: 0.51 }],    // -11.2 · «Yo soy del Rojo»
     local_los_cuervos:   [{ ruta: 'assets/audio/menus/selector_los_cuervos_senores_soy_de_boedo.mp4', tipo: 'audio/mp4', ganancia: 0.74 }], // -14.4 · «Señores soy de Boedo»

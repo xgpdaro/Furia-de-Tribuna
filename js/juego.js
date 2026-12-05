@@ -640,7 +640,7 @@
       return;
     }
     if (estado === 'menu') {
-      if (k === 'arrowleft' || k === 'a') { cambiarSet(-1); return; }   // v55: juego de escenarios (La 12 y Los Cuervos)
+      if (k === 'arrowleft' || k === 'a') { cambiarSet(-1); return; }   // v55: juego de escenarios (12 y Los Cuervos)
       if (k === 'arrowright' || k === 'd') { cambiarSet(+1); return; }
       if (k === 'enter') irAlNivel(1);
       if (/^[0-9]$/.test(k)) irAlNivel(k === '0' ? 10 : +k);
@@ -2660,7 +2660,7 @@
     if (e.st === 'golpear' && e.t < TIEMPO.golpeVisible) { const a = (e.var && an[e.golpe + e.var]) || an[e.golpe]; if (a) return typeof a === 'string' ? a : a[lado]; }   // v83: variante A/B
     if (an.camina8 && D.camina8v2) {                       // v192: estado de caminata calculado en la ACTUALIZACIÓN (andar8), no al dibujar
       const anda = e.st === 'acercarse' || e.st === 'retirada' || e.st === 'esperar';   // 'esperar' incluido: la IA alterna acercarse/esperar junto al objetivo
-      // v246: caminata PARCIAL (barras de La 12 2–10): solo las direcciones con su ciclo completo de 8 usan camina8; en las demás
+      // v246: caminata PARCIAL (barras de 12 2–10): solo las direcciones con su ciclo completo de 8 usan camina8; en las demás
       // sigue la caminata vigente de abajo (de costado), sin congelarse ni repetir un único cuadro.
       const d8 = DIR8[e.w8d != null ? e.w8d : (e.face < 0 ? 4 : 0)], tiene8 = an.camina8[d8] && an.camina8[d8].length === 8;
       if (anda && e.w8on && tiempo - (e.w8ult || -9) < 0.15 && tiene8) return pose8v2(e, D, an.camina8);
@@ -2929,7 +2929,7 @@
   }
 
   /* v55 — SELECTOR DE ESCENARIO (antes «menú de niveles»): 10 escenarios del juego de escenarios activo, cada uno con su club.
-     Si el club tiene más de un juego (La 12 y Los Cuervos, provisorio), pestañas para cambiar: ← / → o clic. */
+     Si el club tiene más de un juego (12 y Los Cuervos, provisorio), pestañas para cambiar: ← / → o clic. */
   const setsDelClub = () => N.CLUBES[N.activo.club].sets;
   function pestanasMenu() {
     const sets = setsDelClub(); if (sets.length < 2) return [];
@@ -3244,7 +3244,7 @@
       else if (performance.now() - t0 > 20000) clearInterval(iv); }, 120); }
     if (!CAMP || !CAMP.galpon) pedir('assets/escenarios/mini/menu_fondo.webp').then(im => { fondoMenu = im; });
     pedir('assets/logos/furia_de_tribuna.webp').then(im => { logoTitulo = im; });   // v52
-    // v55: miniaturas de todos los juegos de escenarios que puede elegir el club (Los Borrachos del Tablón: 10 · La 12 y Los Cuervos: 30)
+    // v55: miniaturas de todos los juegos de escenarios que puede elegir el club (Los Borrachos del Tablón: 10 · 12 y Los Cuervos: 30)
     if (!CAMP) for (const sid of N.CLUBES[N.activo.club].sets) for (const P of N.SETS[sid].niveles) pedir(P.mini).then(im => { minis[P.mini] = im; });   // v64: con la campaña, las del bloque se piden al CONTINUAR
     archivosJugador().forEach(f => pedir(f, 'alta'));
     if (ITEM) cajaDama = { y0: ITEM.cajaObjeto.y0, y1: ITEM.cajaObjeto.y1, cx: (ITEM.cajaObjeto.x0 + ITEM.cajaObjeto.x1) / 2 };   // v58: del objeto del club   // v44: caja fija de la damajuana (px del original)

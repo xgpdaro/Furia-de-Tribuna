@@ -104,18 +104,18 @@
   const HOOL = { aRef: 270, pEspecialNpc: 0.10, pEspecialJefe: 0.22, extraPrep: 0.22, extraRec: 0.18, derribo: 1.05, caidaDerribo: 0.32 };
   /* v81 — los NUEVE elegibles del selector (mismo orden). `original` = los seis referentes de la batalla acordada.
      En la pelea siempre hay 6 referentes argentinos: el elegido (jugador) + 5 originales sin duplicar. Si el elegido es William o
-     Alan, entra él y se completan 5 de los originales: queda afuera Cabeza de Poronga (último original del selector y segundo de La 12). */
+     Alan, entra él y se completan 5 de los originales: queda afuera Cabeza de Poronga (último original del selector y segundo de 12). */
   const REFERENTES = [   // v335: orden pedido por Darío (también define quiénes entran a ayudar: los 4 siguientes al elegido en esta lista)
     { id: 'pistola_gamez', nombre: 'Pistola Gamez', club: 'La Pandilla', item: 'carton_vino', original: true },
     { id: 'corea', nombre: 'Corea', club: 'Peronista de Lugano', item: 'choripan' },   // su recuperación dibujada: choripán
-    { id: 'abuelo', nombre: 'El Abuelo', club: 'La 12', item: 'choripan', original: true },
+    { id: 'abuelo', nombre: 'El Abuelo', club: '12', item: 'choripan', original: true },
     { id: 'matute', nombre: 'Matute', club: 'Los Borrachos del Tablón', item: 'damajuana', original: true },
     { id: 'el_gallego', nombre: 'El Gallego', club: 'Los Diablos Rojos', item: 'fernet', original: true },
     { id: 'muchinga_funebreros', nombre: 'Muchinga', club: 'Funebreros', item: 'vino' },   // su recuperación de Funebreros: vino de cartón
     { id: 'cacho', nombre: 'Cacho', club: 'La Guardia Imperial', item: 'hamburguesa', original: true },
-    { id: 'cdp', nombre: 'Cabeza de Poronga', club: 'La 12', item: 'choripan', original: true },
+    { id: 'cdp', nombre: 'Cabeza de Poronga', club: '12', item: 'choripan', original: true },
     { id: 'el_gordo_cadena', nombre: 'El Gordo Cadena', club: 'Los Gallos', item: 'damajuana' },   // Los Gallos = damajuana
-    { id: 'manzanita', nombre: 'Manzanita', club: 'La 12 y de Lugano', item: 'choripan' }   // su recuperación de La 12: choripán
+    { id: 'manzanita', nombre: 'Manzanita', club: '12 y de Lugano', item: 'choripan' }   // su recuperación de 12: choripán
   ];
   const FUERA_SI_EXTRA = 'cdp';
   const CLAVE_SEL = 'batallaCampal.selectedReferentId';

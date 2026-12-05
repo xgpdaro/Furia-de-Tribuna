@@ -1,4 +1,4 @@
-/* v246 — BARRAS COMUNES DE LA 12: caminata en 8 direcciones y poses nuevas (generado por work/t246: no editar a mano).
+/* v246 — BARRAS COMUNES DE 12: caminata en 8 direcciones y poses nuevas (generado por work/t246: no editar a mano).
    Paquetes: LA_12_01_75_PNG · LA_12_02_A_05_AVANCE_88_PNG · LA_12_06_07_08_10_AVANCE_60_PNG (PNG 1122 × 1402, mismo lienzo que el lote 1).
    Correspondencia arte → juego (cotejada por modelo visual, no por número):
      la_12_01 → barra_01 (Barra 1) · la_12_02 → barra_02 (Barra 2) · la_12_03 → barra_03 (Barra 3) · la_12_04 → barra_04 (Barra 4)
@@ -9,12 +9,12 @@
    UNA escala por barra (la altura de su caminata anterior; Barra 1: la de su guardia anterior). pie = suela del pie apoyado de cada
    cuadro; ancla = cabeza de cada cuadro + el desplazamiento medio cabeza→centro de los pies del ciclo (la figura no tiembla de costado).
    Ritmo, fase y giro: los de Los Borrachos del Tablón (js/caminatas_los_borrachos_del_tablon.js → andar8 / pose8v2 en js/juego.js): 8 cuadros 01→08 por tiempo, fase común.
-   v247: La 12 2 (barra_02) recibió las 8 direcciones completas (LA_12_02_CAMINATA_8_DIRECCIONES_64_PNG): ya no es parcial. Medido: su N (de espaldas) cruza el paso en 04 y 08 (las demás en 03 y 07) → fase8.N = 1.
-   v250: + arriba, abajo y diagonales (N, S, NE, NW, SE, SW) de La 12 03, 04, 05, 06 y 07 (LA_12_0X_VERTICALES_Y_DIAGONALES_48_PNG).
-     La 12 03, 04 y 05 quedan completos (8 direcciones). La 12 06 y 07 tienen 7: su caminata hacia la IZQUIERDA (W) sigue siendo la vigente.
-     La 12 08 (mismo modelo que La 12 06) también llegó: queda importado en barra_08 · reserva_la_12_08, sin activar. Fases medidas: 05 N y 07 N/NW cruzan en 04 y 08.
+   v247: 12 2 (barra_02) recibió las 8 direcciones completas (LA_12_02_CAMINATA_8_DIRECCIONES_64_PNG): ya no es parcial. Medido: su N (de espaldas) cruza el paso en 04 y 08 (las demás en 03 y 07) → fase8.N = 1.
+   v250: + arriba, abajo y diagonales (N, S, NE, NW, SE, SW) de 12 03, 04, 05, 06 y 07 (LA_12_0X_VERTICALES_Y_DIAGONALES_48_PNG).
+     12 03, 04 y 05 quedan completos (8 direcciones). 12 06 y 07 tienen 7: su caminata hacia la IZQUIERDA (W) sigue siendo la vigente.
+     12 08 (mismo modelo que 12 06) también llegó: queda importado en barra_08 · reserva_la_12_08, sin activar. Fases medidas: 05 N y 07 N/NW cruzan en 04 y 08.
      18 cuadros (casi todos el 04 de S/SE/SW) venían dibujados 4–8 % más chicos: su ref se ajustó a la altura mediana de su ciclo.
-   v251: + La 12 10 (barra_16) N, S, NE, NW, SE · + La 12 11 (barra_11) completo con poses · SW mal orientados desactivados (ver al final).
+   v251: + 12 10 (barra_16) N, S, NE, NW, SE · + 12 11 (barra_11) completo con poses · SW mal orientados desactivados (ver al final).
    Direcciones incompletas: SOLO tienen el cuadro 01 → quedan en «reserva» (no se cargan ni se muestran); en esas direcciones el barra
    sigue con su caminata vigente (camina8parcial). */
 (function () {
@@ -33,7 +33,7 @@
   for (const [id, P] of Object.entries(PARCIAL)) {
     const D = S[id]; if (!D) continue;
     Object.assign(D.frames, P.frames);
-    D.anim.camina8 = P.camina8; D.camina8v2 = true; D.camina8parcial = !P.completa;   // v247: La 12 2 completa (8 direcciones)
+    D.anim.camina8 = P.camina8; D.camina8v2 = true; D.camina8parcial = !P.completa;   // v247: 12 2 completa (8 direcciones)
     D.ms8 = MS8.slice(); D.fase8 = { ...FASE0, ...(P.fase8 || {}) };
     D.reserva8 = P.reserva; if (P.reserva_la_12_08) D.reserva8la_12_08 = P.reserva_la_12_08;   // recursos para completar los ciclos más adelante
   }
@@ -46,9 +46,9 @@
     B11.anim = {"quieto":"v2_guardia","pina":"v2_pina","patada":"v2_patada","bloqueo":{"der":"v2_bloqueo","izq":"v2_bloqueo"},"dolor":"v2_reaccion_01","dolores":["v2_reaccion_01","v2_reaccion_02","v2_reaccion_03"],"desequilibrio":["v2_desequilibrio_01","v2_desequilibrio_02"],"caida":"v2_caida_sentado","suelo":"v2_suelo","muerto":"v2_suelo","caminaDer":["c8_E_01","c8_E_02","c8_E_03","c8_E_04","c8_E_05","c8_E_06","c8_E_07","c8_E_08"],"caminaIzq":["c8_W_01","c8_W_02","c8_W_03","c8_W_04","c8_W_05","c8_W_06","c8_W_07","c8_W_08"],"camina8":{"E":["c8_E_01","c8_E_02","c8_E_03","c8_E_04","c8_E_05","c8_E_06","c8_E_07","c8_E_08"],"SE":["c8_SE_01","c8_SE_02","c8_SE_03","c8_SE_04","c8_SE_05","c8_SE_06","c8_SE_07","c8_SE_08"],"S":["c8_S_01","c8_S_02","c8_S_03","c8_S_04","c8_S_05","c8_S_06","c8_S_07","c8_S_08"],"SW":["c8_SW_01","c8_SW_02","c8_SW_03","c8_SW_04","c8_SW_05","c8_SW_06","c8_SW_07","c8_SW_08"],"W":["c8_W_01","c8_W_02","c8_W_03","c8_W_04","c8_W_05","c8_W_06","c8_W_07","c8_W_08"],"NW":["c8_NW_01","c8_NW_02","c8_NW_03","c8_NW_04","c8_NW_05","c8_NW_06","c8_NW_07","c8_NW_08"],"N":["c8_N_01","c8_N_02","c8_N_03","c8_N_04","c8_N_05","c8_N_06","c8_N_07","c8_N_08"],"NE":["c8_NE_01","c8_NE_02","c8_NE_03","c8_NE_04","c8_NE_05","c8_NE_06","c8_NE_07","c8_NE_08"]}};
     B11.camina8v2 = true; B11.ms8 = MS8.slice(); B11.fase8 = { ...FASE0 };
   }
-  // ---- v251: CORRECCIÓN DE ORIENTACIÓN. Los cuadros SW (abajo-izquierda) de La 12 01, 02, 06, 07 y 10 vinieron mirando a la DERECHA
-  //      (cara y cuerpo como SE, comparado cuadro por cuadro). Mientras se rehacen: La 12 01 y 02 usan su caminata W (izquierda, nueva y bien
-  //      orientada) al bajar en diagonal a la izquierda; La 12 06, 07 y 10 vuelven a su caminata hacia la izquierda vigente. Los PNG quedan en el repo.
+  // ---- v251: CORRECCIÓN DE ORIENTACIÓN. Los cuadros SW (abajo-izquierda) de 12 01, 02, 06, 07 y 10 vinieron mirando a la DERECHA
+  //      (cara y cuerpo como SE, comparado cuadro por cuadro). Mientras se rehacen: 12 01 y 02 usan su caminata W (izquierda, nueva y bien
+  //      orientada) al bajar en diagonal a la izquierda; 12 06, 07 y 10 vuelven a su caminata hacia la izquierda vigente. Los PNG quedan en el repo.
   for (const id of ['barra_01', 'barra_02']) { const D = S[id]; if (D && D.anim.camina8) { D.anim.camina8.SW = D.anim.camina8.W; if (D.fase8) D.fase8.SW = D.fase8.W || 0; for (const k of Object.keys(D.frames)) if (k.startsWith('c8_SW_')) delete D.frames[k]; } }
   for (const id of ['barra_08', 'barra_09', 'barra_16']) { const D = S[id]; if (D && D.anim.camina8) { delete D.anim.camina8.SW; for (const k of Object.keys(D.frames)) if (k.startsWith('c8_SW_')) delete D.frames[k]; D.camina8parcial = true; } }
 })();

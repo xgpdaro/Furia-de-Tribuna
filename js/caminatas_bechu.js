@@ -1,10 +1,10 @@
-/* v264 — BECHU DE COPELLO, PERSONAJE de La 12 (v265: pelea SOLO al final del nivel 6 del recorrido de La 12, campana_la_12). Generado por work/t264.
+/* v264 — BECHU DE COPELLO, PERSONAJE de 12 (v265: pelea SOLO al final del nivel 6 del recorrido de 12, campana_la_12). Generado por work/t264.
    Paquete LA_12_BECHU_DE_COPELLO_81_PNG (81 PNG 1122 × 1402): 64 cuadros de caminata (8 direcciones × 01–08) + 17 poses. Recursos en
    assets/enemigos/animados/bechu_de_copello/ (c8/ caminata, poses/ pelea). Último modelo: zapatillas azules con líneas amarillas y tatuaje
    en la pantorrilla izquierda. Caminata: mira «frente» (nunca se espeja), dirección por el desplazamiento real en X e Y, 01→08 por reloj
    propio. Guardia, bloqueo, reacciones, desequilibrio, caída y suelo miran a la derecha (se espejan a la izquierda); piñas y patadas vienen
    dibujadas para los dos lados (_e / _w). Variantes A = mano/pierna derecha, B = izquierda (alternan, sin combo). Tamaño = el de los barras
-   comunes de La 12 (guardia 325,5 px a escala 1). v268: paquete _v2 → nuevos caminar_w_03/04/07/08 (cruce de piernas hacia la
+   comunes de 12 (guardia 325,5 px a escala 1). v268: paquete _v2 → nuevos caminar_w_03/04/07/08 (cruce de piernas hacia la
    izquierda) y suelo (boca arriba, brazos caídos), guardados como *_v268.webp (nombre nuevo: el navegador no puede mostrar
    el cuadro viejo guardado en caché); el resto de los 81 PNG es idéntico al paquete anterior. Números de personaje (js/niveles.js → tipo 'personaje'). */
 (function () {

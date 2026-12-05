@@ -1,4 +1,4 @@
-/* v275 — COLORADO DE COPELLO, PERSONAJE de La 12: pelea SOLO al final del nivel 7 del recorrido de La 12 (campana_la_12), cuando
+/* v275 — COLORADO DE COPELLO, PERSONAJE de 12: pelea SOLO al final del nivel 7 del recorrido de 12 (campana_la_12), cuando
    cayeron todos los barras de las oleadas. Generado por work/t275. Paquete LA_12_COLORADO_DE_COPELLO_81_PNG (81 PNG 1122 × 1402):
    64 cuadros de caminata (8 direcciones × 01–08, mira «frente»: nunca se espejan) + 17 poses. Guardia, bloqueo, reacciones,
    desequilibrio, caída y suelo (muerte) miran a la derecha (se espejan a la izquierda); piñas y patadas vienen dibujadas para los dos

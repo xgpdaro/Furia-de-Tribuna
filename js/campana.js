@@ -36,7 +36,7 @@
     villeros:     ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12', 'funebreros', 'los_gallos', 'toreros'],
     los_gallos:         ['pirata_cordobes', 'la_fiel', 'los_guerreros', 'la_mas_popular', 'los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'los_borrachos_del_tablon', 'la_12', 'villeros', 'toreros', 'funebreros']
   };
-  const NOMBRES = { los_borrachos_del_tablon: ['Los Borrachos del Tablón', 'en el Monumental'], la_12: ['La 12', 'en la Bombonera'], los_cuervos: ['Los Cuervos', 'en el Nuevo Gasómetro'],
+  const NOMBRES = { los_borrachos_del_tablon: ['Los Borrachos del Tablón', 'en el Monumental'], la_12: ['12', 'en la Bombonera'], los_cuervos: ['Los Cuervos', 'en el Nuevo Gasómetro'],
     la_guardia_imperial: ['La Guardia Imperial', 'en el Cilindro'], los_diablos_rojos: ['Los Diablos Rojos', 'en la Doble Visera'], pirata_cordobes: ['Pirata Cordobés', 'en el Gigante de Alberdi'],
     la_fiel: ['La Fiel', 'en barrio Jardín'], los_guerreros: ['Los Guerreros', 'en el Gigante de Arroyito'], la_mas_popular: ["La Más Popular", 'en el Coloso del Parque'],
     toreros: ['Toreros', 'en Mataderos'], funebreros: ['Funebreros', 'en San Martín'], villeros: ['Villeros', 'en La Matanza'], los_gallos: ['Los Gallos', 'en el Francisco Urbano'] };
@@ -56,7 +56,7 @@
   const ORDEN_LOS_BORRACHOS_DEL_TABLON = ORDENES.los_borrachos_del_tablon;
   /* v108 — GALPÓN DE TROFEOS DE GUERRA de Los Borrachos del Tablón en DOS SALAS (TROFEOS_DE_GUERRA/ENTREGA_LOS_BORRACHOS_DEL_TABLON_DOS_SALAS_FINAL).
      Estructura reutilizable por club (GALPONES[club]); por ahora solo Los Borrachos del Tablón.
-     · Sala principal (01_sala_principal.png): La 12 · La Guardia Imperial · Los Diablos Rojos · Los Cuervos. El fondo trae los trofeos dibujados:
+     · Sala principal (01_sala_principal.png): 12 · La Guardia Imperial · Los Diablos Rojos · Los Cuervos. El fondo trae los trofeos dibujados:
        se publica la sala VACÍA (vitrinas restauradas con la base vacía del galpón anterior, alineada y con el color igualado,
        sin tocar a los tres hinchas) + una CAPA por club recortada del original (trapos, bombos y redoblantes de ese club).
        Fondo vacío + las cuatro capas = la imagen original. Cada capa aparece solo con su bloque ganado.
@@ -116,7 +116,7 @@
     alan:    { src: null, falta: 'animaciones_nuevas/alan/alan_brazos_cruzados_perfil_derecha.png' },
     matute:  { src: null, falta: 'animaciones_nuevas/matute/matute_brazos_cruzados_perfil_derecha.png' }
   };
-  /* v144 — GALPONES DOBLES de LA 12, LOS CUERVOS, LOS DIABLOS ROJOS y LA GUARDIA IMPERIAL (TROFEOS_DE_GUERRA/<CLUB>: LA 12/ENTREGA_v3, LOS_CUERVOS/ENTREGA_v2,
+  /* v144 — GALPONES DOBLES de 12, LOS CUERVOS, LOS DIABLOS ROJOS y LA GUARDIA IMPERIAL (TROFEOS_DE_GUERRA/<CLUB>: 12/ENTREGA_v3, LOS_CUERVOS/ENTREGA_v2,
      LOS DIABLOS ROJOS/v1, LA GUARDIA IMPERIAL/v1 → 01_sala_principal_vacia / 02_sala_derecha_vacia). Fondos sin trofeos rivales; los propios del club ya están dibujados.
      Capas por rival (assets/galpon/<club>/<rival>.webp, en un atlas por galpón): las BANDERAS originales del rival (BANDERAS/<RIVAL>), montadas en
      la malla de SU vitrina (rects medidos en cada fondo, no copiados del galpón de Los Borrachos del Tablón). Sala principal: los 4 rivales grandes que rotula cada fondo;
@@ -164,7 +164,7 @@
 // v351: BEBOTE sentado con mate ya dibujado en la sala delantera (sin sprite extra: sinDePie). La zona de las personas de la derecha es
 // idéntica al fondo de El Gallego, así que se reutiliza su capa de oclusión. Los trofeos ganados se siguen dibujando en las vitrinas vacías.
 GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/los_diablos_rojos/01_sala_trofeos_con_bebote.png' } };
-/* v353 — LOS DIABLOS ROJOS, sala delantera: MÓDULO POR MÓDULO (Los Borrachos del Tablón · La 12 · La Guardia Imperial · La Gloriosa Butteler).
+/* v353 — LOS DIABLOS ROJOS, sala delantera: MÓDULO POR MÓDULO (Los Borrachos del Tablón · 12 · La Guardia Imperial · La Gloriosa Butteler).
    · Sin trofeos de esa barra: el módulo queda como en el fondo (cajas y estantes).
    · Desde su primer trofeo (progreso guardado: Campana.trofeos()): se pone la variante LIMPIA de SU compartimento inferior (sin el 100 % de
      las cajas ni el estante horizontal interior; quedan cartel, columnas de acero, montantes, estante divisor y la zona de colgar banderas).
@@ -213,7 +213,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
   ARTE_TROFEOS.trapos.los_guerreros = { p: 1, t: [[1035, 229], [346, 181], [311, 178], [377, 182]] };
   const TELAS_ARRIBA = { los_guerreros: 3 };
   // v171 — px que la malla empieza ARRIBA (+) o abajo (−) del panel registrado (medido en capturas de cada galpón): las banderas suben
-  // hasta el cartel y tapan los ganchitos. Los Borrachos del Tablón: franja con ganchos sobre todos los paneles · La 12/Pirata Cordobés: el cartel baja más.
+  // hasta el cartel y tapan los ganchitos. Los Borrachos del Tablón: franja con ganchos sobre todos los paneles · 12/Pirata Cordobés: el cartel baja más.
   const TECHO_MALLA = { '1162,281': 12, '1384,281': 17, '745,281': 8, '950,281': 9, '745,466': 8, '950,466': 8, '1384,466': 8, '732,262': -11, '289,261': 6, '328,263': 8, '330,265': 9, '330,266': 9 };   // v175: + panel de Los Borrachos del Tablón en la sala principal
   // v171 — clubes cuyas banderas LLENAN todo el espacio libre del panel (principal arriba a lo ancho + filas de secundarias)
   const TELAS_LLENAR = { pirata_cordobes: 1, la_fiel: 1, toreros: 1, funebreros: 1, los_gallos: 1 };
@@ -248,7 +248,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
   const REPISA = { la_12: 22, los_borrachos_del_tablon: 22, los_cuervos: 26, los_diablos_rojos: 18, la_guardia_imperial: 10 };   // px del riel/estante bajo la malla (sala derecha)
   /* v152 — INSTRUMENTOS: espacio reservado en todos los paneles para 2 bombos + 2 redoblantes por club (PNG transparentes individuales
      a entregar en TROFEOS_DE_GUERRA/INSTRUMENTOS/<CLUB>/bombo_1.png, bombo_2.png, redoblante_1.png, redoblante_2.png).
-     Integrados: La 12 y Los Cuervos (recortes del galpón original de Los Borrachos del Tablón, se conservan). PENDIENTES: el resto (no se simulan ni se
+     Integrados: 12 y Los Cuervos (recortes del galpón original de Los Borrachos del Tablón, se conservan). PENDIENTES: el resto (no se simulan ni se
      recortan de la imagen de referencia). Al integrar un club: sumar sus medidas a ARTE_TROFEOS.inst[club] y sus imágenes al atlas. */
   const FRANJA_INST = 0.45;   // v162: la mitad de abajo de la malla es el compartimento de instrumentos (sala derecha)                                     // sala derecha: fracción de abajo de la malla para instrumentos
   const PLAN_INST = [['b', 115, 100], ['b', 115, 100], ['r', 170, 100], ['r', 170, 100]];   // proporciones nominales del plan
@@ -353,7 +353,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
     Object.assign(GALPONES.la_mas_popular.salas[1], { fondo: 'assets/galpon/la_mas_popular/sala2_vacia_acero.webp', completo: 'assets/galpon/la_mas_popular/sala2_completa_acero.webp',
       sectores: Object.fromEntries(Object.entries({"la_12": [666, 241], "la_guardia_imperial": [901, 241], "los_diablos_rojos": [1135, 241], "los_cuervos": [1368, 241]}).map(([r, [x, y]]) => [r, { src: `assets/galpon/la_mas_popular/trofeo2_${r}_acero.webp`, x, y }])) });
   }
-  /* v199 — CAJONES de la sala principal (La 12, La Guardia Imperial, Los Diablos Rojos, Los Cuervos), como en el galpón de Los Borrachos del Tablón: mientras un sector
+  /* v199 — CAJONES de la sala principal (12, La Guardia Imperial, Los Diablos Rojos, Los Cuervos), como en el galpón de Los Borrachos del Tablón: mientras un sector
      no tiene trofeo, abajo se ven los cajones de madera y el estante del fondo ORIGINAL de cada galpón (ENTREGA de cada club, recortados
      del mismo encuadre, solo la zona que cambia). Al ganar ese rival, los cajones se retiran y se exhiben sus instrumentos. */
   const CAJAS = (() => { const C = {"la_12": {"los_borrachos_del_tablon": [283, 479], "la_guardia_imperial": [599, 479], "los_diablos_rojos": [929, 479], "los_cuervos": [1253, 478]}, "la_guardia_imperial": {"los_borrachos_del_tablon": [324, 478], "la_12": [636, 479], "los_diablos_rojos": [943, 478], "los_cuervos": [1268, 478]}, "los_diablos_rojos": {"los_borrachos_del_tablon": [324, 479], "la_12": [635, 479], "la_guardia_imperial": [943, 479], "los_cuervos": [1267, 478]}, "los_cuervos": {"los_borrachos_del_tablon": [322, 479], "la_12": [636, 478], "la_guardia_imperial": [945, 478], "los_diablos_rojos": [1260, 478]}}, out = {};
@@ -543,7 +543,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
     if (!mejor) return null;
     const trapos = [];
     const DR = T.estante && ARTE_TROFEOS.drape[rival];
-    if (DR) {   // v157: La 12, La Guardia Imperial, Los Diablos Rojos y Los Cuervos → sus trapos COLGADOS de verdad (con caída y pliegues), tal cual el galpón original
+    if (DR) {   // v157: 12, La Guardia Imperial, Los Diablos Rojos y Los Cuervos → sus trapos COLGADOS de verdad (con caída y pliegues), tal cual el galpón original
       const k = Math.min((P.w - 4) / DR[0], (P.h - 2) / DR[1]), w = DR[0] * k, h = DR[1] * k;
       trapos.push({ src: `assets/galpon/trofeos/colgados_${rival}.webp`, x: P.x + (P.w - w) / 2, y: P.y + 2, w, h, colgado: true });
     } else {
@@ -610,7 +610,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
       }
       return (cacheDisp[clave] = { trapos, inst, huecos: [], zona: { x: P.x, w: P.w, y0: Math.min(...niveles.map(n => n.y0)), y1: niveles[0].y1 }, pendiente: false });
     }
-    // instrumentos en su zona: los reales (La 12, Los Cuervos y los que se integren) o, si faltan, los HUECOS del plan
+    // instrumentos en su zona: los reales (12, Los Cuervos y los que se integren) o, si faltan, los HUECOS del plan
     // (2 bombos + 2 redoblantes con proporciones nominales). Los huecos NO se dibujan en el juego: solo con BB_DEBUG.huecos.
     const inst = [], huecos = [], real = ARTE_TROFEOS.inst[rival], I = real || PLAN_INST, E = zona;
     {
@@ -658,7 +658,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
       if (v && v.v === 1 && Array.isArray(v.completados)) {
         hay = true; out.personaje = v.personaje; out.puntaje = v.puntaje || 0; out.partidaId = v.partidaId || null; out.trucos = !!v.trucos;
         out.completados = [...new Set(v.completados.map(id => VIEJOS_A_CLUB[id]).filter(c => c && ORDENES.los_borrachos_del_tablon.includes(c)))];
-        // el nivel viejo era del primer bloque pendiente del orden VIEJO (Los Cuervos, La Guardia Imperial, Los Diablos Rojos, La 12, Pirata Cordobés, La Fiel)
+        // el nivel viejo era del primer bloque pendiente del orden VIEJO (Los Cuervos, La Guardia Imperial, Los Diablos Rojos, 12, Pirata Cordobés, La Fiel)
         const viejoActual = ['los_cuervos', 'la_guardia_imperial', 'los_diablos_rojos', 'la_12', 'pirata_cordobes', 'la_fiel'].find(c => !out.completados.includes(c));
         const nuevoActual = (BLOQUES.find(b => b.jugable && !out.completados.includes(b.id)) || {}).id;
         out.nivel = viejoActual && viejoActual === nuevoActual ? Math.max(1, Math.min(10, v.nivel || 1)) : 1;
@@ -690,7 +690,7 @@ GALPONES.los_diablos_rojos.salas[0].porRef = { bebote: { fondo: 'assets/galpon/l
     CAJAS: CAJAS[CLUB] || null,   // v199
     SIN_DE_PIE: !!(GALPONES[CLUB] || {}).sinDePie, SECTORES: (GALPONES[CLUB] || {}).sectores || null,
     CATEGORIAS, CATEGORIA, categoriaDe,   // v197
-    vencidos() { return est ? validos() : []; },                                    // v144: Los Borrachos del Tablón, La 12, Los Cuervos, Los Diablos Rojos y La Guardia Imperial tienen galpón propio
+    vencidos() { return est ? validos() : []; },                                    // v144: Los Borrachos del Tablón, 12, Los Cuervos, Los Diablos Rojos y La Guardia Imperial tienen galpón propio
     get estado() { return est; },
     // Al entrar: si hay campaña guardada de esta barra, se CONTINÚA (aunque se elija otro referente de la misma barra: el referente
     // pasa a ser el elegido y no concede nada). Si no hay, empieza una NUEVA: rival 1, nivel 1, cero vencidos y cero trofeos.

@@ -203,7 +203,7 @@
     return { x: PX, y: PY, w: PW, h: PH, cajas,           // cajas: [arriba, alto] de cada bloque dibujado (para verificar)
              boton: o.espacioBoton ? { cx: W / 2, cy: PY + PH - 14 - o.espacioBoton / 2 } : null };
   }
-  const FONDO = 'assets/fondos/tribuna_golpe_1986_arcade.webp';   // v69: el MISMO fondo completo del inicio (antes: telón de La 12)
+  const FONDO = 'assets/fondos/tribuna_golpe_1986_arcade.webp';   // v69: el MISMO fondo completo del inicio (antes: telón de 12)
   const LOGO = 'assets/logos/furia_de_tribuna.webp';
 
   global.Ranking = { CLAVE, MAX_GUARDADOS, MAX_VISIBLES, MAX_NOMBRE, FONDO, LOGO, caracteres, limitarAlEscribir, limitarNombre,

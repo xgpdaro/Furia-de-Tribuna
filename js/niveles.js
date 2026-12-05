@@ -163,7 +163,7 @@
       piso: { yMin: 400, yMax: 925, xMin: 60, xMax: 1612 }, escala: [0.74, 1.04], inicio: { x: 300, y: 820 },
       entradas: [ { x: 1300, y: 330 } ], oleadas: [], jefe: 'el_abuelo',
       guardaespaldas: 'policia',   // v30: sale antes del Abuelo; hasta derrotarlo, el Abuelo no entra
-      frase: '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»' }
+      frase: '«El trapo de 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»' }
   ];
 
   /* ---- Hinchas rivales (barras) --------------------------------------------------
@@ -220,7 +220,7 @@
     gordo_escoba:      { id: 'gordo_escoba', tipo: 'gordo_escoba', nombre: 'GORDO ESCOBA', especial: true,
                          sprite: 'assets/enemigos/especiales/gordo_escoba/escoba_caminar_derecha_01.webp', mira: 1,
                          soloGolpe: 'pina', alcance: { pina: [150, 340] }, distancia: 245 },
-    // v56 — MATUTE como JEFE FINAL (La 12 y Los Cuervos VS LOS BORRACHOS DEL TABLÓN, nivel 10). Cuadros en js/sprites_enemigos.js → matute
+    // v56 — MATUTE como JEFE FINAL (12 y Los Cuervos VS LOS BORRACHOS DEL TABLÓN, nivel 10). Cuadros en js/sprites_enemigos.js → matute
     // (los mismos dibujos del Matute jugable). Sin números propios: vida, daño, 2 barras y bloqueo de daño cero = los del
     // Abuelo en el mismo papel (statsEnemigo('matute') → los del Abuelo; js/defensa.js → jefesPct). Mira a la derecha.
     // v225 — BARRAS ESPECIALES DE LOS BORRACHOS DEL TABLÓN (otras barras visitan el Monumental: visita_los_borrachos_del_tablon). Uno por nivel, al final, solo (especialAlFinal):
@@ -238,7 +238,7 @@
                          soloGolpe: 'pina', nombreGolpe: 'Batazo', alcance: { pina: [40, 170] }, distancia: 125, velFactor: 0.85 },   // v239: como El Tano / EL FLACO
     matute:            { id: 'matute', tipo: 'matute', nombre: 'Matute', sprite: null, mira: 1, jefe: true,
                          lema: 'Defiende los trapos del Tablón.' },
-    // v275 — COLORADO DE COPELLO: personaje de La 12, final del nivel 7 del recorrido de La 12 (uno contra uno). Cuadros en js/caminatas_colorado.js.
+    // v275 — COLORADO DE COPELLO: personaje de 12, final del nivel 7 del recorrido de 12 (uno contra uno). Cuadros en js/caminatas_colorado.js.
     colorado_de_copello: { id: 'colorado_de_copello', tipo: 'personaje', nombre: 'Colorado de Copello', especial: true, sprite: null, mira: 1, club: 'la_12' },
     // v267 — PERSONAJES DE LOS CUERVOS (recorrido «Los Cuervos en el Nuevo Gasómetro», visita_los_cuervos). Como todo personaje: no se eligen,
     // pelean SOLOS al final del nivel, cuando cayeron todos los barras (especialAlFinal). Números de personaje (los de un policía de ese nivel).
@@ -246,7 +246,7 @@
     nappe:             { id: 'nappe', tipo: 'personaje', nombre: 'Nappe de Copello', especial: true, sprite: null, mira: 1, club: 'los_cuervos' },   // nivel 7
     // v265 — BECHU DE COPELLO es un PERSONAJE (tres categorías: barras comunes, PERSONAJES y referentes). Los personajes no se eligen:
     // aparecen SOLOS al final del nivel, cuando cayeron todos los barras (de a uno, o de a dos como los hermanos Moreira).
-    // Nivel 6 del recorrido de La 12 (especialAlFinal). Números: los de un personaje = los de un policía de ese nivel (como los Moreira).
+    // Nivel 6 del recorrido de 12 (especialAlFinal). Números: los de un personaje = los de un policía de ese nivel (como los Moreira).
     bechu_de_copello:  { id: 'bechu_de_copello', tipo: 'personaje', nombre: 'Bechu de Copello', especial: true, sprite: null, mira: 1, club: 'la_12' },
     // v358 — EL MUGRE CASTRO: personaje de la facción 12 (no se elige ni sale entre las barras comunes). Pelea SOLO al final del nivel 4 del
     // recorrido de 12 (campana_la_12), cuando cayó el último barra; una vez por intento. Cuadros en js/personaje_el_mugre_castro.js.
@@ -272,7 +272,7 @@
     pimpi_jefe:        { id: 'pimpi_jefe', tipo: 'pimpi_jefe', nombre: 'Pimpi', sprite: null, mira: 1, jefe: true, lema: 'Defiende los trapos de Los Leprosos.' },   // v143
     el_toro:           { id: 'el_toro', tipo: 'el_toro', nombre: 'El Toro', sprite: null, mira: 1, jefe: true, lema: 'Defiende los trapos de la Fiel.' },
     el_loco_tito:      { id: 'el_loco_tito', tipo: 'el_loco_tito', nombre: 'El Loco Tito', sprite: null, mira: 1, jefe: true, lema: 'Defiende los trapos del Pirata.' },
-    el_abuelo:         { id: 'el_abuelo', tipo: 'el_abuelo', nombre: 'El Abuelo', lema: 'Defiende el trapo de la 12.',
+    el_abuelo:         { id: 'el_abuelo', tipo: 'el_abuelo', nombre: 'El Abuelo', lema: 'Defiende el trapo de 12.',
                          sprite: 'assets/enemigos/especiales/el_abuelo.webp', mira: -1, jefe: true,
                          espejo: 'assets/enemigos/especiales/el_abuelo_espejo.webp',   // mirando a la derecha, con el 12 de la bandera al derecho
                          cuadros: null }   // cuando existan: nombre de entrada en js/sprites_enemigos.js
@@ -355,11 +355,11 @@
      v55/v56 — CLUBES, ESCENARIOS Y BARRAS POR CLUB
      ----------------------------------------------------------------------
      · CLUBES: qué barras salen de enemigos y qué juegos de escenarios («sets») tiene cada club.
-         Los Borrachos del Tablón  → contra La 12, en sus escenarios (lo que ya existía, sin cambios: Cabeza de Poronga, Gordo Escoba, policía y El Abuelo).
-         La 12   → v56: sus 10 escenarios (escenarios/LA 12). La popular visitante es la de Los Borrachos del Tablón («Los Borrachos del Tablón»):
+         Los Borrachos del Tablón  → contra 12, en sus escenarios (lo que ya existía, sin cambios: Cabeza de Poronga, Gordo Escoba, policía y El Abuelo).
+         12   → v56: sus 10 escenarios (escenarios/12). La popular visitante es la de Los Borrachos del Tablón («Los Borrachos del Tablón»):
                   pelea contra los barras de Los Borrachos del Tablón (personajes/TABLON). En la 9 Matute mira (dibujado en el fondo); en la 10 es el jefe.
-         Los Cuervos → v56: escenarios 1 a 8 propios y DOS finales según el rival elegido en el selector (pestañas VS LA 12 / VS LOS BORRACHOS DEL TABLÓN):
-                  VS LA 12  → barras de La 12, 9/10 «popular_abuelo» / «sin_abuelo», jefe El Abuelo.
+         Los Cuervos → v56: escenarios 1 a 8 propios y DOS finales según el rival elegido en el selector (pestañas VS 12 / VS LOS BORRACHOS DEL TABLÓN):
+                  VS 12  → barras de 12, 9/10 «popular_abuelo» / «sin_abuelo», jefe El Abuelo.
                   VS LOS BORRACHOS DEL TABLÓN → barras de Los Borrachos del Tablón, 9/10 «alternativa_los_borrachos_del_tablon», jefe Matute.
                   En la 9 el jefe ya está dibujado mirando (no se agrega su sprite: sin duplicados); en la 10 pelea su personaje.
          La Guardia Imperial, Los Diablos Rojos → contra sus propios barras, en sus escenarios (v55, sin jefes: no hay jefes creados para ellos).
@@ -397,7 +397,7 @@
 
   /* ---- v56: pisos especiales (coordenadas del fondo 1672 × 941) -------------------------------------------
      Calles y pasillos EN PROFUNDIDAD: el piso se angosta hacia el fondo (xMin/xMax = [arriba, abajo]) para no caminar
-     sobre paredes, casas ni columnas; personajes más chicos al fondo (escala). Los enemigos de La 12 4 entran desde el
+     sobre paredes, casas ni columnas; personajes más chicos al fondo (escala). Los enemigos de 12 4 entran desde el
      fondo de la calle y desde abajo de la pantalla, no por los costados (pauta de Darío).
      POPULARES 9 y 10: toda la escena son escalones y se pelea SOBRE ellos (mismo encuadre que las populares de Los Borrachos del Tablón):
      se usan los mismos pisos que Los Borrachos del Tablón 9 y 10 (sin explanada ni suelo plano agregado). El motor no tiene obstáculos:
@@ -435,14 +435,14 @@
   /* ---- v64 — CAMPAÑA DE LOS BORRACHOS DEL TABLÓN: cuatro bloques de 10 pantallas (ver js/campana.js) ----------------------------------
      Sede (escenarios) y rival (barras y jefe) son decisiones separadas. Cada set clona las 10 pantallas de su sede.
      · campana_la_guardia_imperial / campana_los_diablos_rojos: sus 10 pantallas y sus barras; en la 10, solo su referente de jefe (Cacho / El Gallego).
-     · campana_la_12: las 10 de LA 12 con el plantel de La 12 (los hinchas de siempre); en la 7 Cabeza de Poronga, en la 8 el Gordo
-       Escoba y en la 10 policía + El Abuelo, como en el recorrido original contra La 12. La 9 usa la versión SIN Matute
-       (09_visitante_amarilla_v2_escalones): en la campaña de Los Borrachos del Tablón el jugador puede ser Matute. TODO(arte): 9/10 con banderas de La 12. */
+     · campana_la_12: las 10 de 12 con el plantel de 12 (los hinchas de siempre); en la 7 Cabeza de Poronga, en la 8 el Gordo
+       Escoba y en la 10 policía + El Abuelo, como en el recorrido original contra 12. La 9 usa la versión SIN Matute
+       (09_visitante_amarilla_v2_escalones): en la campaña de Los Borrachos del Tablón el jugador puede ser Matute. TODO(arte): 9/10 con banderas de 12. */
   const JEFE_10 = (lista, jefe, frase, extra = {}) => lista.map(P => P.n === 10 ? { ...P, oleadas: [], jefe, frase,
     entradas: [ { x: 1300, y: (P.piso.yMin || 400) - 70 } ], ...extra } : P);
   const sinLa12 = P => { const { especialAlFinal, espectador, guardaespaldas, jefe, frase, ...resto } = P; return resto; };
   const RVSL = 'assets/escenarios/los_borrachos_del_tablon_vs_los_cuervos/';   // fondos 9 y 10 de Los Cuervos con El Chivo (los usa VISITA_SL)
-  // v66: finales nuevos de La Guardia Imperial, Los Diablos Rojos y La 12 (9 = referente dibujado mirando, 10 = mismo sector y mismos trapos, sin personas).
+  // v66: finales nuevos de La Guardia Imperial, Los Diablos Rojos y 12 (9 = referente dibujado mirando, 10 = mismo sector y mismos trapos, sin personas).
   //      Las 10 son SOLO jugador contra el referente: sin policía, sin oleadas y sin otro jefe (JEFE_10 deja oleadas: []).
   const CF = 'assets/escenarios/campana/', MINI = 'assets/escenarios/mini/';
   const FINAL = (club, f9, f10, piso9, piso10) => P => {
@@ -458,14 +458,14 @@
     .map(P => P.n === 7 ? { ...P, especialesAlFinal: ['moreira_a', 'moreira_m'] } : P);   // v258: después de sus barras, los hermanos Moreira juntos   // v258: después de sus barras, los hermanos Moreira juntos
   const CAMPANA_LOS_DIABLOS_ROJOS = JEFE_10(PANTALLAS_LOS_DIABLOS_ROJOS.map(FINAL('los_diablos_rojos', 'los_diablos_rojos_09_seis_banderas_gallego_observando_v2.webp',
     'los_diablos_rojos_10_seis_banderas_sin_personajes_v2.webp', 705, 705)), 'el_gallego', '«Los trapos del Rojo se quedan en Avellaneda.»');
-  // La 12: toda la escena son escalones amarillos debajo del telón LA BARRA DE JOSE → piso de popular desde y 420 (borde inferior del telón).
+  // 12: toda la escena son escalones amarillos debajo del telón LA BARRA DE JOSE → piso de popular desde y 420 (borde inferior del telón).
   const LA_12_POP = { piso: { ...TRIBU, yMin: 420 }, escala: [0.74, 1.04], inicio: { x: 300, y: 820 }, entradas: LADOS(470, 680, 885) };   // entran por los costados: no caminan por encima del telón
-  // v271: Cabeza de Poronga ya NO pelea en el nivel 7 de La 12 (es un referente: sigue disponible como referente, con su ficha y sus imágenes).
-  // v275: el final del nivel 7 de La 12 es COLORADO DE COPELLO (personaje), solo, después de todos los barras.
+  // v271: Cabeza de Poronga ya NO pelea en el nivel 7 de 12 (es un referente: sigue disponible como referente, con su ficha y sus imágenes).
+  // v275: el final del nivel 7 de 12 es COLORADO DE COPELLO (personaje), solo, después de todos los barras.
   const CAMPANA_LA_12 = JEFE_10(PANTALLAS_LA_12.map(sinLa12).map(P => P.n === 7 ? { ...P, especialAlFinal: 'colorado_de_copello' } : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P.n === 4 ? { ...P, especialAlFinal: 'el_mugre_castro', entradaEspecial: { x: 1340, y: 668, aparece: 0.6 } } : P)   // v265: Bechu (personaje) solo al final de la 6
     .map(FINAL('la_12', 'la_12_09_barra_jose_cuatro_trapos_abuelo_v3.webp', 'la_12_10_barra_jose_cuatro_trapos_sin_personajes_v3.webp', LA_12_POP, LA_12_POP)),
-    'el_abuelo', '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
-      ? { ...P, nombre: '¡Por los trapos de la 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
+    'el_abuelo', '«El trapo de 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
+      ? { ...P, nombre: '¡Por los trapos de 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
   /* v106 — PIRATA CORDOBÉS COMO LOCAL (otro club visita Alberdi). Fondos 1–8 en el ORDEN DEFINIDO POR DARÍO (escenarios/PIRATA CORDOBÉS/
      NIVELES_01_08_ORDEN_USUARIO_v2: 01.png … 08.png, ver ORDEN_DEFINITIVO.json). 9 = popular con El Loco Tito dibujado mirando
      (decorativo: sin colisión, vida ni ataques); 10 = la misma popular SIN Tito: mano a mano contra Tito animado (JEFE_10: sin oleadas).
@@ -473,7 +473,7 @@
   const PIRATA_CORDOBES_POP = y => ({ piso: { yMin: y, yMax: 925, xMin: 60, xMax: 1612 }, escala: [0.84, 1.06], inicio: { x: 300, y: 830 }, entradas: LADOS(y + 45, Math.round((y + 925) / 2), 885) });
   /* v133 — LOS BORRACHOS DEL TABLÓN como RIVAL (otras barras visitan Núñez): niveles 1–8 = los escenarios originales del recorrido de Los Borrachos del Tablón, en su orden;
      9 y 10 = ENTREGA_NIVELES_09_10_FINAL (9: Matute observando, dibujado; 10: sin Matute → jefe animado, mano a mano).
-     Configuración de los niveles equivalentes de las demás visitas: OLEADAS por nivel, sin especiales de La 12 (Cabeza de Poronga,
+     Configuración de los niveles equivalentes de las demás visitas: OLEADAS por nivel, sin especiales de 12 (Cabeza de Poronga,
      Gordo Escoba, El Abuelo espectador), nivel 5 = policías (regla global), jefe Matute con los números del jefe final (El Abuelo). */
   const LOS_BORRACHOS_DEL_TABLON_POP = y => ({ piso: { yMin: y, yMax: 925, xMin: 60, xMax: 1612 }, escala: [0.74, 1.04], inicio: { x: 300, y: 840 }, entradas: LADOS(y + 45, Math.round((y + 925) / 2), 885) });
   const ESPECIAL_LOS_BORRACHOS_DEL_TABLON = { 3: 'el_tano', 6: 'el_flaco', 7: 'patova', 8: 'vikingo' };   // v225: barras especiales de Los Borrachos del Tablón, uno por nivel
@@ -572,7 +572,7 @@
   const SETS = {
     campana_la_guardia_imperial:               { nombre: 'La Guardia Imperial',   corto: 'LA GUARDIA IMPERIAL',        niveles: CAMPANA_LA_GUARDIA_IMPERIAL,        enemigos: 'la_guardia_imperial',        rival: 'La Guardia Imperial' },
     campana_los_diablos_rojos:        { nombre: 'Los Diablos Rojos', corto: 'LOS DIABLOS ROJOS', niveles: CAMPANA_LOS_DIABLOS_ROJOS, enemigos: 'los_diablos_rojos', rival: 'Los Diablos Rojos' },
-    campana_la_12:                 { nombre: 'La 12',  corto: 'LA 12',          niveles: CAMPANA_LA_12,          enemigos: 'la_12',          rival: 'La 12', sede: 'la_12' },
+    campana_la_12:                 { nombre: '12',  corto: '12',          niveles: CAMPANA_LA_12,          enemigos: 'la_12',          rival: '12', sede: 'la_12' },
     // v106 — destinos VISITANTES nuevos (sede = club local, enemigos = sus barras)
     visita_los_cuervos:           { nombre: 'Los Cuervos',   corto: 'LOS CUERVOS',   niveles: VISITA_SL,             enemigos: 'los_cuervos',   rival: 'Los Cuervos', sede: 'los_cuervos' },
     visita_la_fiel:              { nombre: 'La Fiel',      corto: 'LA FIEL',      niveles: VISITA_LA_FIEL,       enemigos: 'la_fiel',      rival: 'La Fiel', sede: 'la_fiel' },   // v107
@@ -599,12 +599,12 @@
                   villeros: poolClub('villeros', 'Villero', NUMEROS_FIEL_GUERREROS),
                   funebreros: poolClub('funebreros', 'Funebrero', NUMEROS_FIEL_GUERREROS) };   // v139: Funebreros 1–8 y 10   // v104: Villeros 1–8 y 10   // v101: Gallos y Toreros 1–8 y 10
   const CLUBES = {
-    los_borrachos_del_tablon:         { nombre: 'Los Borrachos del Tablón',   corto: 'LOS BORRACHOS DEL TABLÓN',         enemigos: 'la_12',          rival: 'La 12',          sets: [],
+    los_borrachos_del_tablon:         { nombre: 'Los Borrachos del Tablón',   corto: 'LOS BORRACHOS DEL TABLÓN',         enemigos: 'la_12',          rival: '12',          sets: [],
                      campana: [] },   // v64 (se arma sola con sus destinos visitantes)
-    la_12:          { nombre: 'La 12',  corto: 'LA 12',          enemigos: 'los_borrachos_del_tablon',         rival: 'Los Borrachos del Tablón',         sets: [] },
+    la_12:          { nombre: '12',  corto: '12',          enemigos: 'los_borrachos_del_tablon',         rival: 'Los Borrachos del Tablón',         sets: [] },
     la_guardia_imperial:        { nombre: 'La Guardia Imperial',   corto: 'LA GUARDIA IMPERIAL',        enemigos: 'la_guardia_imperial',        rival: 'La Guardia Imperial',        sets: [] },
     los_diablos_rojos: { nombre: 'Los Diablos Rojos', corto: 'LOS DIABLOS ROJOS', enemigos: 'los_diablos_rojos', rival: 'Los Diablos Rojos', sets: [] },
-    los_cuervos:   { nombre: 'Los Cuervos',   corto: 'LOS CUERVOS',   enemigos: 'la_12',          rival: 'La 12',          sets: [] },
+    los_cuervos:   { nombre: 'Los Cuervos',   corto: 'LOS CUERVOS',   enemigos: 'la_12',          rival: '12',          sets: [] },
     pirata_cordobes:      { nombre: 'Pirata Cordobés',      corto: 'PIRATA CORDOBÉS',      enemigos: 'pirata_cordobes',      rival: 'Pirata Cordobés',      sets: [] },   // v92
     la_fiel:      { nombre: 'La Fiel',      corto: 'LA FIEL',      enemigos: 'la_fiel',      rival: 'La Fiel',      sets: [] },   // v95: la Fiel
     los_guerreros:       { nombre: 'Los Guerreros', corto: 'LOS GUERREROS',     enemigos: 'los_guerreros',       rival: 'Los Guerreros', sets: [] },   // v95: los Guerreros
@@ -617,14 +617,14 @@
   };
   /* v106 — REGLA GENERAL: EL JUGADOR SIEMPRE ES VISITANTE. Elegir una barra = a quién representa el jugador, NO dónde empieza.
      DESTINOS = clubes locales con recorrido completo (sus 10 escenarios, sus barras y su jefe), en el orden vigente de la campaña
-     (Los Cuervos → La Guardia Imperial → Los Diablos Rojos → La 12) más Pirata Cordobés. El club del jugador se EXCLUYE de sus destinos SIEMPRE: al armar la
+     (Los Cuervos → La Guardia Imperial → Los Diablos Rojos → 12) más Pirata Cordobés. El club del jugador se EXCLUYE de sus destinos SIEMPRE: al armar la
      lista de cada club, al elegir/cambiar destino (configurar), al avanzar de estadio (js/campana.js) y al cargar lo guardado
      ('barra14.escenarios' o una campaña vieja): un destino del propio club se descarta y se usa el primero válido. */
   const DESTINOS = [
     { club: 'los_cuervos',   set: 'visita_los_cuervos',    nombre: 'Los Cuervos',   lugar: 'en el Nuevo Gasómetro' },
     { club: 'la_guardia_imperial',        set: 'campana_la_guardia_imperial',        nombre: 'La Guardia Imperial',        lugar: 'en el Cilindro' },
     { club: 'los_diablos_rojos', set: 'campana_los_diablos_rojos', nombre: 'Los Diablos Rojos', lugar: 'en la Doble Visera' },
-    { club: 'la_12',          set: 'campana_la_12',          nombre: 'La 12',          lugar: 'en la Bombonera' },
+    { club: 'la_12',          set: 'campana_la_12',          nombre: '12',          lugar: 'en la Bombonera' },
     { club: 'pirata_cordobes',      set: 'visita_pirata_cordobes',       nombre: 'Pirata Cordobés',      lugar: 'en el Gigante de Alberdi' },
     { club: 'la_fiel',      set: 'visita_la_fiel',       nombre: 'La Fiel',      lugar: 'en barrio Jardín' },   // v107
     { club: 'los_borrachos_del_tablon',         set: 'visita_los_borrachos_del_tablon',          nombre: 'Los Borrachos del Tablón',         lugar: 'en el Monumental' },   // v133
@@ -646,7 +646,7 @@
   }
   for (const [id, S] of Object.entries(SETS)) if (!S.pestana && S.sede) S.pestana = `EN ${S.corto}`;
   const clubDeId = id => { const c = String(id || '').replace(/-/g, '_'); return CLUBES[c] ? c : 'los_borrachos_del_tablon'; };
-  const activo = { club: 'los_borrachos_del_tablon', set: 'los_borrachos_del_tablon', enemigos: 'la_12', rival: 'La 12' };
+  const activo = { club: 'los_borrachos_del_tablon', set: 'los_borrachos_del_tablon', enemigos: 'la_12', rival: '12' };
   // v69 — NIVEL 5 DE TODOS LOS RECORRIDOS (cada club, cada juego de escenarios y cada bloque de la campaña): SOLO los cuatro
   // policías, uno de cada tipo. Se quitan oleadas, barras animados, especial, guardaespaldas, jefe y espectador de ese nivel:
   // nada más puede generarse ahí. El escenario y el resto del nivel quedan igual. No agrega policías a ningún otro nivel.
@@ -802,7 +802,7 @@
     'la_mas_popular/09': [0, 200, 260],
     'la_mas_popular/10': [0, 200, 260]
   };
-  /* v291 — alturas fijas por fondo (pisan el cálculo de calibrar). La 12 4 «El pasaje»: barras y referentes +15 % (quedaban enanos al lado
+  /* v291 — alturas fijas por fondo (pisan el cálculo de calibrar). 12 4 «El pasaje»: barras y referentes +15 % (quedaban enanos al lado
      de las casas). Base: la recta de antes (lejos 138 en y 590, cerca 304 en y 925) evaluada en el nuevo fondo y 610 → 148 × 1,15 = 170;
      cerca 304 × 1,15 = 350. */
   const PERSP_FIJA = { 'la_12/04_pasillo_vertical_v2': { farHeight: 187, nearHeight: 385 } };   // v299: +10 % más (170 → 187 · 350 → 385)
@@ -839,7 +839,7 @@
     const set = ((C.sets.includes(setId) || (C.campana || []).includes(setId)) && esVisitante(club, setId)) ? setId : C.sets[0], S = SETS[set];
     if (!esVisitante(club, set)) throw new Error(`[Visitante] ${club} no puede jugar en ${set}`);
     const enemigos = S.enemigos || C.enemigos, rival = S.rival || C.rival;
-    // animados obligatorios: solo tienen sentido con el plantel de La 12 en los escenarios de Los Borrachos del Tablón (lo que ya existía)
+    // animados obligatorios: solo tienen sentido con el plantel de 12 en los escenarios de Los Borrachos del Tablón (lo que ya existía)
     const lista = S.niveles.map(P => ({ ...P, oleadas: P.oleadas.slice(), animados: enemigos === 'la_12' ? (P.animados || []).slice() : [] }))
       .map(nivel5Policias).map(nombreGenerico).map(calibrar);
     PANTALLAS.length = 0; lista.forEach(P => PANTALLAS.push(P));          // se cambia EN EL LUGAR: el motor guarda la referencia

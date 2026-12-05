@@ -528,7 +528,7 @@ window.SPRITES_ENEMIGOS.gordo_escoba = {
 };
 
 
-// v56 — MATUTE como JEFE FINAL (La 12 y Los Cuervos VS LOS BORRACHOS DEL TABLÓN, nivel 10). Usa los MISMOS dibujos del Matute jugable
+// v56 — MATUTE como JEFE FINAL (12 y Los Cuervos VS LOS BORRACHOS DEL TABLÓN, nivel 10). Usa los MISMOS dibujos del Matute jugable
 // (assets/referentes/matute), con su misma escala (ref = altoReferencia del grupo en js/sprites_referentes.js), suela y centro.
 // Poses que NO existen todavía y se cubren con lo que hay (TODO arte, ver LEEME v56):
 //   · caída, suelo y KO → no hay dibujo: el motor lo voltea con la reacción fuerte (golpe_b), como al Matute jugable.

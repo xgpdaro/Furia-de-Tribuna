@@ -98,21 +98,21 @@
       bio:'Hombre grande y de mucha calle, con la musculosa celeste y blanca de La Guardia Imperial, cadenita, jean y zapatos. Pelea con lo que tiene a mano: piñas, patadas, codazos y agarres.',
       specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],
       image:'assets/referentes/cacho/cacho_guardia_derecha.webp', stats:{Fuerza:3,Aguante:3,Velocidad:3} },
-    // v60 — CABEZA DE PORONGA y EL ABUELO (La 12). Se REUTILIZA su configuración vigente: los daños de sus golpes como
+    // v60 — CABEZA DE PORONGA y EL ABUELO (12). Se REUTILIZA su configuración vigente: los daños de sus golpes como
     // enemigos (js/niveles.js → BASE: piña 5, patada 6, cabezazo 7, los mismos para los dos) pasan a danioFijo; el resto de
     // las técnicas siguen las reglas generales (Fuerza 3 = ×1,00, sin especialidad). NO se trae nada exclusivo de jefe:
     // ni su vida de jefe, ni la segunda vida, ni el +20 % del Abuelo en el nivel 10, ni su bloqueo especial.
     // Combo de agarre y tiempos del poder: los «porDefecto». TODO(Darío): si querés otro perfil, se cambia acá.
-    { id:'cdp', title:'Cabeza de Poronga', origin:'La 12',
+    { id:'cdp', title:'Cabeza de Poronga', origin:'12',
       description:'Pesado, en cuero y de jean, con la muñequera azul y oro.',
-      specialty:'Referente de la barra de La 12.',
-      bio:'Gordo grandote de la 12, siempre en cuero. Pega piñas, patadas y unos cabezazos que hacen honor a su apodo.',
+      specialty:'Referente de la barra de 12.',
+      bio:'Gordo grandote de 12, siempre en cuero. Pega piñas, patadas y unos cabezazos que hacen honor a su apodo.',
       specialtyMoves:['Trompadas','Patadas','Cabezazos'], danioFijo:{Trompadas:5,Patadas:6,Cabezazos:7},
       image:'assets/enemigos/especiales/cabeza_de_poronga/cdp_guardia_original.webp', retratoMira:'izq', stats:{Fuerza:3,Aguante:3,Velocidad:3} },
-    { id:'abuelo', title:'El Abuelo', origin:'La 12',
-      description:'El jefe de la 12: pelo blanco, camisa a rayas y mano pesada.',
-      specialty:'Referente de la barra de La 12.',
-      bio:'El que manda en la 12 y cuida el trapo. Veterano, duro y curtido: piña, patada y cabezazo.',
+    { id:'abuelo', title:'El Abuelo', origin:'12',
+      description:'El jefe de 12: pelo blanco, camisa a rayas y mano pesada.',
+      specialty:'Referente de la barra de 12.',
+      bio:'El que manda en 12 y cuida el trapo. Veterano, duro y curtido: piña, patada y cabezazo.',
       specialtyMoves:['Trompadas','Patadas','Cabezazos'], danioFijo:{Trompadas:5,Patadas:6,Cabezazos:7},
       image:'assets/enemigos/especiales/el_abuelo/abuelo_guardia_combate.webp', retratoMira:'izq', stats:{Fuerza:3,Aguante:3,Velocidad:3} },
     // v63 — EL CHIVO (Los Cuervos / Cuervos). Sin perfil propio definido: REGLAS GENERALES vigentes para referentes (igual que Cacho):
@@ -206,20 +206,20 @@
       bio:'Referente de la Lepra. Pelea con piñas, patadas, codazos y agarres, y carga de hombro. Se recupera con un vino de cartón.',
       specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],
       image:'assets/referentes/el_panadero/el_panadero_00_base_derecha.webp', stats:{Fuerza:3,Aguante:3,Velocidad:3} },
-    // v98 — MANZANITA (La 12), exclusivo de La 12. Reglas generales (como los referentes v95/v97); poder = embestida de hombro en
-    // 4 poses; se recupera con el choripán de La 12 (Damajuana: POR_CLUB.la_12). Retrato del selector: su guardia derecha (pose 01).
-    { id:'manzanita', title:'Manzanita', origin:'La La 12',
+    // v98 — MANZANITA (12), exclusivo de 12. Reglas generales (como los referentes v95/v97); poder = embestida de hombro en
+    // 4 poses; se recupera con el choripán de 12 (Damajuana: POR_CLUB.la_12). Retrato del selector: su guardia derecha (pose 01).
+    { id:'manzanita', title:'Manzanita', origin:'12',
       description:'Gordito y cachetón, pelirrojo, de camiseta azul con franja amarilla, jean oscuro y zapatos negros.',
-      specialty:'Referente de La 12.',
-      bio:'Referente de La 12. Pelea con piñas, patadas, codazos y agarres, y embiste de hombro. Se recupera con un choripán.',
+      specialty:'Referente de 12.',
+      bio:'Referente de 12. Pelea con piñas, patadas, codazos y agarres, y embiste de hombro. Se recupera con un choripán.',
       specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],
       image:'assets/referentes/manzanita/manzanita_01_guardia_derecha.webp', stats:{Fuerza:3,Aguante:3,Velocidad:3} },
-    // v99 — COREA (La 12), exclusivo de La 12. Mismas reglas que Manzanita: generales, embestida de hombro en 4 poses y choripán
-    // de La 12. Retrato del selector: 01_guardia_derecha. Pendiente: confirmar la pose 08 (caminar a la derecha, pie izquierdo adelante).
-    { id:'corea', title:'Corea', origin:'La La 12',
+    // v99 — COREA (12), exclusivo de 12. Mismas reglas que Manzanita: generales, embestida de hombro en 4 poses y choripán
+    // de 12. Retrato del selector: 01_guardia_derecha. Pendiente: confirmar la pose 08 (caminar a la derecha, pie izquierdo adelante).
+    { id:'corea', title:'Corea', origin:'12',
       description:'Corpulento, de traje beige con camisa negra, sombrero negro y zapatos negros.',
-      specialty:'Referente de La 12.',
-      bio:'Referente de La 12. Pelea con piñas, patadas, codazos y agarres, y embiste de hombro. Se recupera con un choripán.',
+      specialty:'Referente de 12.',
+      bio:'Referente de 12. Pelea con piñas, patadas, codazos y agarres, y embiste de hombro. Se recupera con un choripán.',
       specialtyMoves:['Trompadas','Patadas','Rodillazos','Codazos','Cabezazos','Agarres'],
       image:'assets/referentes/corea/corea_01_guardia_derecha.webp', stats:{Fuerza:3,Aguante:3,Velocidad:3} },
     // v101 — LOS GALLOS (Los Gallos): El Abuelo de Los Gallos y El Gordo Cadena (damajuana) · TOREROS (Toreros): El Paraguayo,
@@ -372,7 +372,7 @@
   // pero ya no aparecen en el selector. Para volver a sumarlos, agregar su id acá.
   // v105 — retratos del selector de El Gordo Cadena, El Abuelo de Los Gallos, El Paraguayo y El Tarta: PNG corregidos
   // (personajes/RETRATOS_LOS_GALLOS_TOREROS_CORREGIDOS_v2/*_selector_v2.png, alfa restaurada). Ruta propia SOLO para el selector: el combate sigue con sus 44 poses.
-  const IDS_SELECCIONABLES = ['william', 'alan', 'matute', 'el_gallego', 'bebote', 'cacho', 'cdp', 'abuelo', 'el_chivo', 'el_loco_tito', 'gitano', 'lucas', 'gallego_emilio_los_cuervos', 'el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel', 'pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros', 'pimpi_la_mas_popular', 'el_panadero_la_mas_popular', 'manzanita', 'corea', 'el_abuelo_los_gallos', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros', 'el_armenio', 'el_tuerto', 'el_manco'];   // v104: + Villeros   // v103: + El Armenio (La Guardia Imperial) · v102: + Funebreros (sin animaciones todavía)   // v101: + Los Gallos y Toreros   // v97: + La Más Popular · v98: + Manzanita (La 12)   // v95: + La Fiel y Los Guerreros · v92: + Pirata Cordobés (solo con Pirata Cordobés) · v94: + Gallego Emilio (solo Los Cuervos)   // v63: + El Chivo (solo Los Cuervos)   // v60: + Cabeza de Poronga y El Abuelo (solo La 12)   // v59: + Cacho (solo La Guardia Imperial)   // v58: + El Gallego (solo Los Diablos Rojos: ver REFERENTES_POR_CLUB)
+  const IDS_SELECCIONABLES = ['william', 'alan', 'matute', 'el_gallego', 'bebote', 'cacho', 'cdp', 'abuelo', 'el_chivo', 'el_loco_tito', 'gitano', 'lucas', 'gallego_emilio_los_cuervos', 'el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel', 'pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros', 'pimpi_la_mas_popular', 'el_panadero_la_mas_popular', 'manzanita', 'corea', 'el_abuelo_los_gallos', 'el_gordo_cadena', 'el_paraguayo', 'el_colo', 'el_tarta', 'muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros', 'el_armenio', 'el_tuerto', 'el_manco'];   // v104: + Villeros   // v103: + El Armenio (La Guardia Imperial) · v102: + Funebreros (sin animaciones todavía)   // v101: + Los Gallos y Toreros   // v97: + La Más Popular · v98: + Manzanita (12)   // v95: + La Fiel y Los Guerreros · v92: + Pirata Cordobés (solo con Pirata Cordobés) · v94: + Gallego Emilio (solo Los Cuervos)   // v63: + El Chivo (solo Los Cuervos)   // v60: + Cabeza de Poronga y El Abuelo (solo 12)   // v59: + Cacho (solo La Guardia Imperial)   // v58: + El Gallego (solo Los Diablos Rojos: ver REFERENTES_POR_CLUB)
   const REEMPLAZO_RETIRADO = 'alan';     // si una partida guardada tiene uno retirado, se usa este
 
   // ---- Cálculos --------------------------------------------------------
@@ -387,7 +387,7 @@
      La clave es el club DEL JUGADOR (el elegido en el selector de barras), no el rival ni el estadio.
      Cada referente aparece solo en su club. Los clubes con lista vacía todavía no tienen referentes: el selector lo
      muestra y no deja jugar (no se usa un personaje de respaldo). */
-  const REFERENTES_POR_CLUB = { los_borrachos_del_tablon: ['william', 'alan', 'matute'], la_12: ['cdp', 'abuelo', 'manzanita', 'corea'], la_guardia_imperial: ['cacho', 'el_armenio'], los_diablos_rojos: ['el_gallego', 'bebote'], los_cuervos: ['el_chivo', 'gallego_emilio_los_cuervos'], pirata_cordobes: ['el_loco_tito', 'gitano', 'lucas'], la_fiel: ['el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel'], los_guerreros: ['pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros'], la_mas_popular: ['pimpi_la_mas_popular', 'el_panadero_la_mas_popular'], los_gallos: ['el_abuelo_los_gallos', 'el_gordo_cadena'], toreros: ['el_paraguayo', 'el_colo', 'el_tarta'], funebreros: ['muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros'], villeros: ['el_tuerto', 'el_manco'] };   // v102   // v101   // v97: La Más Popular   // v95   // v92: Pirata Cordobés, en este orden   // v58: El Gallego, único de Los Diablos Rojos · v59: Cacho, único de La Guardia Imperial · v60: La 12 = Cabeza de Poronga y El Abuelo · v63: Los Cuervos = El Chivo · v96: Los Borrachos del Tablón = William + Alan + Matute
+  const REFERENTES_POR_CLUB = { los_borrachos_del_tablon: ['william', 'alan', 'matute'], la_12: ['cdp', 'abuelo', 'manzanita', 'corea'], la_guardia_imperial: ['cacho', 'el_armenio'], los_diablos_rojos: ['el_gallego', 'bebote'], los_cuervos: ['el_chivo', 'gallego_emilio_los_cuervos'], pirata_cordobes: ['el_loco_tito', 'gitano', 'lucas'], la_fiel: ['el_capo_la_fiel', 'el_toro_la_fiel', 'el_viejo_la_fiel'], los_guerreros: ['pillin_los_guerreros', 'el_rana_los_guerreros', 'chapero_los_guerreros'], la_mas_popular: ['pimpi_la_mas_popular', 'el_panadero_la_mas_popular'], los_gallos: ['el_abuelo_los_gallos', 'el_gordo_cadena'], toreros: ['el_paraguayo', 'el_colo', 'el_tarta'], funebreros: ['muchinga_funebreros', 'chuky_funebreros', 'pajarito_funebreros'], villeros: ['el_tuerto', 'el_manco'] };   // v102   // v101   // v97: La Más Popular   // v95   // v92: Pirata Cordobés, en este orden   // v58: El Gallego, único de Los Diablos Rojos · v59: Cacho, único de La Guardia Imperial · v60: 12 = Cabeza de Poronga y El Abuelo · v63: Los Cuervos = El Chivo · v96: Los Borrachos del Tablón = William + Alan + Matute
   const clubNormal = club => String(club || '').replace(/-/g, '_');
   const idsDelClub = club => (REFERENTES_POR_CLUB[clubNormal(club)] || []).filter(id => IDS_SELECCIONABLES.includes(id));
   const referentesDelClub = club => idsDelClub(club).map(referentePorId).filter(Boolean);

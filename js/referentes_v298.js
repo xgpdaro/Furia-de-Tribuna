@@ -1,5 +1,5 @@
 /* v298 — LOTE DE 14 REFERENTES (Codex, *_REFERENTE_96_PNG.zip: 96 PNG c/u = caminata 8 direcciones × 8 cuadros + 32 poses).
-   Matute, El Abuelo (La 12), Manzanita, Corea, El Gallego, Gallego Emilio, Cacho, El Armenio, El Chivo, Pimpi, El Panadero, Pillín,
+   Matute, El Abuelo (12), Manzanita, Corea, El Gallego, Gallego Emilio, Cacho, El Armenio, El Chivo, Pimpi, El Panadero, Pillín,
    Chapero y El Rana. Recursos: assets/referentes/<carpeta>/v298 (poses) y /v298/c8 (caminata), webp sin pérdida a la mitad.
    Mismo sistema que William (v281): caminata por distancia real, 01→08 en bucle, conserva la fase al cambiar de dirección.
    Escala: grupo V298 = el alto de su guardia nueva medido igual que la anterior (mismo tamaño en partida).

@@ -9,7 +9,7 @@ Ids internos (carpetas, claves, partidas guardadas) y nombre en pantalla:
 | id interno | nombre en pantalla |
 |---|---|
 | `los_borrachos_del_tablon` | Los Borrachos del Tablón |
-| `la_12` | La 12 |
+| `la_12` | 12 |
 | `la_guardia_imperial` | La Guardia Imperial |
 | `los_diablos_rojos` | Los Diablos Rojos |
 | `los_cuervos` | Los Cuervos (nombre interno del juego, por su símbolo) |

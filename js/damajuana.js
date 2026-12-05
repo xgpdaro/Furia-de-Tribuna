@@ -35,7 +35,7 @@
      solo cambia el dibujo del piso y su tamaño. La damajuana era exclusiva de Los Borrachos del Tablón; v101: también Los Gallos (pedido de Darío).
      · hamburguesa de cancha (La Guardia Imperial e Los Diablos Rojos): en las poses de El Gallego mide ~27 px de alto a escala 1; en el piso se
        dibuja a 40 px para que se distinga en la pantalla (solo tamaño del dibujo, ajustable). caja = contenido real del PNG (px del original).
-     · choripán (La 12, v60): en las poses de Cabeza de Poronga y El Abuelo mide ~40 px de alto a escala 1 → se dibuja a 40 px.
+     · choripán (12, v60): en las poses de Cabeza de Poronga y El Abuelo mide ~40 px de alto a escala 1 → se dibuja a 40 px.
      · vino tinto de cartón TORO (Los Cuervos, v63): en las poses de El Chivo mide ~45 px de alto a escala 1 → se dibuja a 45 px. */
   const ITEMS = {
     damajuana:   { nombre: 'Damajuana', img: 'assets/objetos/damajuana_v1.webp', altoObjeto: CONFIG.altoObjeto, cajaObjeto: CONFIG.cajaObjeto },
@@ -53,7 +53,7 @@
   };
   const POR_CLUB = { los_borrachos_del_tablon: 'damajuana', la_12: 'choripan', los_diablos_rojos: 'fernet', la_guardia_imperial: 'hamburguesa', los_cuervos: 'vino', pirata_cordobes: 'fernet', la_fiel: 'fernet', los_guerreros: 'vino', la_mas_popular: 'vino', los_gallos: 'damajuana', toreros: 'choripan', funebreros: 'vino', villeros: 'vino' };   // v104: Villeros (Villeros, El Tuerto, El Manco) = cartón de vino TORO   // v102: Funebreros = vino TORO (el de sus barras, FUNEBREROS_ORIGINALES_v1)   // v101: Los Gallos = damajuana original · Toreros = choripán original   // v97: La Más Popular (Leprosos, Pimpi, El Panadero) = vino de cartón TORO   // v95: La Fiel = fernet · Los Guerreros (sus barras) = vino de cartón
   // v95 — OBJETO POR REFERENTE (tiene prioridad sobre el del club): los tres referentes de Los Guerreros toman CHORIPÁN (sus poses 41–44).
-  const POR_REFERENTE = { el_gallego: 'fernet', bebote: 'fernet', pillin_los_guerreros: 'choripan', el_rana_los_guerreros: 'choripan', chapero_los_guerreros: 'choripan' };   // v92: Pirata Cordobés = fernet con coca (vaso de botella cortada, el mismo objeto)   // v70: Los Diablos Rojos = fernet   // v60: + La 12 · v63: + Los Cuervos
+  const POR_REFERENTE = { el_gallego: 'fernet', bebote: 'fernet', pillin_los_guerreros: 'choripan', el_rana_los_guerreros: 'choripan', chapero_los_guerreros: 'choripan' };   // v92: Pirata Cordobés = fernet con coca (vaso de botella cortada, el mismo objeto)   // v70: Los Diablos Rojos = fernet   // v60: + 12 · v63: + Los Cuervos
   const itemDe = (club, refId) => ITEMS[(refId && POR_REFERENTE[refId]) || POR_CLUB[String(club || 'los_borrachos_del_tablon').replace(/-/g, '_')]] || null;   // v95: + referente
   global.Damajuana = { CONFIG, ITEMS, POR_CLUB, POR_REFERENTE, itemDe };
 })(typeof window !== 'undefined' ? window : globalThis);
