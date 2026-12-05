@@ -332,6 +332,7 @@
       velCaminar: VEL_ENEMIGO * (def.jefe ? 0.8 : 1) * (esBarraComun(def) ? FACTOR_CAMINATA_BARRAS : 1) * (def.velFactor || 1), velRefPaso: VEL_ENEMIGO * (def.jefe ? 0.8 : 1) * (def.velFactor || 1),   // v228: velFactor (El Tano / EL FLACO: velocidad sincronizada con su paso)
       barraComun: esBarraComun(def),
       barrasExtra: (st.barras || 1) - 1, fase: 1,   // v29: El Abuelo = 1 barra extra (una sola recuperación)
+      personaje: def.tipo === 'personaje' || def.tipo === 'moreira',   // v359: los PERSONAJES tiran combos (COMBO_PERSONAJE)
       iaPolicia: def.tipo === 'policia', escudazosSeguidos: 0, golpesSinAccion: 0, carga: 0,   // v32: IA propia del policía · v69: los cuatro + carga del especial
       soloGolpe: def.soloGolpe || null, franja: def.alcance || null, distancia: def.distancia || 0, sinAtaque: !!def.sinAtaque,   // v225: barras especiales de Los Borrachos del Tablón (sinAtaque = todavía sin secuencia de ataque completa)   // v34: GORDO ESCOBA (solo escobazo, pega con la paja)
       // defensa (js/defensa.js): se decide en el nivel actual, no se acumula al reintentar
@@ -489,8 +490,12 @@
     lista.forEach((def, i) => {
       const ent = NIV.entradas[(i + oleada) % NIV.entradas.length];
       let pos = { x: ent.x + (i % 2 ? 40 : 0), y: ent.y + (i % 3) * 18 }, demora = i * 0.8;
+      // v359: el especial del final puede tener su propia entrada en el escenario (El Mugre Castro: la abertura junto a la casa verde claro)
+      const EE = NIV.entradaEspecial && def.id === NIV.especialAlFinal ? NIV.entradaEspecial : null;
+      if (EE) { pos = { x: EE.x, y: EE.y }; demora = 0; }
       if (juntos) { const y = PISO.yMin + (PISO.yMax - PISO.yMin) * (i % 2 ? 0.72 : 0.30); pos = { x: i % 2 ? xMinEn(y) + 170 : xMaxEn(y) - 170, y }; demora = 0; }
       const e = crearEnemigo(def, pos, i, demora);
+      if (EE) { e.aparece = { desde: tiempo, dur: EE.aparece || 0.5 }; e.face = -1; }   // aparece de a poco en la abertura, mirando a la calle
       enemigos.push(e);
       console.info(`[Nivel ${nivel}] ${def.nombre}: vida ${e.luch.vidaMax} · piña ${e.luch.golpes.pina} · patada ${e.luch.golpes.patada}`);
     });
@@ -1662,10 +1667,16 @@
       }
       return;
     }
+    if (e.st === 'golpear' && e.comboSec && e.comboSec.length && e.t >= COMBO_PERSONAJE.enlace) {   // v359: sigue el combo del personaje
+      const sig = siguienteDelCombo(e, p, s);
+      if (sig) { e.golpe = sig; elegirVariante(e, Math.abs(p.x - e.x) / s); e.st = 'preparar'; e.t = COMBO_PERSONAJE.avisoYaHecho; e.ficha = true; e.enfriar = 0;
+        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${sig === 'pina' ? 'piña' : 'patada'}`); return; }
+      e.comboSec = null;
+    }
     if (e.st === 'golpear') { if (e.t > (e.golpe === 'especial' ? DC.policia.especial.recuperacion : e.tiempos.recuperacion)) { e.st = 'acercarse'; e.t = 0; e.ficha = false; e.golpesSinAccion = 0; e.enfriar = (PAUSA_ENTRE_ATAQUES[0] + Math.random() * (PAUSA_ENTRE_ATAQUES[1] - PAUSA_ENTRE_ATAQUES[0])) * (e.duro ? DC.aguante.pausaFactor : 1); e.sinContestar = 0;
         // v83: los referentes rivales con golpes A/B a veces ENCADENAN (piña-piña, piña-patada, patada-piña): un solo golpe extra, con
         // la misma preparación (se puede bloquear o esquivar) y sin quedarse con la ficha de ataque.
-        if (variantesDe(e) && !variantesDe(e).sinCombo && !e.encadenado && Math.random() < COMBO_RIVAL.prob) { e.encadenado = true; e.enfriar = COMBO_RIVAL.pausa; e.ficha = true; } else e.encadenado = false;
+        if (!e.personaje && variantesDe(e) && !variantesDe(e).sinCombo && !e.encadenado && Math.random() < COMBO_RIVAL.prob) { e.encadenado = true; e.enfriar = COMBO_RIVAL.pausa; e.ficha = true; } else e.encadenado = false;
       } return; }
 
     // acercarse / esperar su turno: solo MAX_ATACANTES encaran; el resto se queda a distancia (el jefe siempre encara)
@@ -1771,6 +1782,13 @@
     if (e.ficha && p.st !== 'ko' && enLinea(e, p) && Math.abs(p.x - e.x) < ALCANCE.patada * s * 0.95 && e.enfriar <= 0) {   // v249: en la línea del jugador
       e.golpe = Math.abs(p.x - e.x) > ALCANCE.pina * s * 0.9 || Math.random() < 0.3 ? 'patada' : 'pina';
       if (e.luch.golpes.cabezazo && Math.abs(p.x - e.x) < ALCANCE.cabezazo * s && Math.random() < 0.45) e.golpe = 'cabezazo';
+      // v359 — REGLA GENERAL: los PERSONAJES (de todas las barras) cada tanto arrancan un COMBO: piña → patada o piña → piña → patada.
+      // Cada golpe del combo tiene su aviso (más corto que el primero: se puede bloquear o esquivar) y pega con su daño normal.
+      e.comboSec = null;
+      if (e.personaje && e.golpe !== 'cabezazo' && Math.abs(p.x - e.x) < ALCANCE.pina * s * 0.9 && Math.random() < COMBO_PERSONAJE.prob) {
+        e.golpe = 'pina'; e.comboSec = Math.random() < 0.5 ? ['patada'] : ['pina', 'patada'];
+        console.info(`[Combo] ${e.luch.nombreHUD}: ${e.comboSec.length === 1 ? 'piña → patada' : 'piña → piña → patada'}`);
+      }
       elegirVariante(e, Math.abs(p.x - e.x) / s);
       e.st = 'preparar'; e.t = inicioAviso(e);
     }
@@ -1794,6 +1812,19 @@
      Rota A → B → su golpe de siempre; si la elegida no llega a la distancia actual, prueba las otras (nunca una nueva por cuadro:
      se decide UNA vez al empezar el golpe). */
   const COMBO_RIVAL = { prob: 0.35, pausa: 0.14 };
+  /* v359 — combos de los PERSONAJES (en lugar del golpe extra suelto de COMBO_RIVAL): prob = cuántos ataques arrancan un combo · enlace = s
+     del golpe anterior antes de encadenar (después de verse el cuadro del golpe) · avisoYaHecho = s del aviso ya cumplidos al encadenar
+     (0 = cada golpe con su «!» completo: se puede bloquear o esquivar). Entre golpe y golpe ≈ 0,75 s: más que la invulnerabilidad del
+     jugador tras un golpe (0,7 s), así cada golpe del combo puede pegar. */
+  const COMBO_PERSONAJE = { prob: 0.45, enlace: 0.34, avisoYaHecho: 0.0 };
+  function siguienteDelCombo(e, p, s) {   // el próximo golpe del combo, si el jugador sigue en la línea y a tiro (si la piña no llega, patada)
+    const d = Math.abs(p.x - e.x) / s, linea = Math.abs(p.y - e.y) < LINEA_ATAQUE * factorProf(e.y);
+    const motivo = p.st === 'ko' ? 'jugador caído' : !linea ? 'fuera de la línea' : (p.x - e.x) * e.face <= 0 ? 'quedó de espaldas' : d >= ALCANCE.patada * 0.95 ? 'fuera de alcance' : null;
+    if (motivo) { console.info(`[Combo] ${e.luch.nombreHUD}: se corta (${motivo})`); return null; }
+    let g = e.comboSec.shift();
+    if (g === 'pina' && d > ALCANCE.pina * 0.95) g = 'patada';
+    return g;
+  }
   const variantesDe = e => { const D = (window.SPRITES_ENEMIGOS || {})[e.luch.def.id]; return D && D.variantes ? D : null; };
   function alcanceEnemigo(e, golpe, v) {
     const D = v && variantesDe(e), a = D && D.anim[golpe + v], m = a && D.frames[a[e.face < 0 ? 'izq' : 'der']];
@@ -3058,7 +3089,8 @@
 
   function dibujarEnemigo(e) {
     const id = e.luch.def.id;
-    const alpha = e.st === 'ko' && e.t > tFuera(e) - 0.8 ? (Math.floor(tiempo * 12) % 2 ? 0.25 : 0.8) : 1;
+    let alpha = e.st === 'ko' && e.t > tFuera(e) - 0.8 ? (Math.floor(tiempo * 12) % 2 ? 0.25 : 0.8) : 1;
+    if (e.aparece) { const f = (tiempo - e.aparece.desde) / e.aparece.dur; if (f >= 1) e.aparece = null; else alpha *= Math.max(0, f); }   // v359: sale de la abertura
     if (animEnemigos[id]) return dibujarEnemigoAnimado(e, animEnemigos[id], alpha);
     const arte = sprites[id] || siluetas[parseInt(id.slice(-2), 10) % siluetas.length];
     if (arte) dibujarFigura(e, arte, alpha);

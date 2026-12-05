@@ -250,6 +250,7 @@
     bechu_de_copello:  { id: 'bechu_de_copello', tipo: 'personaje', nombre: 'Bechu de Copello', especial: true, sprite: null, mira: 1, club: 'la_12' },
     // v358 — EL MUGRE CASTRO: personaje de la facción 12 (no se elige ni sale entre las barras comunes). Pelea SOLO al final del nivel 4 del
     // recorrido de 12 (campana_la_12), cuando cayó el último barra; una vez por intento. Cuadros en js/personaje_el_mugre_castro.js.
+    // v359: sale por la abertura junto a la casa verde claro de la derecha (entradaEspecial del nivel 4: aparece de a poco y camina a la calle).
     el_mugre_castro:   { id: 'el_mugre_castro', tipo: 'personaje', nombre: 'El Mugre Castro', especial: true, sprite: null, mira: 1, club: 'la_12' },
     // v258 — HERMANOS MOREIRA (La Guardia Imperial, nivel 7 de su recorrido): entran JUNTOS cuando cae el último barra común (especialesAlFinal).
     // tipo 'moreira' = números del policía (UNA barra del Abuelo en ese nivel, su piña y su patada, sus tiempos; una sola vida).
@@ -461,7 +462,7 @@
   const LA_12_POP = { piso: { ...TRIBU, yMin: 420 }, escala: [0.74, 1.04], inicio: { x: 300, y: 820 }, entradas: LADOS(470, 680, 885) };   // entran por los costados: no caminan por encima del telón
   // v271: Cabeza de Poronga ya NO pelea en el nivel 7 de La 12 (es un referente: sigue disponible como referente, con su ficha y sus imágenes).
   // v275: el final del nivel 7 de La 12 es COLORADO DE COPELLO (personaje), solo, después de todos los barras.
-  const CAMPANA_LA_12 = JEFE_10(PANTALLAS_LA_12.map(sinLa12).map(P => P.n === 7 ? { ...P, especialAlFinal: 'colorado_de_copello' } : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P.n === 4 ? { ...P, especialAlFinal: 'el_mugre_castro' } : P)   // v265: Bechu (personaje) solo al final de la 6
+  const CAMPANA_LA_12 = JEFE_10(PANTALLAS_LA_12.map(sinLa12).map(P => P.n === 7 ? { ...P, especialAlFinal: 'colorado_de_copello' } : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P.n === 4 ? { ...P, especialAlFinal: 'el_mugre_castro', entradaEspecial: { x: 1340, y: 668, aparece: 0.6 } } : P)   // v265: Bechu (personaje) solo al final de la 6
     .map(FINAL('la_12', 'la_12_09_barra_jose_cuatro_trapos_abuelo_v3.webp', 'la_12_10_barra_jose_cuatro_trapos_sin_personajes_v3.webp', LA_12_POP, LA_12_POP)),
     'el_abuelo', '«El trapo de la 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
       ? { ...P, nombre: '¡Por los trapos de la 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
