@@ -19,7 +19,7 @@
      (dist8 238). Respaldo de V2: commit e1e32b1 (v373) del repositorio, carpeta c8v2/. */
   const DIRS8 = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
   for (const k of Object.keys(X.frames)) if (/^n8/.test(k)) delete X.frames[k];
-  X.alto.C8V3 = 1238;   // v376 (pedido de Darío): caminando se veía ~5 % más chico que en guardia → 1300 / 1,05
+  X.alto.C8V3 = 1210;   // v377 (pedido de Darío): caminando, el mismo alto dibujado que la guardia (≈ 345 a escala 1; con 1300 era un 7 % más bajo)
   X.camina8 = {};
   for (const d of DIRS8) X.camina8[d] = [1, 2, 3, 4, 5, 6, 7, 8].map(i => {
     const k = `n8v3_${d}_0${i}`;
@@ -47,7 +47,7 @@
   fr[P('01_guardia_derecha')].otroLado = UP('02_guardia_izquierda');   // guardia mirando a la izquierda: su propio dibujo (no espejado)
   const MS8 = [250, 250, 250, 250, 250, 250, 250, 250];   // v359: ciclo de 2 s a la velocidad de diseño (zancada ≈ 350 px por ciclo a escala 1)
   E.el_mugre_castro = { frames: fr, anim: an, zancada: 44, zancadaLado: 46, pasoMs: { caminaAbajo: 140 }, variantes: ['A', 'B', ''],
-    camina8v2: true, ms8: MS8.slice(), dist8: { E: 250, SE: 250, S: 250, SW: 250, W: 250, NW: 250, N: 250, NE: 250 },   // v376: con el dibujo 5 % más grande el paso también es 5 % más largo (112 × 345 / 1238 × 8 ≈ 250)   // v373: el tobillo de apoyo retrocede 112 px de lienzo por cuadro → 112 × 345 / 1300 × 8 ≈ 238 px a escala 1 por ciclo (en las diagonales, 80 px de costado = el mismo paso)
+    camina8v2: true, ms8: MS8.slice(), dist8: { E: 256, SE: 256, S: 256, SW: 256, W: 256, NW: 256, N: 256, NE: 256 },   // v377: el paso crece con el dibujo para que el pie no patine (112 × 345 / 1210 × 8 ≈ 256)   // v373: el tobillo de apoyo retrocede 112 px de lienzo por cuadro → 112 × 345 / 1300 × 8 ≈ 238 px a escala 1 por ciclo (en las diagonales, 80 px de costado = el mismo paso)
     // v364: sus TRES COMBOS (en el ritmo de los personajes: combo 1, combo 2, combo 3, una piña sola y vuelve a empezar). Manos absolutas:
     // variante A = piña con la derecha (18/17 pina_a), B = con la izquierda (20/19 pina_b).
     combos: [['izquierda', 'derecha', 'izquierda'], ['izquierda', 'derecha', 'patada'], ['derecha', 'izquierda', 'derecha', 'patada']],
