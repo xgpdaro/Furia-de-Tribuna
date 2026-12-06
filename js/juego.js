@@ -2638,8 +2638,10 @@
     // fase: ms dentro del ciclo, al ritmo de lo que realmente recorre, dentro del rango; sin desplazamiento no avanza
     if (e.w8on && mueve) {
       const ms = D.ms8 || [110, 110, 110, 110, 110, 110, 110, 110], ciclo = ms.reduce((a, b) => a + b, 0);
-      const r = Math.min(AND8.rango[1], Math.max(AND8.rango[0], e.w8v / vRef));
-      e.w8t = ((e.w8t || 0) + dt * 1000 * r) % ciclo;
+      const d8 = D.dist8 && D.dist8[DIR8[e.w8d != null ? e.w8d : 0]];
+      if (d8) e.w8t = ((e.w8t || 0) + dist / d8 * ciclo) % ciclo;   // v363: por DISTANCIA (px a escala 1 por ciclo), como William; prueba: El Mugre Castro hacia la derecha
+      else { const r = Math.min(AND8.rango[1], Math.max(AND8.rango[0], e.w8v / vRef));
+      e.w8t = ((e.w8t || 0) + dt * 1000 * r) % ciclo; }
     }
   }
   function pose8v2(e, D, C) {
