@@ -1654,7 +1654,7 @@
           else e.carga = Math.min(DC.policia.especial.carga, e.carga + 1);
           console.info(`[Policía] ${e.luch.nombreHUD}: ${e.golpe === 'especial' ? 'GOLPE ESPECIAL' : e.golpe === 'pina' ? 'ataque primario' : 'ataque secundario'} (carga ${e.carga}/${DC.policia.especial.carga}) · distancia ${Math.round(dxF / s)} px (escala 1) · ${llega && Math.abs(p.y - e.y) < LINEA_IMPACTO * factorProf(e.y) ? 'en la zona' : 'fuera de la zona'}`);
         }
-        if (p.st !== 'ko' && p.st !== 'poder' && p.st !== 'damajuana' && p.inv <= 0 && !invencibleDebug && Math.abs(p.y - e.y) < LINEA_IMPACTO * factorProf(e.y) && llega) {   // v249: misma línea al impacto
+        if (p.st !== 'ko' && p.st !== 'poder' && p.st !== 'damajuana' && (p.inv <= 0 || e.comboGolpe) && !invencibleDebug && Math.abs(p.y - e.y) < LINEA_IMPACTO * factorProf(e.y) && llega) {   // v249: misma línea al impacto
           const cubierto = p.st === 'defensa';
           const r = C.golpeEnemigo(e.luch, p.luch, e.golpe, pctJugador());
           const nombreGolpe = e.soloGolpe ? (e.luch.def.nombreGolpe || 'Escobazo') : { pina: 'Piña', patada: 'Patada', cabezazo: 'Cabezazo', especial: 'Golpe especial' }[e.golpe];
@@ -1673,8 +1673,9 @@
     }
     if (e.st === 'golpear' && e.comboSec && e.comboSec.length && e.t >= COMBO_PERSONAJE.enlace) {   // v359: sigue el combo del personaje
       const sig = siguienteDelCombo(e, p, s);
-      if (sig) { e.golpe = sig; elegirVariante(e, Math.abs(p.x - e.x) / s); e.st = 'preparar'; e.t = COMBO_PERSONAJE.avisoYaHecho; e.ficha = true; e.enfriar = 0;
-        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${sig === 'pina' ? 'piña' : 'patada'}`); return; }
+      if (sig) { e.golpe = sig; e.var = sig === 'pina' ? manoCombo(e, 1) : (elegirVariante(e, Math.abs(p.x - e.x) / s), e.var);
+        e.st = 'preparar'; e.t = Math.max(0, e.tiempos.preparacion - COMBO_PERSONAJE.aviso); e.ficha = true; e.enfriar = 0; e.comboGolpe = true;
+        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${sig === 'pina' ? 'piña ' + (e.var === 'B' ? 'izquierda' : e.var === 'A' ? 'derecha' : '') : 'patada'}`); return; }
       e.comboSec = null;
     }
     if (e.st === 'golpear') { if (e.t > (e.golpe === 'especial' ? DC.policia.especial.recuperacion : e.tiempos.recuperacion)) { e.st = 'acercarse'; e.t = 0; e.ficha = false; e.golpesSinAccion = 0; e.enfriar = (PAUSA_ENTRE_ATAQUES[0] + Math.random() * (PAUSA_ENTRE_ATAQUES[1] - PAUSA_ENTRE_ATAQUES[0])) * (e.duro ? DC.aguante.pausaFactor : 1); e.sinContestar = 0;
@@ -1744,7 +1745,11 @@
     e.puesto = [tx, ty];   // v194: diagnóstico
     const x0 = e.x, y0 = e.y;
     if (dd > 8) { e.x += vx / dd * Math.min(paso, dd); e.y += vy / dd * Math.min(paso * 0.7, dd); e.st = 'acercarse'; }
-    else e.st = 'esperar';
+    else {
+      // v362: ya en su puesto, el que tiene turno termina de ponerse EXACTO en la línea del jugador (la línea de golpe ahora es de 6 px)
+      if (e.ficha && Math.abs(vy) > 0.5) e.y += Math.sign(vy) * Math.min(paso * 0.7, Math.abs(vy));
+      e.st = 'esperar';
+    }
     if (e.iaPolicia) {
       // v32: decide recién cuando el golpe llega. 70/30 entre ataque primario (palo / mordida en avance) y secundario
       // (escudo / puño / mordida extendida), máx. 2 secundarios seguidos. v69: cada policía tiene su FRANJA por golpe (def.alcance);
@@ -1786,14 +1791,14 @@
     if (e.ficha && p.st !== 'ko' && enLinea(e, p) && Math.abs(p.x - e.x) < ALCANCE.patada * s * 0.95 && e.enfriar <= 0) {   // v249: en la línea del jugador
       e.golpe = Math.abs(p.x - e.x) > ALCANCE.pina * s * 0.9 || Math.random() < 0.3 ? 'patada' : 'pina';
       if (e.luch.golpes.cabezazo && Math.abs(p.x - e.x) < ALCANCE.cabezazo * s && Math.random() < 0.45) e.golpe = 'cabezazo';
-      // v359 — REGLA GENERAL: los PERSONAJES (de todas las barras) cada tanto arrancan un COMBO: piña → patada o piña → piña → patada.
-      // Cada golpe del combo tiene su aviso (más corto que el primero: se puede bloquear o esquivar) y pega con su daño normal.
-      e.comboSec = null;
+      // v359/v362 — REGLA GENERAL: los PERSONAJES (de todas las barras) cada tanto tiran el COMBO piña → piña → patada, seguido y rápido:
+      // las dos piñas con manos alternadas (mirando a la derecha: izquierda → derecha; a la izquierda: derecha → izquierda) y la patada.
+      e.comboSec = null; e.comboGolpe = false;
       if (e.personaje && e.golpe !== 'cabezazo' && Math.abs(p.x - e.x) < ALCANCE.pina * s * 0.9 && Math.random() < COMBO_PERSONAJE.prob) {
-        e.golpe = 'pina'; e.comboSec = Math.random() < 0.5 ? ['patada'] : ['pina', 'patada'];
-        console.info(`[Combo] ${e.luch.nombreHUD}: ${e.comboSec.length === 1 ? 'piña → patada' : 'piña → piña → patada'}`);
+        e.golpe = 'pina'; e.comboSec = ['pina', 'patada'];
+        console.info(`[Combo] ${e.luch.nombreHUD}: piña → piña → patada`);
       }
-      elegirVariante(e, Math.abs(p.x - e.x) / s);
+      if (e.comboSec) e.var = manoCombo(e, 0); else elegirVariante(e, Math.abs(p.x - e.x) / s);
       e.st = 'preparar'; e.t = inicioAviso(e);
     }
     // mientras entra desde fuera no se lo limita; una vez adentro del piso, no puede salir
@@ -1816,17 +1821,26 @@
      Rota A → B → su golpe de siempre; si la elegida no llega a la distancia actual, prueba las otras (nunca una nueva por cuadro:
      se decide UNA vez al empezar el golpe). */
   const COMBO_RIVAL = { prob: 0.35, pausa: 0.14 };
-  /* v359 — combos de los PERSONAJES (en lugar del golpe extra suelto de COMBO_RIVAL): prob = cuántos ataques arrancan un combo · enlace = s
-     del golpe anterior antes de encadenar (después de verse el cuadro del golpe) · avisoYaHecho = s del aviso ya cumplidos al encadenar
-     (0 = cada golpe con su «!» completo: se puede bloquear o esquivar). Entre golpe y golpe ≈ 0,75 s: más que la invulnerabilidad del
-     jugador tras un golpe (0,7 s), así cada golpe del combo puede pegar. */
-  const COMBO_PERSONAJE = { prob: 0.45, enlace: 0.34, avisoYaHecho: 0.0 };
+  /* v359/v362 — combos de los PERSONAJES (en lugar del golpe extra suelto de COMBO_RIVAL): prob = cuántos ataques arrancan el combo ·
+     enlace = s del golpe anterior antes de encadenar (apenas se vio el golpe) · aviso = s de «!» antes de cada golpe que sigue (corto: el
+     combo sale seguido). Entre golpe y golpe ≈ 0,3 s → el combo entero dura ≈ 1 s después del primer aviso. Los golpes que siguen
+     conectan aunque el jugador esté en su invulnerabilidad del golpe anterior (es un combo); si se cubre, los bloquea como siempre.
+     Si el jugador quedó apenas fuera de la piña por el empujón del golpe, el personaje avanza ese poco (lo persigue dentro del combo). */
+  const COMBO_PERSONAJE = { prob: 0.45, enlace: 0.2, aviso: 0.1, persigue: 40 };
+  // mano de cada piña del combo (variante A = derecha, B = izquierda): mirando a la derecha arranca con la izquierda; a la izquierda, con la derecha
+  function manoCombo(e, i) {
+    const D = variantesDe(e); if (!D || !D.anim.pinaA || !D.anim.pinaB) return '';
+    const orden = e.face > 0 ? ['B', 'A'] : ['A', 'B']; return orden[i % 2];
+  }
   function siguienteDelCombo(e, p, s) {   // el próximo golpe del combo, si el jugador sigue en la línea y a tiro (si la piña no llega, patada)
     const d = Math.abs(p.x - e.x) / s, linea = Math.abs(p.y - e.y) < LINEA_ATAQUE * factorProf(e.y);
     const motivo = p.st === 'ko' ? 'jugador caído' : !linea ? 'fuera de la línea' : (p.x - e.x) * e.face <= 0 ? 'quedó de espaldas' : d >= ALCANCE.patada * 0.95 ? 'fuera de alcance' : null;
     if (motivo) { console.info(`[Combo] ${e.luch.nombreHUD}: se corta (${motivo})`); return null; }
     let g = e.comboSec.shift();
-    if (g === 'pina' && d > ALCANCE.pina * 0.95) g = 'patada';
+    if (g === 'pina' && d > ALCANCE.pina * 0.9) {   // el empujón del golpe lo alejó: avanza hasta la piña (sin pasarse del piso)
+      const falta = Math.min(COMBO_PERSONAJE.persigue, d - ALCANCE.pina * 0.8) * s;
+      if (falta > 0 && d - COMBO_PERSONAJE.persigue < ALCANCE.pina * 0.9) { e.x += e.face * falta; if (e.adentro) encerrar(e); } else g = 'patada';
+    }
     return g;
   }
   const variantesDe = e => { const D = (window.SPRITES_ENEMIGOS || {})[e.luch.def.id]; return D && D.variantes ? D : null; };
