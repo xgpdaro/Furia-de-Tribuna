@@ -352,6 +352,7 @@
      cuadros, incluidas caídas, bloqueos y la segunda vida/fase), especial / guardaespaldas / jefe, damajuana y, en el 10,
      el fondo de la pantalla 11. Mientras baja: pantalla de carga con «recursos listos / total». */
   let carga = null, cargaId = 0, minis = {}, fondoMenu = null, logoTitulo = null;
+  let puertaImgs = {}, puerta = null;   // v372: fondo con puerta que se abre (NIV.puerta) y su estado en este intento
   /* v64 — CAMPAÑA DE LOS BORRACHOS DEL TABLÓN (js/campana.js). Con Los Borrachos del Tablón, el «menú» es el GALPÓN DE TROFEOS: todo lo que antes volvía al menú
      (Esc, pausa → Esc, perder → Esc, fin de bloque) vuelve al galpón. Los demás clubes siguen con su selector de escenarios. */
   const CAMP = (window.Campana && window.Campana.BLOQUES.length > 0) ? window.Campana : null;   // v109 · v197: campaña con los rivales de SU categoría (Primera 8 · Ascenso 3)
@@ -383,6 +384,7 @@
     const P = N.pantalla(n), set = new Set([P.escenario, ...(ITEM ? [ITEM.img] : []), ...archivosJugador()]);
     for (const id of ids) archivosEnemigo(id).forEach(f => set.add(f));
     if (P.espectador) { const d = N.ESPECIALES.el_abuelo; set.add(d.sprite); }   // nivel 9: el Abuelo mira desde la tribuna
+    if (P.puerta) [P.puerta.base, ...P.puerta.cuadros].forEach(f => set.add(f));    // v372: los 4 estados de la puerta, precargados
     if (n === N.TOTAL) set.add(window.Ranking.FONDO);                             // pantalla 11 al ganar el 10
     return [...set];
   }
@@ -400,6 +402,7 @@
   // Con los archivos ya en el registro, arma las estructuras que usa el dibujo (una vez por recurso; se reutilizan entre niveles).
   function armarRecursos(n, ids) {
     const P = N.pantalla(n); fondos[n] = imgDe(P.escenario);
+    if (P.puerta) puertaImgs[n] = { base: imgDe(P.puerta.base), cuadros: P.puerta.cuadros.map(imgDe) };
     imgDama = imgDama || (ITEM ? imgDe(ITEM.img) : null);
     if (n === N.TOTAL) fondo11 = fondo11 || imgDe(window.Ranking.FONDO);
     armarArteJugador();
@@ -469,6 +472,7 @@
     poderCargaInicioNivel = poderCarga;
     nivel = n; usarNivel(n);
     jugador = nuevoJugador(); enemigos = []; objetivoHUD = null; efectos = []; oleada = 0;
+    puerta = NIV.puerta ? { t: 0, activa: false, abierta: false } : null;   // v372: cerrada en cada intento (nuevo, reintento o reinicio)
     if (partida === 'reintento') jugador.levantaHasta = tiempo + 0.9;   // v336: tras perder, el referente arranca levantándose (si tiene la pose)
     // v31: las camadas se arman completas acá (cantidad exacta, sin pares incompatibles) y quedan guardadas en la cola:
     // no se vuelven a sortear al dibujar. Mismo camino para campaña, entrada directa y reintento.
@@ -486,6 +490,13 @@
   }
 
   function siguienteOleada() {
+    // v372: si lo que sigue es el especial que sale por la puerta, primero se abre la puerta (una sola vez por intento); recién con la
+    // puerta del todo abierta entra el actor. Mientras tanto el nivel no se resuelve (devuelve «hay más»).
+    if (puerta && !puerta.abierta && cola[0] && cola[0].some(d => d.id === NIV.especialAlFinal)) {
+      if (!puerta.activa) { puerta.activa = true; puerta.t = 0; console.info(`[Nivel ${nivel}] se abre la puerta`); }
+      if (puerta.t < NIV.puerta.espera + 2 * NIV.puerta.paso) return true;
+      puerta.abierta = true;
+    }
     const lista = cola.shift(); if (!lista) return false;
     oleada++;
     // v258 — PAREJA (def.juntos: los hermanos Moreira): entran en el MISMO momento, ya dentro del piso y separados
@@ -496,10 +507,11 @@
       let pos = { x: ent.x + (i % 2 ? 40 : 0), y: ent.y + (i % 3) * 18 }, demora = i * 0.8;
       // v359: el especial del final puede tener su propia entrada en el escenario (El Mugre Castro: la abertura junto a la casa verde claro)
       const EE = NIV.entradaEspecial && def.id === NIV.especialAlFinal ? NIV.entradaEspecial : null;
-      if (EE) { pos = { x: EE.x, y: EE.y }; demora = 0; }
+      if (EE) { pos = EE.camino ? { x: EE.camino[0][0], y: EE.camino[0][1] } : { x: EE.x, y: EE.y }; demora = 0; }
       if (juntos) { const y = PISO.yMin + (PISO.yMax - PISO.yMin) * (i % 2 ? 0.72 : 0.30); pos = { x: i % 2 ? xMinEn(y) + 170 : xMaxEn(y) - 170, y }; demora = 0; }
       const e = crearEnemigo(def, pos, i, demora);
-      if (EE) { e.aparece = { desde: tiempo, dur: EE.aparece || 0.5 }; e.face = -1; }   // aparece de a poco en la abertura, mirando a la calle
+      if (EE && EE.camino) iniciarEntrada(e, EE);                                        // v372: sale caminando desde adentro de la casa
+      else if (EE) { e.aparece = { desde: tiempo, dur: EE.aparece || 0.5 }; e.face = -1; }   // aparece de a poco en la abertura, mirando a la calle
       enemigos.push(e);
       console.info(`[Nivel ${nivel}] ${def.nombre}: vida ${e.luch.vidaMax} · piña ${e.luch.golpes.pina} · patada ${e.luch.golpes.patada}`);
     });
@@ -514,6 +526,40 @@
     const f = (((paso % ciclo) + ciclo) % ciclo) / ciclo; let i = 0;
     while (i + 1 < F.length && F[i + 1] <= f + 1e-9) i++;
     return i;
+  }
+  /* v372 — ENTRADA CAMINANDO (NIV.entradaEspecial.camino): recorre los puntos a velocidad pareja en «dur» segundos con su caminata de
+     8 direcciones (andar8: el rumbo sale del propio movimiento → diagonal abajo-izquierda y después lateral) y la escala de profundidad
+     del nivel. Fuera del piso, sin IA, sin golpes ni agarres (golpeable / agarrable / poder lo saltean). Si el jugador está parado
+     sobre el punto final, termina un poco más adelante o más atrás en profundidad. Al llegar: guardia mirando al jugador e IA. */
+  function iniciarEntrada(e, EE) {
+    const pts = EE.camino.map(([x, y]) => [x, y]), fin = pts[pts.length - 1], p = jugador;
+    if (p && Math.hypot(p.x - fin[0], (p.y - fin[1]) * 2) < 150) {
+      const opciones = [[fin[0], fin[1] + 75], [fin[0], fin[1] - 55], [fin[0] - 150, fin[1]]].filter(([x, y]) => y >= PISO.yMin && y <= PISO.yMax && x >= xMinEn(y) && x <= xMaxEn(y));
+      if (opciones.length) { const lejos = opciones.sort((a, b) => Math.hypot(p.x - b[0], (p.y - b[1]) * 2) - Math.hypot(p.x - a[0], (p.y - a[1]) * 2))[0]; pts[pts.length - 1] = lejos; }
+    }
+    let largo = 0; for (let i = 1; i < pts.length; i++) largo += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    e.entrada = { pts, largo, dur: EE.dur, t: 0, marco: EE.marco }; e.x = pts[0][0]; e.y = pts[0][1];
+    e.st = 'acercarse'; e.t = 0; e.face = -1; e.adentro = false; e.aparece = null;
+    console.info(`[Entrada] ${e.luch.nombreHUD} sale por la puerta → (${pts[pts.length - 1].join(', ')}) en ${EE.dur} s`);
+  }
+  function moverEntrada(e, dt) {
+    const E = e.entrada; E.t += dt;
+    const f = Math.min(1, E.t / E.dur); let d = f * E.largo, x = E.pts[E.pts.length - 1][0], y = E.pts[E.pts.length - 1][1];
+    for (let i = 1; i < E.pts.length; i++) {
+      const [ax, ay] = E.pts[i - 1], [bx, by] = E.pts[i], L = Math.hypot(bx - ax, by - ay);
+      if (d <= L) { x = ax + (bx - ax) * d / L; y = ay + (by - ay) * d / L; break; }
+      d -= L;
+    }
+    const dx = x - e.x, dy = y - e.y; e.x = x; e.y = y;
+    e.st = 'acercarse'; e.golpe = null; e.ficha = false; e.defPendiente = null;
+    andar8(e, dx, dy, dt); e.diag8 = { dx, dy, dt };
+    const m = Math.hypot(dx, dy);
+    if (m > 0.01) { e.recorrido = (e.recorrido || 0) + m; e.mx = dx; e.my = dy; if (e.ultMov == null || tiempo - e.ultMov > 0.15) e.tramo = 0; e.tramo = (e.tramo || 0) + m; e.ultMov = tiempo; avanzarReloj(e, dx, dy, dt); }
+    if (f >= 1) {
+      e.entrada = null; e.adentro = true; e.st = 'esperar'; e.t = 0; e.enfriar = 0.35;
+      if (jugador) e.face = jugador.x < e.x ? -1 : 1;
+      console.info(`[Entrada] ${e.luch.nombreHUD} en la calle (${Math.round(e.x)}, ${Math.round(e.y)}): a pelear`);
+    }
   }
   const derrotado = e => e.st === 'ko' || e.st === 'fuera';
   const tFuera = e => e.jefe ? TIEMPO.fuera + 1.2 : TIEMPO.fuera;   // v87: el jefe queda tendido un poco más (se ve su pose final antes del cierre del nivel)
@@ -1272,7 +1318,7 @@
   }
 
   /* ---- Agarre automático ---- */
-  const agarrable = e => enJuego(e) && e.agarrable !== false && ['acercarse', 'esperar', 'preparar', 'golpear'].includes(e.st) && !(e.sinAgarre > 0);
+  const agarrable = e => enJuego(e) && !e.entrada && e.agarrable !== false && ['acercarse', 'esperar', 'preparar', 'golpear'].includes(e.st) && !(e.sinAgarre > 0);
   function revisarAgarre(mx, dt) {
     const p = jugador, s = escalaEn(p.y);
     const cand = mx ? enemigos.filter(e => agarrable(e) && (e.x - p.x) * mx > 0 && Math.abs(e.x - p.x) < AGARRE.distancia * s && Math.abs(e.y - p.y) < AGARRE.profundidad * factorProf(p.y))
@@ -1522,7 +1568,7 @@
 
   /* ---------------- Enemigos ---------------- */
   const enJuego = e => e.st !== 'esperaEntrar' && e.st !== 'fuera';
-  const golpeable = e => !['ko', 'derribado', 'agarrado', 'fuera', 'esperaEntrar', 'recuperando'].includes(e.st);
+  const golpeable = e => !e.entrada && !['ko', 'derribado', 'agarrado', 'fuera', 'esperaEntrar', 'recuperando'].includes(e.st);
   const soltarFicha = e => { e.ficha = false; };
   function tumbar(e) {
     if (e.st === 'recuperando') return;                    // ya está resolviendo su primera caída
@@ -1546,6 +1592,7 @@
 
   function actualizarEnemigo(e, dt) {
     if (poderActivo && !poderActivo.aplicado && poderActivo.objetivos.includes(e)) return;   // v35: quietos hasta que caen las piedras
+    if (e.entrada) { e.t += dt; moverEntrada(e, dt); return; }   // v372: saliendo por la puerta (sin IA ni golpes)
     e.t += dt; const p = jugador, s = escalaEn(e.y);
     if (p && p.st === 'damajuana') {                      // v44: mientras recoge y bebe, TODOS esperan en guardia
       if (e.st === 'esperaEntrar') { e.t -= dt; return; } // los que todavía no entraron tampoco avanzan
@@ -2401,7 +2448,7 @@
     p.buffer = null;                                                  // v43: el poder no deja un golpe guardado para después
     poderCarga = 0;                                                   // se consume al COMENZAR
     // lista fija de objetivos: los que ya entraron al combate (no los que esperan para entrar ni las oleadas futuras)
-    const objetivos = enemigos.filter(e => !['esperaEntrar', 'fuera', 'ko'].includes(e.st));
+    const objetivos = enemigos.filter(e => !e.entrada && !['esperaEntrar', 'fuera', 'ko'].includes(e.st));
     const pres = PD.presentacionDe(sel.id);
     poderActivo = { t: 0, pres, objetivos, aplicado: false, lluvia: false, destello: 0 };
     p.st = 'poder'; p.t = 0; p.tecnica = null; p.jPendiente = null; p.giroPendiente = null; p.empujando = null; p.empujeT = 0;
@@ -3139,10 +3186,20 @@
     g.drawImage(abueloImg, E.x - (c.x0 + c.x1) / 2 * k, E.y - c.y1 * k, anW(abueloImg) * k, anH(abueloImg) * k);
   }
 
+  // v372: 0 = cerrada · 1 entreabierta · 2 abriendo · 3 abierta (se queda abierta hasta el final del nivel)
+  function cuadroPuerta() {
+    if (!puerta || !puerta.activa) return 0; if (puerta.abierta) return 3;
+    const P = NIV.puerta, t = puerta.t - P.espera; return t < 0 ? 0 : t < P.paso ? 1 : t < 2 * P.paso ? 2 : 3;
+  }
   function dibujarEnemigo(e) {
     const id = e.luch.def.id;
     let alpha = e.st === 'ko' && e.t > tFuera(e) - 0.8 ? (Math.floor(tiempo * 12) % 2 ? 0.25 : 0.8) : 1;
     if (e.aparece) { const f = (tiempo - e.aparece.desde) / e.aparece.dur; if (f >= 1) e.aparece = null; else alpha *= Math.max(0, f); }   // v359: sale de la abertura
+    if (e.entrada && e.entrada.marco && animEnemigos[id]) {   // v372: la pared tapa lo que todavía está adentro; el recorte se abre al cruzar el umbral
+      const M = e.entrada.marco, s = Math.max(0, Math.min(1, (M.umbral - e.x) / M.revela)), ancho = 2400 * s;
+      g.save(); g.beginPath(); g.rect(M.x0 - ancho, -10, M.x1 - M.x0 + 2 * ancho, MUNDO.h + 20); g.clip();
+      dibujarEnemigoAnimado(e, animEnemigos[id], alpha); g.restore(); return;
+    }
     if (animEnemigos[id]) return dibujarEnemigoAnimado(e, animEnemigos[id], alpha);
     const arte = sprites[id] || siluetas[parseInt(id.slice(-2), 10) % siluetas.length];
     if (arte) dibujarFigura(e, arte, alpha);
@@ -3190,7 +3247,12 @@
     if (estado === 'cargando') { dibujarCarga(); dibujarAvisoMusica(); return; }   // v45
     if (estado === 'ranking') { dibujarRanking(); dibujarAvisoMusica(); return; }   // v40: pantalla 11 (no se dibuja el combate)
     if (estado === 'bonus') { dibujarBonus(); if (pausado) dibujarPausa(); dibujarAvisoMusica(); return; }   // v315
-    g.drawImage(fondos[nivel], 0, 0, MUNDO.w, MUNDO.h);
+    const PU = NIV.puerta && puertaImgs[nivel];
+    if (PU && PU.base) {   // v372: fondo con puerta: la base fija y, encima, solo el recorte de la puerta del cuadro que toca
+      g.drawImage(PU.base, 0, 0, MUNDO.w, MUNDO.h);
+      const c = cuadroPuerta(), im = c > 0 && PU.cuadros[c - 1];
+      if (im) g.drawImage(im, NIV.puerta.parche.x, NIV.puerta.parche.y, im.naturalWidth || im.width, im.naturalHeight || im.height);
+    } else g.drawImage(fondos[nivel], 0, 0, MUNDO.w, MUNDO.h);
     dibujarEspectador();                                                             // detrás de todos los luchadores
     dibujarDamajuana();                                                              // v44: objeto en el piso (debajo de los luchadores)
     const todos = window.Perspectiva ? Perspectiva.ordenarPorProfundidad([jugador, ...enemigos.filter(enJuego)])   // v68: más lejos primero, empates estables
@@ -3261,6 +3323,7 @@
       for (const e of enemigos) actualizarEnemigo(e, dt);
       efectos.forEach(f => f.t += dt); efectos = efectos.filter(f => f.t < (f.tipo === 'bloqueo' ? TIEMPO.chispaBloqueo : TIEMPO.chispa));
       if (jugador.st === 'ko' && dama) { console.info('[Damajuana] murió: se retira'); dama = null; }   // v44: con vida 0 gana la muerte
+      if (puerta && puerta.activa && !puerta.abierta) puerta.t += dt;  // v372: reloj de la puerta (se congela en pausa)
       if (jugador.st === 'ko' && jugador.t > 2.4) { estado = 'perdido'; estadoT = 0; }   // v87: se llega a ver la pose final tendido antes del cartel
       else if (jugador.st !== 'damajuana' && enemigos.every(e => e.st === 'fuera')) {   // v44: el cierre espera a que termine de beber
         // no hay transición mientras queden oleadas, el especial o el jefe
@@ -3308,6 +3371,7 @@
     window.BB_DEBUG = { get estado() { return estado; }, get jugador() { return jugador; }, get enemigos() { return enemigos; },
                        get nivel() { return nivel; }, get cola() { return cola; }, escala: y => escalaEn(y), poseEnemigo(e) { const A = e && animEnemigos[e.luch.def.id]; return A ? poseEnemigo(e, A.def, A) : null; },   // v47: cuadro de un enemigo animado
                        get cuadroDibujado() { return cuadroDibujado; }, andar8(e, dx, dy, dt) { andar8(e, dx, dy, dt); }, avanzarTiempo(dt) { tiempo += dt; }, get tiempo() { return tiempo; }, golpearEnemigo(e) { recibirGolpeEnemigo(e, jugador.x < e.x ? 1 : -1, false); }, get diagIA() { return DIAG.ia; }, set diagIA(v) { DIAG.ia = !!v; }, get registroAtaques() { return registroAtaques; }, get limites() { return { yMin: PISO.yMin, yMax: PISO.yMax, xMinEn, xMaxEn }; },   // v192: solo pruebas   // v83
+                       get puerta() { return puerta && { ...puerta, cuadro: cuadroPuerta() }; },   // v372
                        get cuadroJugador() { if (!arteJugador || arteJugador.tipo !== 'frames') return null; const f = frameDe(jugador, arteJugador); return typeof f === 'object' ? (f.espejo ? f.id + '~' : f.id) : f; },   // v46: cuadro que se dibuja (~ = espejado)
                         irAlNivel, empezar() { if (estado === 'intro') { estado = 'jugando'; estadoT = 0; } },
                        get pausa() { return pausaConsola; }, set pausa(v) { pausaConsola = !!v; }, get pausado() { return pausado; },

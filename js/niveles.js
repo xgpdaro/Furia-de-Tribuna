@@ -462,7 +462,15 @@
   const LA_12_POP = { piso: { ...TRIBU, yMin: 420 }, escala: [0.74, 1.04], inicio: { x: 300, y: 820 }, entradas: LADOS(470, 680, 885) };   // entran por los costados: no caminan por encima del telón
   // v271: Cabeza de Poronga ya NO pelea en el nivel 7 de 12 (es un referente: sigue disponible como referente, con su ficha y sus imágenes).
   // v275: el final del nivel 7 de 12 es COLORADO DE COPELLO (personaje), solo, después de todos los barras.
-  const CAMPANA_LA_12 = JEFE_10(PANTALLAS_LA_12.map(sinLa12).map(P => P.n === 7 ? { ...P, especialAlFinal: 'colorado_de_copello' } : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P.n === 4 ? { ...P, especialAlFinal: 'el_mugre_castro', entradaEspecial: { x: 1340, y: 668, aparece: 0.6 } } : P)   // v265: Bechu (personaje) solo al final de la 6
+  /* v372 — NIVEL 4 contra 12: El Mugre Castro sale de la casa turquesa de la derecha. Fondo = 01_cerrada (mismo escenario, más nítido);
+     al caer el último barra: 0,5 s de espera, 02_entreabierta 125 ms, 03_abriendo 125 ms y 04_abierta hasta el final del nivel. Los
+     cuadros 02–04 son solo el recorte de la puerta (parche sin pérdida en x 1449, y 331): el resto del fondo no se redibuja ni cambia.
+     Coordenadas en px del fondo (= las del juego): hueco de la puerta x 1451–1492, umbral (1472, 655); el actor arranca oculto con los
+     pies en (1512, 650), cruza el umbral, baja el escalón a (1362, 703) y llega a (1211, 742) en 1,44 s. */
+  const PUERTA_4 = { base: 'assets/escenarios/la_12/04_puerta/01_cerrada.webp', parche: { x: 1449, y: 331 }, espera: 0.5, paso: 0.125,
+    cuadros: ['assets/escenarios/la_12/04_puerta/02_entreabierta.webp', 'assets/escenarios/la_12/04_puerta/03_abriendo.webp', 'assets/escenarios/la_12/04_puerta/04_abierta.webp'] };
+  const ENTRADA_PUERTA_4 = { camino: [[1512, 650], [1472, 655], [1362, 703], [1211, 742]], dur: 1.44, marco: { x0: 1451, x1: 1492, umbral: 1472, revela: 45 } };
+  const CAMPANA_LA_12 = JEFE_10(PANTALLAS_LA_12.map(sinLa12).map(P => P.n === 7 ? { ...P, especialAlFinal: 'colorado_de_copello' } : P.n === 8 ? { ...P, especialAlFinal: 'gordo_escoba' } : P.n === 6 ? { ...P, especialAlFinal: 'bechu_de_copello' } : P.n === 4 ? { ...P, especialAlFinal: 'el_mugre_castro', entradaEspecial: ENTRADA_PUERTA_4, puerta: PUERTA_4 } : P)   // v265: Bechu (personaje) solo al final de la 6
     .map(FINAL('la_12', 'la_12_09_barra_jose_cuatro_trapos_abuelo_v3.webp', 'la_12_10_barra_jose_cuatro_trapos_sin_personajes_v3.webp', LA_12_POP, LA_12_POP)),
     'el_abuelo', '«El trapo de 12 no se lo lleva nadie. Vas a tener que pasar por encima mío.»').map(P => P.n === 10
       ? { ...P, nombre: '¡Por los trapos de 12!', entradas: [ { x: 1300, y: 470 } ] } : P);
