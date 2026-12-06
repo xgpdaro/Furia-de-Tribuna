@@ -1846,8 +1846,11 @@
      Si el jugador quedó apenas fuera de la piña por el empujón del golpe, el personaje avanza ese poco (lo persigue dentro del combo). */
   const COMBO_PERSONAJE = { ritmo: 4, enlace: 0.2, aviso: 0.1, persigue: 40 };   // v364: ritmo 4 = 3 combos + 1 piña sola
   // combos de un personaje: los suyos (def.combos: 'izquierda' / 'derecha' / 'patada', o 'mano1' / 'mano2' = primera y segunda mano según
-  // hacia dónde mira) o, si no tiene, tres veces piña → piña → patada con manos alternadas
-  const COMBOS_BASE = [['mano1', 'mano2', 'patada'], ['mano1', 'mano2', 'patada'], ['mano1', 'mano2', 'patada']];
+  // hacia dónde mira) o, si no tiene, los tres de siempre (v368, pedido de Darío: TODOS los personajes pegan igual que El Mugre Castro):
+  // izquierda · derecha · izquierda / izquierda · derecha · patada / derecha · izquierda · derecha · patada, y cada 3 combos una piña sola (ritmo 4).
+  // Piña derecha = variante A (pina_der_*), izquierda = B (pina_izq_*): en el arte de Bechu, los Moreira, Colorado, Chuekin y Nappe cada una
+  // pega con esa mano mirando a los dos lados.
+  const COMBOS_BASE = [['izquierda', 'derecha', 'izquierda'], ['izquierda', 'derecha', 'patada'], ['derecha', 'izquierda', 'derecha', 'patada']];
   const combosDe = e => ((window.SPRITES_ENEMIGOS || {})[e.luch.def.id] || {}).combos || COMBOS_BASE;
   // variante A = mano derecha, B = mano izquierda (si el personaje tiene las dos); mirando a la derecha, la primera mano es la izquierda
   function pasoCombo(e, t) {
