@@ -23,7 +23,8 @@
   X.camina8 = {};
   for (const d of DIRS8) X.camina8[d] = [1, 2, 3, 4, 5, 6, 7, 8].map(i => {
     const k = `n8v3_${d}_0${i}`;
-    X.frames[k] = { src: `assets/enemigos/animados/el_mugre_castro/c8v3/${d}_0${i}.webp`, mira: 'frente', grupo: 'C8V3', pie: 1331, ancla: 561 };
+    // v375: de frente (S) van los 8 cuadros V3.1 (piernas redibujadas), con nombre nuevo para que el navegador no use los anteriores
+    X.frames[k] = { src: `assets/enemigos/animados/el_mugre_castro/c8v3/${d === 'S' ? 'S31' : d}_0${i}.webp`, mira: 'frente', grupo: 'C8V3', pie: 1331, ancla: 561 };
     return k;
   });
   const P = n => 'p_' + n;
