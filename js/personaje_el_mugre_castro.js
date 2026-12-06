@@ -22,6 +22,16 @@
   const ANCLA_E = {"n8_E_01": 434.1, "n8_E_02": 462.7, "n8_E_03": 410.9, "n8_E_04": 377.3, "n8_E_05": 464.2, "n8_E_06": 468.1, "n8_E_07": 357.0, "n8_E_08": 397.7};
   for (const [k, a] of Object.entries(ANCLA_E)) { X.frames[k].ancla = a; X.frames[k].grupo = 'W_c8_E'; }
   X.frames.n8_E_01.grupo = 'E01_v363'; X.alto.E01_v363 = +(X.alto.W_c8_E / 1.075).toFixed(1);
+  /* v365 — lo mismo en los otros SIETE rumbos (aprobado tras la prueba hacia la derecha):
+     · Escala común por rumbo. Medidos piluso, cinta → franja del pecho y franja contra los otros siete cuadros de cada rumbo, solo S_08 está
+       dibujado a otra escala (+10 %; también es 9,5 % más alto) → se achica ×1/1,10 al dibujar. Las demás diferencias eran de la medición.
+     · Anclas por pie apoyado en los rumbos con avance horizontal (W, SE, SW, NE, NW), sin que el cuerpo (piluso) salte más que antes.
+       N y S (de frente / de espaldas) no cambian de ancla: el pie se apoya en profundidad, no de costado.
+     · Todos los rumbos avanzan el ciclo por distancia (dist8 = 160 px a escala 1 por ciclo, 20 por cuadro), como William. */
+  const ANCLA_OTROS = {"n8_W_01": 467.6, "n8_W_02": 463.7, "n8_W_03": 436.5, "n8_W_04": 546.6, "n8_W_05": 451.3, "n8_W_06": 416.8, "n8_W_07": 408.7, "n8_W_08": 519.1, "n8_SE_01": 321.5, "n8_SE_02": 352.5, "n8_SE_03": 346.2, "n8_SE_04": 431.9, "n8_SE_05": 418.5, "n8_SE_06": 374.6, "n8_SE_07": 374.1, "n8_SE_08": 388.0, "n8_NE_01": 359.6, "n8_NE_02": 383.4, "n8_NE_03": 346.1, "n8_NE_04": 397.3, "n8_NE_05": 368.2, "n8_NE_06": 392.7, "n8_NE_07": 360.1, "n8_NE_08": 374.0, "n8_SW_01": 358.9, "n8_SW_02": 389.6, "n8_SW_03": 353.8, "n8_SW_04": 341.8, "n8_SW_05": 343.1, "n8_SW_06": 334.3, "n8_SW_07": 344.6, "n8_SW_08": 369.4, "n8_NW_01": 385.1, "n8_NW_02": 400.6, "n8_NW_03": 430.3, "n8_NW_04": 365.2, "n8_NW_05": 399.3, "n8_NW_06": 408.3, "n8_NW_07": 422.8, "n8_NW_08": 412.5};
+  for (const [k, a] of Object.entries(ANCLA_OTROS)) X.frames[k].ancla = a;
+  for (const k of Object.keys(X.frames)) if (/^n8_(SE|S|SW|W|NW|N|NE)_/.test(k)) X.frames[k].grupo = 'W_c8_' + k.split('_')[1];
+  X.frames.n8_S_08.grupo = 'S08_v365'; X.alto.S08_v365 = +(X.alto.W_c8_S * 1.10).toFixed(1);
   const P = n => 'p_' + n, ciclo = (a, b, c) => [a, b, c, b];
   const AL = { '18_pina_a_derecha': 185, '17_pina_a_izquierda': 181.3, '20_pina_b_derecha': 140.5, '19_pina_b_izquierda': 138.8, '22_patada_a_derecha': 207.7, '21_patada_a_izquierda': 213.3,
                '24_patada_b_derecha': 194.6, '23_patada_b_izquierda': 189.9, 'cross_derecha': 185, 'cross_izquierda': 181.3, 'patada_opuesta_derecha': 207.7, 'patada_opuesta_izquierda': 213.3 };
@@ -44,7 +54,7 @@
   fr[P('01_guardia_derecha')].otroLado = UP('02_guardia_izquierda');   // guardia mirando a la izquierda: su propio dibujo (no espejado)
   const MS8 = [250, 250, 250, 250, 250, 250, 250, 250];   // v359: ciclo de 2 s a la velocidad de diseño (zancada ≈ 350 px por ciclo a escala 1)
   E.el_mugre_castro = { frames: fr, anim: an, zancada: 44, zancadaLado: 46, pasoMs: { caminaAbajo: 140 }, variantes: ['A', 'B', ''],
-    camina8v2: true, ms8: MS8.slice(), dist8: { E: 160 },
+    camina8v2: true, ms8: MS8.slice(), dist8: { E: 160, SE: 160, S: 160, SW: 160, W: 160, NW: 160, N: 160, NE: 160 },
     // v364: sus TRES COMBOS (en el ritmo de los personajes: combo 1, combo 2, combo 3, una piña sola y vuelve a empezar). Manos absolutas:
     // variante A = piña con la derecha (18/17 pina_a), B = con la izquierda (20/19 pina_b).
     combos: [['izquierda', 'derecha', 'izquierda'], ['izquierda', 'derecha', 'patada'], ['derecha', 'izquierda', 'derecha', 'patada']],
