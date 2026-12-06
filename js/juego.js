@@ -538,21 +538,24 @@
       if (opciones.length) { const lejos = opciones.sort((a, b) => Math.hypot(p.x - b[0], (p.y - b[1]) * 2) - Math.hypot(p.x - a[0], (p.y - a[1]) * 2))[0]; pts[pts.length - 1] = lejos; }
     }
     let largo = 0; for (let i = 1; i < pts.length; i++) largo += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    e.entrada = { pts, largo, dur: EE.dur, t: 0, marco: EE.marco }; e.x = pts[0][0]; e.y = pts[0][1];
+    // v373: rumbo fijo por tramo (el de su dirección en el piso: dy / 0,7), así la salida es SW y después W sin esperar la histéresis de andar8
+    const dirs = []; for (let i = 1; i < pts.length; i++) { const a = Math.atan2((pts[i][1] - pts[i - 1][1]) / AND8.profundidad, pts[i][0] - pts[i - 1][0]) * 180 / Math.PI; dirs.push(((Math.round(a / 45) % 8) + 8) % 8); }
+    e.entrada = { pts, largo, dirs, dur: EE.dur, t: 0, marco: EE.marco }; e.x = pts[0][0]; e.y = pts[0][1];
     e.st = 'acercarse'; e.t = 0; e.face = -1; e.adentro = false; e.aparece = null;
+    e.w8on = true; e.w8ult = tiempo; e.w8a = 0; e.w8q = 0; e.w8t = 0; e.w8d = dirs[0];   // v373: camina desde el primer cuadro (sin guardia de arranque)
     console.info(`[Entrada] ${e.luch.nombreHUD} sale por la puerta → (${pts[pts.length - 1].join(', ')}) en ${EE.dur} s`);
   }
   function moverEntrada(e, dt) {
     const E = e.entrada; E.t += dt;
-    const f = Math.min(1, E.t / E.dur); let d = f * E.largo, x = E.pts[E.pts.length - 1][0], y = E.pts[E.pts.length - 1][1];
+    const f = Math.min(1, E.t / E.dur); let d = f * E.largo, x = E.pts[E.pts.length - 1][0], y = E.pts[E.pts.length - 1][1], tramo = E.dirs.length - 1;
     for (let i = 1; i < E.pts.length; i++) {
       const [ax, ay] = E.pts[i - 1], [bx, by] = E.pts[i], L = Math.hypot(bx - ax, by - ay);
-      if (d <= L) { x = ax + (bx - ax) * d / L; y = ay + (by - ay) * d / L; break; }
+      if (d <= L) { x = ax + (bx - ax) * d / L; y = ay + (by - ay) * d / L; tramo = i - 1; break; }
       d -= L;
     }
     const dx = x - e.x, dy = y - e.y; e.x = x; e.y = y;
     e.st = 'acercarse'; e.golpe = null; e.ficha = false; e.defPendiente = null;
-    andar8(e, dx, dy, dt); e.diag8 = { dx, dy, dt };
+    andar8(e, dx, dy, dt); e.diag8 = { dx, dy, dt }; e.w8d = E.dirs[tramo];   // la fase (w8t) sigue: el paso continúa al doblar
     const m = Math.hypot(dx, dy);
     if (m > 0.01) { e.recorrido = (e.recorrido || 0) + m; e.mx = dx; e.my = dy; if (e.ultMov == null || tiempo - e.ultMov > 0.15) e.tramo = 0; e.tramo = (e.tramo || 0) + m; e.ultMov = tiempo; avanzarReloj(e, dx, dy, dt); }
     if (f >= 1) {
