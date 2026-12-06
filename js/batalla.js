@@ -1146,7 +1146,9 @@
     if (e.st === 'defensa' || e.st === 'bloquear') return an.bloqueo[0];
     const camina = e.st === 'camina' || e.st === 'acercarse' || e.st === 'ajustar';
     if (camina && an.camina8 && e.dir8 && an.camina8[e.dir8] && tiempo - (e.ult8 ?? -9) < 0.15) {   // v281: William, 8 direcciones
-      const L = an.camina8[e.dir8]; return L[Math.floor((e.paso8 || 0) / (A.def.ciclo8 / L.length)) % L.length];
+      const L = an.camina8[e.dir8], F = A.def.fases8 && A.def.fases8[e.dir8];
+      if (F) { const c = A.def.ciclo8, f = ((((e.paso8 || 0) % c) + c) % c) / c; let i = 0; while (i + 1 < F.length && F[i + 1] <= f + 1e-9) i++; return L[i]; }   // v366: 88 cuadros con su fase
+      return L[Math.floor((e.paso8 || 0) / (A.def.ciclo8 / L.length)) % L.length];
     }
     if (camina) {
       const vertical = e === jugador ? e.rumbo !== 'lado' : A.def.pasoMs ? !!e.ejeV : Math.abs(e.my) > Math.abs(e.mx) * 1.3;   // v92: eje con histéresis (pasoReloj)

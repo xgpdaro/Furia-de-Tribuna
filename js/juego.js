@@ -507,6 +507,14 @@
     return true;
   }
 
+  /* v366 — caminata de 88 cuadros (16 / 16 / 12 / 12 / 8 × 4): cada cuadro tiene su FASE (0 ≤ fase < 1) dentro del ciclo de «ciclo8» px
+     caminados a escala 1. Se dibuja el último cuadro de la dirección cuya fase es ≤ la fase del actor; la fase es una sola por actor
+     (paso8), así al doblar sigue en el mismo punto del paso. En frente y espalda los intervalos son desiguales (los pone el manifiesto). */
+  function cuadroPorFase(F, paso, ciclo) {
+    const f = (((paso % ciclo) + ciclo) % ciclo) / ciclo; let i = 0;
+    while (i + 1 < F.length && F[i + 1] <= f + 1e-9) i++;
+    return i;
+  }
   const derrotado = e => e.st === 'ko' || e.st === 'fuera';
   const tFuera = e => e.jefe ? TIEMPO.fuera + 1.2 : TIEMPO.fuera;   // v87: el jefe queda tendido un poco más (se ve su pose final antes del cierre del nivel)
   const rivalesRestantes = () => enemigos.filter(e => !derrotado(e)).length + cola.reduce((a, l) => a + l.length, 0);
@@ -2514,7 +2522,9 @@
     if (ent.st === 'ataque') return (ent.variante === 'der' && an[ent.tecnica + 'Der']) ? an[ent.tecnica + 'Der'][0] : an[ent.tecnica][0];   // v43: 3.er golpe = derecha
     if (ent.st === 'defensa') return bloqueoCargadoRef(A) ? an.bloqueo[0] : an.quieto[0];   // sin la imagen: guardia   // v24: pose de bloqueo (a la izquierda, su par propio)
     if (ent.st === 'camina' && an.camina8 && ent.dir8 && an.camina8[ent.dir8]) {   // v281: William — 8 direcciones, cuadro por distancia caminada
-      const L = an.camina8[ent.dir8]; return L[Math.floor((ent.paso8 || 0) / (A.def.ciclo8 / L.length)) % L.length];
+      const L = an.camina8[ent.dir8], F = A.def.fases8 && A.def.fases8[ent.dir8];
+      if (F) return L[cuadroPorFase(F, ent.paso8 || 0, A.def.ciclo8)];   // v366: 88 cuadros con su fase (js/caminata_88.js)
+      return L[Math.floor((ent.paso8 || 0) / (A.def.ciclo8 / L.length)) % L.length];
     }
     if (ent.st === 'camina') {
       const f = A.def.fps.camina;
