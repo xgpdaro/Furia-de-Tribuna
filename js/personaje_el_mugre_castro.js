@@ -42,6 +42,10 @@
   const base = { der: ['08_caminar_derecha_a', '09_caminar_derecha_paso', '10_caminar_derecha_b'], izq: ['05_caminar_izquierda_a', '06_caminar_izquierda_paso', '07_caminar_izquierda_b'],
                  abajo: ['11_caminar_frente_a', '12_caminar_frente_paso', '13_caminar_frente_b'], arriba: ['14_caminar_espalda_a', '15_caminar_espalda_paso', '16_caminar_espalda_b'] };
   const c8 = {}; for (const [d, L] of Object.entries(X.camina8)) c8[d] = L.map(U);
+  /* v370 (pedido de Darío): mirando a la IZQUIERDA (W y NW) los cuadros 04 y 06 traen el torso de frente con la piña cruzada adelante
+     y el otro brazo atrás: en movimiento parecían 3 brazos / 3 manos. Hasta que se corrija ese arte, el ciclo sostiene el cuadro
+     anterior (03 en lugar de 04, 05 en lugar de 06); los PNG no se tocan. */
+  for (const d of ['W', 'NW']) if (c8[d] && c8[d].length === 8) { c8[d][3] = c8[d][2]; c8[d][5] = c8[d][4]; }
   const an = { quieto: UP('01_guardia_derecha'), camina8: c8,
     caminaDer: ciclo(...base.der.map(UP)), caminaIzq: ciclo(...base.izq.map(UP)), caminaArriba: ciclo(...base.arriba.map(UP)), caminaAbajo: ciclo(...base.abajo.map(UP)),
     pina: LR('cross_derecha', 'cross_izquierda'), patada: LR('patada_opuesta_derecha', 'patada_opuesta_izquierda'),
