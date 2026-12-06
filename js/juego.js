@@ -2777,7 +2777,8 @@
     if (e.st === 'ko' && id === A.def.anim.koGirando && !A.def.anim.muerto && !A.def.anim.caida) {
       const f = Math.min(1, Math.max(0, e.t - KO_ANIM.reaccion) / 0.35); g.rotate(-e.face * f * Math.PI / 2 * 0.92); g.translate(0, -f * 10); }
     if (rot) g.rotate(rot * e.face);
-    g.scale(espejo ? -1 : 1, 1);
+    // v369: estirarAlto = más alto sin agrandar (solo el alto, desde los pies; el ancho queda igual). No se aplica a los cuadros acostados.
+    g.scale(espejo ? -1 : 1, (!m.acostado && A.def.estirarAlto) || 1);
     g.drawImage(img, -ancla * k, -m.pie * k, anW(img) * k, anH(img) * k);
     g.restore();
     if (e.st === 'preparar') aviso(e, s, 0.5 + 0.5 * Math.sin(e.t * 30));

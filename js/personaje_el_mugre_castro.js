@@ -61,5 +61,6 @@
     /* v367 — cada mano con su dibujo según hacia dónde mira: mirando a la DERECHA la piña recta A (18) es con la izquierda y el cross
        (cross_derecha) con la derecha; mirando a la IZQUIERDA la piña recta A (17) es con la derecha y el cross (cross_izquierda) con la
        izquierda. Antes la izquierda usaba la variante B (19/20, gancho), que en el arte es con la MISMA mano que A. */
+    estirarAlto: 1.08,   // v369 (pedido de Darío): 8 % más alto sin agrandarlo (mismo ancho, mismos pies)
     manoDerecha: { der: '', izq: 'A' }, manoIzquierda: { der: 'A', izq: '' }, fase8: { E: 0, SE: 0, S: 0, SW: 0, W: 0, NW: 0, N: 0, NE: 0 }, v358: true, v359: true };
 })();
