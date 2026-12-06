@@ -1683,7 +1683,7 @@
       const sig = siguienteDelCombo(e, p, s);
       if (sig) { e.golpe = sig.g; if (sig.v != null) e.var = sig.v; else elegirVariante(e, Math.abs(p.x - e.x) / s);
         e.st = 'preparar'; e.t = Math.max(0, e.tiempos.preparacion - COMBO_PERSONAJE.aviso); e.ficha = true; e.enfriar = 0; e.comboGolpe = true;
-        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${nombreGolpeCombo(e)}`); return; }
+        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${sig.g === 'patada' ? 'patada' : 'piña ' + (sig.mano || '')}`); return; }
       e.comboSec = null;
     }
     if (e.st === 'golpear') { if (e.t > (e.golpe === 'especial' ? DC.policia.especial.recuperacion : e.tiempos.recuperacion)) { e.st = 'acercarse'; e.t = 0; e.ficha = false; e.golpesSinAccion = 0; e.enfriar = (PAUSA_ENTRE_ATAQUES[0] + Math.random() * (PAUSA_ENTRE_ATAQUES[1] - PAUSA_ENTRE_ATAQUES[0])) * (e.duro ? DC.aguante.pausaFactor : 1); e.sinContestar = 0;
@@ -1854,11 +1854,9 @@
     const D = variantesDe(e), dos = !!(D && D.anim.pinaA && D.anim.pinaB);
     if (t === 'patada') return { g: 'patada', v: null };
     const mano = t === 'mano1' ? (e.face > 0 ? 'izquierda' : 'derecha') : t === 'mano2' ? (e.face > 0 ? 'derecha' : 'izquierda') : t;
-    return { g: 'pina', v: dos ? (mano === 'izquierda' ? (D.manoIzquierda || 'B') : (D.manoDerecha || 'A')) : '', mano };
-  }
-  function nombreGolpeCombo(e) {
-    if (e.golpe !== 'pina') return 'patada';
-    const D = variantesDe(e); return 'piña ' + (e.var === ((D && D.manoIzquierda) || 'B') ? 'izquierda' : e.var === ((D && D.manoDerecha) || 'A') ? 'derecha' : '');
+    // v367: la mano puede depender de hacia dónde mira ({ der, izq }: el dibujo que pega con ESA mano mirando a cada lado; '' = su piña de siempre)
+    const m = mano === 'izquierda' ? (D && D.manoIzquierda || 'B') : (D && D.manoDerecha || 'A');
+    return { g: 'pina', v: dos ? (typeof m === 'object' ? m[e.face > 0 ? 'der' : 'izq'] : m) : '', mano };
   }
   function siguienteDelCombo(e, p, s) {   // el próximo golpe del combo, si el jugador sigue en la línea y a tiro (si la piña no llega, patada)
     const d = Math.abs(p.x - e.x) / s, linea = Math.abs(p.y - e.y) < LINEA_ATAQUE * factorProf(e.y);
