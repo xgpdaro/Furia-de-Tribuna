@@ -1673,9 +1673,9 @@
     }
     if (e.st === 'golpear' && e.comboSec && e.comboSec.length && e.t >= COMBO_PERSONAJE.enlace) {   // v359: sigue el combo del personaje
       const sig = siguienteDelCombo(e, p, s);
-      if (sig) { e.golpe = sig; e.var = sig === 'pina' ? manoCombo(e, 1) : (elegirVariante(e, Math.abs(p.x - e.x) / s), e.var);
+      if (sig) { e.golpe = sig.g; if (sig.v != null) e.var = sig.v; else elegirVariante(e, Math.abs(p.x - e.x) / s);
         e.st = 'preparar'; e.t = Math.max(0, e.tiempos.preparacion - COMBO_PERSONAJE.aviso); e.ficha = true; e.enfriar = 0; e.comboGolpe = true;
-        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${sig === 'pina' ? 'piña ' + (e.var === 'B' ? 'izquierda' : e.var === 'A' ? 'derecha' : '') : 'patada'}`); return; }
+        console.info(`[Combo] ${e.luch.nombreHUD}: sigue con ${nombreGolpeCombo(e)}`); return; }
       e.comboSec = null;
     }
     if (e.st === 'golpear') { if (e.t > (e.golpe === 'especial' ? DC.policia.especial.recuperacion : e.tiempos.recuperacion)) { e.st = 'acercarse'; e.t = 0; e.ficha = false; e.golpesSinAccion = 0; e.enfriar = (PAUSA_ENTRE_ATAQUES[0] + Math.random() * (PAUSA_ENTRE_ATAQUES[1] - PAUSA_ENTRE_ATAQUES[0])) * (e.duro ? DC.aguante.pausaFactor : 1); e.sinContestar = 0;
@@ -1789,17 +1789,27 @@
     } else
     // v194: decide con un 5 % de margen dentro del alcance y la tolerancia reales (antes, justo en el borde, el golpe salía y no llegaba)
     if (e.ficha && p.st !== 'ko' && enLinea(e, p) && Math.abs(p.x - e.x) < ALCANCE.patada * s * 0.95 && e.enfriar <= 0) {   // v249: en la línea del jugador
-      e.golpe = Math.abs(p.x - e.x) > ALCANCE.pina * s * 0.9 || Math.random() < 0.3 ? 'patada' : 'pina';
-      if (e.luch.golpes.cabezazo && Math.abs(p.x - e.x) < ALCANCE.cabezazo * s && Math.random() < 0.45) e.golpe = 'cabezazo';
-      // v359/v362 — REGLA GENERAL: los PERSONAJES (de todas las barras) cada tanto tiran el COMBO piña → piña → patada, seguido y rápido:
-      // las dos piñas con manos alternadas (mirando a la derecha: izquierda → derecha; a la izquierda: derecha → izquierda) y la patada.
       e.comboSec = null; e.comboGolpe = false;
-      if (e.personaje && e.golpe !== 'cabezazo' && Math.abs(p.x - e.x) < ALCANCE.pina * s * 0.9 && Math.random() < COMBO_PERSONAJE.prob) {
-        e.golpe = 'pina'; e.comboSec = ['pina', 'patada'];
-        console.info(`[Combo] ${e.luch.nombreHUD}: piña → piña → patada`);
+      if (e.personaje) {
+        // v359/v362/v364 — REGLA GENERAL DE LOS PERSONAJES: RITMO FIJO de ataques → combo 1, combo 2, combo 3, una piña sola, y vuelve a
+        // empezar (COMBO_PERSONAJE.ritmo). Cada personaje puede tener sus 3 combos propios (SPRITES_ENEMIGOS[id].combos); si no, piña → piña → patada.
+        // Arranca recién con el jugador a tiro de piña (todos los ataques del ritmo empiezan con una piña).
+        if (Math.abs(p.x - e.x) < ALCANCE.pina * s * 0.9) {
+          const paso = (e.ritmo || 0) % COMBO_PERSONAJE.ritmo; e.ritmo = (e.ritmo || 0) + 1;
+          if (paso < COMBO_PERSONAJE.ritmo - 1) {
+            const sec = combosDe(e)[paso % combosDe(e).length].map(t => pasoCombo(e, t));
+            const [prim, ...resto] = sec; e.golpe = prim.g; e.comboSec = resto;
+            if (prim.v != null) e.var = prim.v; else elegirVariante(e, Math.abs(p.x - e.x) / s);
+            console.info(`[Combo] ${e.luch.nombreHUD}: combo ${paso + 1} → ${sec.map(q => q.g === 'patada' ? 'patada' : q.mano).join(' · ')}`);
+          } else { e.golpe = 'pina'; elegirVariante(e, Math.abs(p.x - e.x) / s); console.info(`[Combo] ${e.luch.nombreHUD}: piña sola`); }
+          e.st = 'preparar'; e.t = inicioAviso(e);
+        }
+      } else {
+        e.golpe = Math.abs(p.x - e.x) > ALCANCE.pina * s * 0.9 || Math.random() < 0.3 ? 'patada' : 'pina';
+        if (e.luch.golpes.cabezazo && Math.abs(p.x - e.x) < ALCANCE.cabezazo * s && Math.random() < 0.45) e.golpe = 'cabezazo';
+        elegirVariante(e, Math.abs(p.x - e.x) / s);
+        e.st = 'preparar'; e.t = inicioAviso(e);
       }
-      if (e.comboSec) e.var = manoCombo(e, 0); else elegirVariante(e, Math.abs(p.x - e.x) / s);
-      e.st = 'preparar'; e.t = inicioAviso(e);
     }
     // mientras entra desde fuera no se lo limita; una vez adentro del piso, no puede salir
     if (!e.adentro && adentroDelPiso(e)) e.adentro = true;
@@ -1826,20 +1836,30 @@
      combo sale seguido). Entre golpe y golpe ≈ 0,3 s → el combo entero dura ≈ 1 s después del primer aviso. Los golpes que siguen
      conectan aunque el jugador esté en su invulnerabilidad del golpe anterior (es un combo); si se cubre, los bloquea como siempre.
      Si el jugador quedó apenas fuera de la piña por el empujón del golpe, el personaje avanza ese poco (lo persigue dentro del combo). */
-  const COMBO_PERSONAJE = { prob: 0.45, enlace: 0.2, aviso: 0.1, persigue: 40 };
-  // mano de cada piña del combo (variante A = derecha, B = izquierda): mirando a la derecha arranca con la izquierda; a la izquierda, con la derecha
-  function manoCombo(e, i) {
-    const D = variantesDe(e); if (!D || !D.anim.pinaA || !D.anim.pinaB) return '';
-    const orden = e.face > 0 ? ['B', 'A'] : ['A', 'B']; return orden[i % 2];
+  const COMBO_PERSONAJE = { ritmo: 4, enlace: 0.2, aviso: 0.1, persigue: 40 };   // v364: ritmo 4 = 3 combos + 1 piña sola
+  // combos de un personaje: los suyos (def.combos: 'izquierda' / 'derecha' / 'patada', o 'mano1' / 'mano2' = primera y segunda mano según
+  // hacia dónde mira) o, si no tiene, tres veces piña → piña → patada con manos alternadas
+  const COMBOS_BASE = [['mano1', 'mano2', 'patada'], ['mano1', 'mano2', 'patada'], ['mano1', 'mano2', 'patada']];
+  const combosDe = e => ((window.SPRITES_ENEMIGOS || {})[e.luch.def.id] || {}).combos || COMBOS_BASE;
+  // variante A = mano derecha, B = mano izquierda (si el personaje tiene las dos); mirando a la derecha, la primera mano es la izquierda
+  function pasoCombo(e, t) {
+    const D = variantesDe(e), dos = !!(D && D.anim.pinaA && D.anim.pinaB);
+    if (t === 'patada') return { g: 'patada', v: null };
+    const mano = t === 'mano1' ? (e.face > 0 ? 'izquierda' : 'derecha') : t === 'mano2' ? (e.face > 0 ? 'derecha' : 'izquierda') : t;
+    return { g: 'pina', v: dos ? (mano === 'izquierda' ? (D.manoIzquierda || 'B') : (D.manoDerecha || 'A')) : '', mano };
+  }
+  function nombreGolpeCombo(e) {
+    if (e.golpe !== 'pina') return 'patada';
+    const D = variantesDe(e); return 'piña ' + (e.var === ((D && D.manoIzquierda) || 'B') ? 'izquierda' : e.var === ((D && D.manoDerecha) || 'A') ? 'derecha' : '');
   }
   function siguienteDelCombo(e, p, s) {   // el próximo golpe del combo, si el jugador sigue en la línea y a tiro (si la piña no llega, patada)
     const d = Math.abs(p.x - e.x) / s, linea = Math.abs(p.y - e.y) < LINEA_ATAQUE * factorProf(e.y);
     const motivo = p.st === 'ko' ? 'jugador caído' : !linea ? 'fuera de la línea' : (p.x - e.x) * e.face <= 0 ? 'quedó de espaldas' : d >= ALCANCE.patada * 0.95 ? 'fuera de alcance' : null;
     if (motivo) { console.info(`[Combo] ${e.luch.nombreHUD}: se corta (${motivo})`); return null; }
-    let g = e.comboSec.shift();
-    if (g === 'pina' && d > ALCANCE.pina * 0.9) {   // el empujón del golpe lo alejó: avanza hasta la piña (sin pasarse del piso)
+    const g = e.comboSec.shift();
+    if (g.g === 'pina' && d > ALCANCE.pina * 0.9) {   // el empujón del golpe lo alejó: avanza hasta la piña (sin pasarse del piso)
       const falta = Math.min(COMBO_PERSONAJE.persigue, d - ALCANCE.pina * 0.8) * s;
-      if (falta > 0 && d - COMBO_PERSONAJE.persigue < ALCANCE.pina * 0.9) { e.x += e.face * falta; if (e.adentro) encerrar(e); } else g = 'patada';
+      if (falta > 0 && d - COMBO_PERSONAJE.persigue < ALCANCE.pina * 0.9) { e.x += e.face * falta; if (e.adentro) encerrar(e); } else return { g: 'patada', v: null };
     }
     return g;
   }

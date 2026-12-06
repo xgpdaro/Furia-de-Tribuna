@@ -44,5 +44,9 @@
   fr[P('01_guardia_derecha')].otroLado = UP('02_guardia_izquierda');   // guardia mirando a la izquierda: su propio dibujo (no espejado)
   const MS8 = [250, 250, 250, 250, 250, 250, 250, 250];   // v359: ciclo de 2 s a la velocidad de diseño (zancada ≈ 350 px por ciclo a escala 1)
   E.el_mugre_castro = { frames: fr, anim: an, zancada: 44, zancadaLado: 46, pasoMs: { caminaAbajo: 140 }, variantes: ['A', 'B', ''],
-    camina8v2: true, ms8: MS8.slice(), dist8: { E: 160 }, fase8: { E: 0, SE: 0, S: 0, SW: 0, W: 0, NW: 0, N: 0, NE: 0 }, v358: true, v359: true };
+    camina8v2: true, ms8: MS8.slice(), dist8: { E: 160 },
+    // v364: sus TRES COMBOS (en el ritmo de los personajes: combo 1, combo 2, combo 3, una piña sola y vuelve a empezar). Manos absolutas:
+    // variante A = piña con la derecha (18/17 pina_a), B = con la izquierda (20/19 pina_b).
+    combos: [['izquierda', 'derecha', 'izquierda'], ['izquierda', 'derecha', 'patada'], ['derecha', 'izquierda', 'derecha', 'patada']],
+    manoDerecha: 'A', manoIzquierda: 'B', fase8: { E: 0, SE: 0, S: 0, SW: 0, W: 0, NW: 0, N: 0, NE: 0 }, v358: true, v359: true };
 })();
