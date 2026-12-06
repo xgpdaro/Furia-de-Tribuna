@@ -17,7 +17,7 @@
        dibujado más chico en el paquete: medido contra el piluso (cinta 188 vs 211 px; largo 178 vs 202), la cara (95 vs 104,5) y el torso
        (cinta → franja del pecho 376 vs 383; franja 77 vs 80) de los otros siete → cabeza ×1,12 y torso ×1,03 → se agranda ×1,075, solo al dibujar.
      · Ancla por cuadro calibrada para que el pie apoyado de cada fase quede quieto en el piso al cambiar de cuadro, sin que el cuerpo
-       (cabeza + pecho) salte más de ≈ 17 px (equilibrio pie / cuerpo, cuadrados mínimos sobre el ciclo cerrado 08 → 01).
+       (cabeza + pecho) salte más que antes (máx. ≈ 13 px; equilibrio pie / cuerpo 1 : 1,6, cuadrados mínimos sobre el ciclo cerrado 08 → 01).
      · El ciclo avanza por DISTANCIA (como William): 20 px a escala 1 por cuadro → 160 px por ciclo (dist8.E). Velocidad, choques y pelea: sin cambios. */
   const ANCLA_E = {"n8_E_01": 434.1, "n8_E_02": 462.7, "n8_E_03": 410.9, "n8_E_04": 377.3, "n8_E_05": 464.2, "n8_E_06": 468.1, "n8_E_07": 357.0, "n8_E_08": 397.7};
   for (const [k, a] of Object.entries(ANCLA_E)) { X.frames[k].ancla = a; X.frames[k].grupo = 'W_c8_E'; }
