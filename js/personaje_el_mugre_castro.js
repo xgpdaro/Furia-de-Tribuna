@@ -44,10 +44,13 @@
     dolores: [UP('27_dano_cabeza'), UP('28_dano_cuerpo'), UP('29_dano_tambaleo')], dolor: P('27_dano_cabeza'),
     desequilibrio: [UP('29_dano_tambaleo'), UP('30_caida')], caida: P('30_caida'), suelo: UP('31_ko'), muerto: UP('33_derrota_acostado'),
     levantarse: UP('32_levantarse'), arrodillado: { der: P('32_levantarse'), izq: P('32_levantarse') } };
-  fr[P('01_guardia_derecha')].otroLado = UP('02_guardia_izquierda');   // guardia mirando a la izquierda: su propio dibujo (no espejado)
+  fr[P('01_guardia_derecha')].otroLado = UP('02_guardia_izquierda');
+  /* v378 (pedido de Darío): con la caminata pareja a la guardia quedó más grande que el referente → TODO el personaje (caminata, guardia,
+     golpes, reacciones, caídas) se dibuja un 7 % más chico, a la altura que tenía caminando antes de v376. Una sola escala para todos. */
+  const TAM = 0.93; for (const f of Object.values(fr)) f.ref = +(f.ref / TAM).toFixed(1);   // guardia mirando a la izquierda: su propio dibujo (no espejado)
   const MS8 = [250, 250, 250, 250, 250, 250, 250, 250];   // v359: ciclo de 2 s a la velocidad de diseño (zancada ≈ 350 px por ciclo a escala 1)
   E.el_mugre_castro = { frames: fr, anim: an, zancada: 44, zancadaLado: 46, pasoMs: { caminaAbajo: 140 }, variantes: ['A', 'B', ''],
-    camina8v2: true, ms8: MS8.slice(), dist8: { E: 256, SE: 256, S: 256, SW: 256, W: 256, NW: 256, N: 256, NE: 256 },   // v377: el paso crece con el dibujo para que el pie no patine (112 × 345 / 1210 × 8 ≈ 256)   // v373: el tobillo de apoyo retrocede 112 px de lienzo por cuadro → 112 × 345 / 1300 × 8 ≈ 238 px a escala 1 por ciclo (en las diagonales, 80 px de costado = el mismo paso)
+    camina8v2: true, ms8: MS8.slice(), dist8: { E: 238, SE: 238, S: 238, SW: 238, W: 238, NW: 238, N: 238, NE: 238 },   // v378: el paso acompaña al dibujo (112 × 345 × 0,93 / 1210 × 8 ≈ 238) para que el pie no patine   // v373: el tobillo de apoyo retrocede 112 px de lienzo por cuadro → 112 × 345 / 1300 × 8 ≈ 238 px a escala 1 por ciclo (en las diagonales, 80 px de costado = el mismo paso)
     // v364: sus TRES COMBOS (en el ritmo de los personajes: combo 1, combo 2, combo 3, una piña sola y vuelve a empezar). Manos absolutas:
     // variante A = piña con la derecha (18/17 pina_a), B = con la izquierda (20/19 pina_b).
     combos: [['izquierda', 'derecha', 'izquierda'], ['izquierda', 'derecha', 'patada'], ['derecha', 'izquierda', 'derecha', 'patada']],
