@@ -314,7 +314,7 @@
       description:'Rubio, musculoso y de lentes negros, con la camiseta blanca de la banda roja.',
       specialty:'Referente de Los Borrachos del Tablón / Peleador completo.',
       bio:'Pelea con la técnica completa de Alan —golpes, agarres y combinaciones— y se mueve rápido. Se recupera con la damajuana.',
-      image:'assets/referentes/william/william_01_guardia_derecha.webp',
+      image:'assets/referentes/william/william_01_guardia_derecha_v387.webp',
       stats:{ ...alan.stats, Velocidad: 4 }
     }));
   }

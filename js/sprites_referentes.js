@@ -248,8 +248,8 @@ window.SPRITES_REFERENTES.el_chivo = {
 window.SPRITES_REFERENTES.william = {
   altoReferencia: { G: 1508, P: 1206, L: 1689, KO: 1508, W2: 1310 },   // v92: W2 = caminatas 07 y 08 nuevas, en otro lienzo (1312×1199) y dibujadas ~13 % más chicas (cabeza y torso contra 05/06 y 09/10)
   frames: {
-    "guardiaDer": {"src": "assets/referentes/william/william_01_guardia_derecha.webp", "mira": "der", "grupo": "G", "pie": 1522, "ancla": 485.0},
-    "guardiaIzq": {"src": "assets/referentes/william/william_02_guardia_izquierda.webp", "mira": "izq", "grupo": "G", "pie": 1499, "ancla": 484.0},
+    "guardiaDer": {"src": "assets/referentes/william/william_01_guardia_derecha_v387.webp", "mira": "der", "grupo": "G", "pie": 1522, "ancla": 485.0},
+    "guardiaIzq": {"src": "assets/referentes/william/william_02_guardia_izquierda_v387.webp", "mira": "izq", "grupo": "G", "pie": 1499, "ancla": 484.0},
     "guardiaFrente": {"src": "assets/referentes/william/william_03_guardia_frente.webp", "mira": "frente", "grupo": "G", "pie": 1524, "ancla": 527.0},
     "guardiaEspalda": {"src": "assets/referentes/william/william_04_guardia_espalda.webp", "mira": "espalda", "grupo": "G", "pie": 1495, "ancla": 556.0},
     "camI1": {"src": "assets/referentes/william/william_05_caminar_izquierda_1.webp", "mira": "izq", "grupo": "G", "pie": 1473, "ancla": 541.0},
