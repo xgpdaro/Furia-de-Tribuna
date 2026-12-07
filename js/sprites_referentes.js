@@ -250,8 +250,8 @@ window.SPRITES_REFERENTES.william = {
   frames: {
     "guardiaDer": {"src": "assets/referentes/william/william_01_guardia_derecha_v387.webp", "mira": "der", "grupo": "G", "pie": 1522, "ancla": 485.0},
     "guardiaIzq": {"src": "assets/referentes/william/william_02_guardia_izquierda_v387.webp", "mira": "izq", "grupo": "G", "pie": 1499, "ancla": 484.0},
-    "guardiaFrente": {"src": "assets/referentes/william/william_03_guardia_frente.webp", "mira": "frente", "grupo": "G", "pie": 1524, "ancla": 527.0},
-    "guardiaEspalda": {"src": "assets/referentes/william/william_04_guardia_espalda.webp", "mira": "espalda", "grupo": "G", "pie": 1495, "ancla": 556.0},
+    "guardiaFrente": {"src": "assets/referentes/william/william_03_guardia_frente_v388.webp", "mira": "frente", "grupo": "G", "pie": 1524, "ancla": 527.0},
+    "guardiaEspalda": {"src": "assets/referentes/william/william_04_guardia_espalda_v388.webp", "mira": "espalda", "grupo": "G", "pie": 1495, "ancla": 556.0},
     "camI1": {"src": "assets/referentes/william/william_05_caminar_izquierda_1.webp", "mira": "izq", "grupo": "G", "pie": 1473, "ancla": 541.0},
     "camI2": {"src": "assets/referentes/william/william_06_caminar_izquierda_2.webp", "mira": "izq", "grupo": "G", "pie": 1471, "ancla": 539.0},
     "camI3": {"src": "assets/referentes/william/william_07_caminar_izquierda_3.webp", "mira": "izq", "grupo": "W2", "pie": 1160, "ancla": 693.0},
