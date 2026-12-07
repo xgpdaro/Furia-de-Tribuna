@@ -19,7 +19,8 @@
   const CG = C.COMBO_GOLPES;             // v43: combo izquierda → izquierda → derecha (valores en js/combate.js)
   const DJ = window.Damajuana.CONFIG;    // v44: damajuana (recuperar vida) — valores en js/damajuana.js
   // v58: el objeto de recuperación depende del club DEL JUGADOR (damajuana Los Borrachos del Tablón · hamburguesa Los Diablos Rojos/La Guardia Imperial). null = no hay.
-  const ITEM = (() => { let c = 'los_borrachos_del_tablon'; try { c = localStorage.getItem('barra14.barra') || 'los_borrachos_del_tablon'; } catch (e) {}
+  let ITEM = (() => {   // v389: let → el nivel desarrollador cambia de referente (y de objeto) con la L
+ let c = 'los_borrachos_del_tablon'; try { c = localStorage.getItem('barra14.barra') || 'los_borrachos_del_tablon'; } catch (e) {}
     // v94: un referente con la recuperación deshabilitada (arte pendiente: Gallego Emilio) no recibe objeto: no aparece ni se piden imágenes
     const s = R.leerSeleccion(), d = s && (window.SPRITES_REFERENTES || {})[s.id];
     if (d && d.recuperacionDeshabilitada) { console.info(`[Recuperación] deshabilitada para ${s.referenteName}: faltan sus poses`); return null; }
@@ -372,7 +373,7 @@
     if (P.jefe) c.push([N.ESPECIALES[P.jefe]]);
     return c;
   }
-  const defFramesJugador = (window.SPRITES_REFERENTES || {})[sel.id];
+  let defFramesJugador = (window.SPRITES_REFERENTES || {})[sel.id];   // v389: let (nivel desarrollador: cambia con la L)
   function archivosJugador() {
     if (!defFramesJugador) return [R.referentePorId(sel.id).image];
     const out = []; for (const f of Object.values(defFramesJugador.frames)) { out.push(f.src); if (f.espejo) out.push(f.espejo); } return out;
@@ -403,6 +404,53 @@
         if (imgs[defFramesJugador.anim.quieto[0]]) arteJugador = { tipo: 'frames', def: defFramesJugador, imgs, imgsEspejo };
       } else { const im = imgDe(R.referentePorId(sel.id).image); if (im) arteJugador = { img: im, caja: medir(im) }; }
     }
+  }
+  /* v389 — NIVEL DESARROLLADOR: TODOS LOS REFERENTES CON LA L. Se precargan todos (primero su guardia, después el resto de sus poses);
+     la L pasa al siguiente (Shift+L: al anterior) sin salir del nivel: mismo lugar, vida completa, sus propios golpes, su objeto de
+     recuperación y su nombre en la barra de vida. A la izquierda, la lista con todos y el elegido marcado. El poder (L) no se usa acá. */
+  const DEV_LISTA = !MODO_DEV ? [] : Object.entries(R.REFERENTES_POR_CLUB).flatMap(([club, L]) => L
+    .filter(id => R.referenteJugable(id) && (window.SPRITES_REFERENTES || {})[id] && R.referentePorId(id))
+    .map(id => ({ id, club, nombre: R.armarSeleccion(R.referentePorId(id), sel.playerName).referenteName })));
+  let devIdx = Math.max(0, DEV_LISTA.findIndex(r => r.id === sel.id)), devPendiente = null;
+  const archivosDe = id => { const D = (window.SPRITES_REFERENTES || {})[id], out = []; if (!D) return out;
+    for (const f of Object.values(D.frames)) { out.push(f.src); if (f.espejo) out.push(f.espejo); } return out; };
+  const guardiaDe = id => { const D = (window.SPRITES_REFERENTES || {})[id]; const f = D && D.frames[D.anim.quieto[0]]; return f ? f.src : null; };
+  function devPrecargar() {
+    if (jugador) jugador.x = Math.max(jugador.x, 420);                          // arranca a la derecha de la lista
+    for (const r of DEV_LISTA) { const g0 = guardiaDe(r.id); if (g0) pedir(g0, 'alta'); }
+    const n = DEV_LISTA.length;                                                 // el resto, empezando por los que siguen al actual
+    for (let i = 1; i < n; i++) archivosDe(DEV_LISTA[(devIdx + i) % n].id).forEach(f => pedir(f, 'baja'));
+  }
+  function devCambiarReferente(paso) {
+    if (!DEV_LISTA.length) return;
+    devIdx = (devIdx + paso + DEV_LISTA.length) % DEV_LISTA.length;
+    const r = DEV_LISTA[devIdx], pedido = devPendiente = r.id;
+    const D = window.SPRITES_REFERENTES[r.id];
+    const item = D && D.recuperacionDeshabilitada ? null : window.Damajuana.itemDe(r.club, r.id);
+    const archivos = [...archivosDe(r.id), ...(item ? [item.img] : [])];
+    Promise.all(archivos.map(f => pedir(f, 'alta'))).then(() => {
+      if (devPendiente !== pedido) return;                                   // ya se apretó otra L: gana la última
+      devPendiente = null;
+      Object.assign(sel, R.armarSeleccion(R.referentePorId(r.id), sel.playerName));
+      defFramesJugador = D; arteJugador = null; armarArteJugador();
+      ITEM = item; imgDama = item ? imgDe(item.img) : null; dama = null;
+      if (ITEM) cajaDama = { y0: ITEM.cajaObjeto.y0, y1: ITEM.cajaObjeto.y1, cx: (ITEM.cajaObjeto.x0 + ITEM.cajaObjeto.x1) / 2 };
+      if (jugador) { const { x, y, face } = jugador; jugador = nuevoJugador(); Object.assign(jugador, { x, y, face }); }
+      console.info(`[Desarrollador] ahora con ${sel.referenteName} (${r.id}, ${r.club})`);
+    });
+  }
+  function dibujarListaDev() {
+    if (!MODO_DEV || !DEV_LISTA.length) return;
+    const n = DEV_LISTA.length, x0 = 8, y0 = 168, alto = Math.min(30, (MUNDO.h - y0 - 56) / n), ancho = 250;
+    g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x0, y0 - 30, ancho, alto * n + 38); g.restore();
+    texto('L: siguiente · Shift+L: anterior', x0 + 8, y0 - 10, 15, ID.doradoClaro);
+    DEV_LISTA.forEach((r, i) => {
+      const y = y0 + i * alto, actual = i === devIdx, im = imgDe(guardiaDe(r.id) || '');
+      if (actual) { g.fillStyle = 'rgba(201,164,74,0.35)'; g.fillRect(x0 + 2, y, ancho - 4, alto); }
+      if (im) { const h = alto - 2, w = h * anW(im) / anH(im); g.drawImage(im, x0 + 6, y + 1, w, h); }
+      const nom = (r.nombre || r.id) + (devPendiente === r.id ? '  (cargando…)' : '');
+      texto(nom, x0 + 30, y + alto * 0.68, Math.min(17, alto * 0.62), actual ? ID.doradoClaro : ID.hueso);
+    });
   }
   // Con los archivos ya en el registro, arma las estructuras que usa el dibujo (una vez por recurso; se reutilizan entre niveles).
   function armarRecursos(n, ids) {
@@ -720,7 +768,7 @@
     if (estado === 'final') { if (k === 'enter' && !CAMP) prepararNivel(1, 'nueva'); if (k === 'escape' || (k === 'enter' && CAMP)) estado = 'menu'; return; }
     if (estado === 'ranking') { if (k === 'enter' && !CAMP) prepararNivel(1, 'nueva'); if (k === 'escape' || (k === 'enter' && CAMP)) estado = 'menu'; return; }   // v40: pantalla 11 · v64: en la campaña vuelve al galpón (no empieza otra)
     if (k === 'escape') { soltarTodo(); estado = 'menu'; return; }
-    if (k === 'l') { if (!e.repeat) activarPoder(); return; }            // v35: una activación por pulsación (mantenerla no repite)
+    if (k === 'l') { if (!e.repeat) { if (MODO_DEV) devCambiarReferente(e.shiftKey ? -1 : 1); else activarPoder(); } return; }   // v389: en el nivel desarrollador la L cambia de referente            // v35: una activación por pulsación (mantenerla no repite)
     // repetición automática: solo las direcciones vuelven a contar como apretadas (si se mantuvieron durante la pausa,
     // el jugador no queda trabado al seguir). Piña, patada y poder exigen una pulsación nueva.
     if (e.repeat) { if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) teclas.add(k); return; }
@@ -2934,7 +2982,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
-    if (MODO_DEV) texto('NIVEL DESARROLLADOR · sin rivales · no se pierde · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center');   // v385
+    if (MODO_DEV) { texto('NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); }   // v385 · v389
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);
@@ -3376,8 +3424,9 @@
     usarNivel(1); jugador = nuevoJugador();
     const pedido = +new URLSearchParams(location.search).get('nivel');     // juego.html?nivel=7 entra directo
     if (pedido >= 1 && pedido <= N.TOTAL) prepararNivel(pedido); else if (MODO_DEV) prepararNivel(1); else estado = 'menu';
+    if (MODO_DEV) devPrecargar();   // v389
     // Solo para depurar desde la consola (no se ve en pantalla)
-    window.BB_DEBUG = { get estado() { return estado; }, get jugador() { return jugador; }, get enemigos() { return enemigos; },
+    window.BB_DEBUG = { get devReferente() { return { id: sel.id, nombre: sel.referenteName, pendiente: devPendiente, lista: DEV_LISTA.length }; }, get estado() { return estado; }, get jugador() { return jugador; }, get enemigos() { return enemigos; },
                        get nivel() { return nivel; }, get cola() { return cola; }, escala: y => escalaEn(y), poseEnemigo(e) { const A = e && animEnemigos[e.luch.def.id]; return A ? poseEnemigo(e, A.def, A) : null; },   // v47: cuadro de un enemigo animado
                        get cuadroDibujado() { return cuadroDibujado; }, andar8(e, dx, dy, dt) { andar8(e, dx, dy, dt); }, avanzarTiempo(dt) { tiempo += dt; }, get tiempo() { return tiempo; }, golpearEnemigo(e) { recibirGolpeEnemigo(e, jugador.x < e.x ? 1 : -1, false); }, get diagIA() { return DIAG.ia; }, set diagIA(v) { DIAG.ia = !!v; }, get registroAtaques() { return registroAtaques; }, get limites() { return { yMin: PISO.yMin, yMax: PISO.yMax, xMinEn, xMaxEn }; },   // v192: solo pruebas   // v83
                        get puerta() { return puerta && { ...puerta, cuadro: cuadroPuerta() }; },   // v372
