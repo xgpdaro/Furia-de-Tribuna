@@ -359,7 +359,8 @@
   const galpon = { piezas: {}, hover: null, foco: null, fondo: null, fondos: [], capas: {}, mate: null, ocluye: null, ref: null, sala: 0, mov: null, transicion: false, aviso: null, avisoT: 0, faltas: [] };   // v108: dos salas   // v52: logo del título del menú
   /* v385 — NIVEL DESARROLLADOR (juego.html?dev=1, botón «Nivel desarrollador» del selector de referentes): el referente elegido solo en la
      cancha, sin rivales, sin policía, sin jefe y sin poder perder; el nivel no termina nunca. Sirve para mirar caminata y golpes. Esc: menú. */
-  const MODO_DEV = new URLSearchParams(location.search).has('dev');
+  // v386: también desde el panel DESARROLLADOR del selector de barras con «Rival: NADIE» (sessionStorage 'barra14.devSolo' junto a 'barra14.dev')
+  const MODO_DEV = new URLSearchParams(location.search).has('dev') || (() => { try { return sessionStorage.getItem('barra14.devSolo') === '1' && !!sessionStorage.getItem('barra14.dev'); } catch (e) { return false; } })();
   function armarCola(n) {
     if (MODO_DEV) return [];
     const P = N.pantalla(n);

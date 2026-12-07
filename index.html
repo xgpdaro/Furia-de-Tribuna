@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <div id="devPanel" hidden role="dialog" aria-modal="true" aria-labelledby="devTitulo"><div class="dev-caja">
     <h2 id="devTitulo">DESARROLLADOR</h2>
-    <p>Prueba directa: elegís tu barra y el rival, después el referente, y arrancás peleando. No toca tu campaña.</p>
+    <p>Prueba directa: elegís tu barra y el rival, después el referente, y arrancás peleando. Con rival NADIE entrás solo, sin rivales y sin poder perder. No toca tu campaña.</p>
     <label for="devClub">Tu barra</label><select id="devClub"></select>
     <label for="devRival">Rival (VS)</label><select id="devRival"></select>
     <label for="devNivel">Pantalla</label><select id="devNivel"></select>
@@ -855,7 +855,7 @@
       DISPONIBLES.forEach(id=>devClub.add(new Option(DEV_NOM[id]||id,id)));
       for(let n=1;n<=10;n++) devNivel.add(new Option(n===1?'1 (desde el principio)':String(n),String(n)));
       devNivel.add(new Option('BONUS YUTA (entre el 5 y el 6)','yuta'));   // v315: entrada directa al bonus, aparte de la campaña
-      const devRivales=()=>{ const prev=devRival.value; devRival.innerHTML=''; DISPONIBLES.filter(id=>id!==devClub.value && catDe(id)===catDe(devClub.value)).forEach(id=>devRival.add(new Option(DEV_NOM[id]||id,id))); if([...devRival.options].some(o=>o.value===prev)) devRival.value=prev; };
+      const devRivales=()=>{ const prev=devRival.value; devRival.innerHTML=''; DISPONIBLES.filter(id=>id!==devClub.value && catDe(id)===catDe(devClub.value)).forEach(id=>devRival.add(new Option(DEV_NOM[id]||id,id))); devRival.add(new Option('NADIE (solo, sin rivales)','__nadie'));   /* v386 */ if([...devRival.options].some(o=>o.value===prev)) devRival.value=prev; };
       devClub.addEventListener('change',devRivales);
       function abrirDev(){ devClub.value=(devUltimo&&devUltimo.club)||botones[i]?.dataset.id||'los_borrachos_del_tablon'; devRivales(); if(devUltimo&&devUltimo.rival&&devUltimo.rival!==devClub.value) devRival.value=devUltimo.rival; devNivel.value=String((devUltimo&&devUltimo.nivel)||1); devPanel.hidden=false; info.inert=true; dbg.estado='desarrollador'; devClub.focus(); }
       function cerrarDev(){ devPanel.hidden=true; info.inert=false; dbg.estado='selector'; btnDev?.focus({preventScroll:true}); }
@@ -863,13 +863,14 @@
       devPanel.addEventListener('click',e=>{ if(e.target===devPanel) cerrarDev(); });
       document.getElementById('devContinuar').addEventListener('click',()=>{
         verCategoria(catDe(devClub.value));   // v197: la categoría de esa barra
-        const club=devClub.value, rival=devRival.value, nivel=devNivel.value==='yuta'?'yuta':(+devNivel.value||1), u=x=>x.replace(/-/g,'_'), n=botones.findIndex(b=>b.dataset.id===club);
+        const solo=devRival.value==='__nadie';   // v386: VS NADIE → nivel desarrollador (juego.html?dev=1): el escenario es el del primer rival de la lista
+        const club=devClub.value, rival=solo?(devRival.options[0]&&devRival.options[0].value!=='__nadie'?devRival.options[0].value:club):devRival.value, nivel=devNivel.value==='yuta'?'yuta':(+devNivel.value||1), u=x=>x.replace(/-/g,'_'), n=botones.findIndex(b=>b.dataset.id===club);
         if(n<0 || !rival) return;
-        const d={club:u(club),rival:u(rival),nivel}; try{ sessionStorage.setItem('barra14.dev',JSON.stringify(d)); sessionStorage.setItem('barra14.devUltimo',JSON.stringify({club,rival,nivel})); }catch{}
+        const d={club:u(club),rival:u(rival),nivel}; try{ sessionStorage.setItem('barra14.dev',JSON.stringify(d)); sessionStorage.setItem('barra14.devUltimo',JSON.stringify({club,rival:solo?'__nadie':rival,nivel})); if(solo) sessionStorage.setItem('barra14.devSolo','1'); else sessionStorage.removeItem('barra14.devSolo'); }catch{}
         devPanel.hidden=true; info.inert=false; devElegido=true; confirmar(n);
       });
       let devElegido=false;
-      document.addEventListener('barra-seleccionada',()=>{ if(!devElegido){ try{ sessionStorage.removeItem('barra14.dev'); }catch{} } devElegido=false; },true);
+      document.addEventListener('barra-seleccionada',()=>{ if(!devElegido){ try{ sessionStorage.removeItem('barra14.dev'); sessionStorage.removeItem('barra14.devSolo'); }catch{} } devElegido=false; },true);
       todos.forEach(b=>{ b.addEventListener('click',()=>{ colX=null; const n=botones.indexOf(b); if(n>=0) confirmar(n); }); b.addEventListener('focus',()=>{ const n=botones.indexOf(b); if(nd.hidden && n>=0){ if(n!==i) colX=null; i=n; botones.forEach((x,m)=>x.setAttribute('aria-pressed',String(m===n))); } }); });
       function teclas(e){
         if(!pantalla.isConnected) return;
