@@ -357,7 +357,11 @@
      (Esc, pausa → Esc, perder → Esc, fin de bloque) vuelve al galpón. Los demás clubes siguen con su selector de escenarios. */
   const CAMP = (window.Campana && window.Campana.BLOQUES.length > 0) ? window.Campana : null;   // v109 · v197: campaña con los rivales de SU categoría (Primera 8 · Ascenso 3)
   const galpon = { piezas: {}, hover: null, foco: null, fondo: null, fondos: [], capas: {}, mate: null, ocluye: null, ref: null, sala: 0, mov: null, transicion: false, aviso: null, avisoT: 0, faltas: [] };   // v108: dos salas   // v52: logo del título del menú
+  /* v385 — NIVEL DESARROLLADOR (juego.html?dev=1, botón «Nivel desarrollador» del selector de referentes): el referente elegido solo en la
+     cancha, sin rivales, sin policía, sin jefe y sin poder perder; el nivel no termina nunca. Sirve para mirar caminata y golpes. Esc: menú. */
+  const MODO_DEV = new URLSearchParams(location.search).has('dev');
   function armarCola(n) {
+    if (MODO_DEV) return [];
     const P = N.pantalla(n);
     const c = P.oleadas.length ? N.armarCamadas(n) : [];
     if (P.policias) c.push(P.policias.map(id => N.ESPECIALES[id]));   // v69: nivel 5 = los cuatro policías, una sola tanda (la unidad guía+perro cuenta 1)
@@ -2929,6 +2933,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
+    if (MODO_DEV) texto('NIVEL DESARROLLADOR · sin rivales · no se pierde · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center');   // v385
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);
@@ -3308,7 +3313,7 @@
   }
 
   /* ---------------- Bucle ---------------- */
-  let ultimo = 0, pausaConsola = false, invencibleDebug = false, estadoMusica = null;   // solo desde la consola, para probar el recorrido   // pausa solo desde la consola: BB_DEBUG.pausa = true
+  let ultimo = 0, pausaConsola = false, invencibleDebug = MODO_DEV, estadoMusica = null;   // solo desde la consola, para probar el recorrido   // pausa solo desde la consola: BB_DEBUG.pausa = true
   function bucle(ms) {
     const dt = Math.min(0.05, (ms - ultimo) / 1000 || 0); ultimo = ms;
     avisoT = Math.max(0, avisoT - dt);
@@ -3330,7 +3335,7 @@
       if (jugador.st === 'ko' && jugador.t > 2.4) { estado = 'perdido'; estadoT = 0; }   // v87: se llega a ver la pose final tendido antes del cartel
       else if (jugador.st !== 'damajuana' && enemigos.every(e => e.st === 'fuera')) {   // v44: el cierre espera a que termine de beber
         // no hay transición mientras queden oleadas, el especial o el jefe
-        if (!siguienteOleada()) { console.info(`[Nivel ${nivel}] superado`); empezarConteo(); }   // v39: primero el conteo del bonus
+        if (!siguienteOleada() && !MODO_DEV) { console.info(`[Nivel ${nivel}] superado`); empezarConteo(); }   // v385: en el nivel desarrollador no termina   // v39: primero el conteo del bonus
       }
       if (estado === 'jugando') actualizarDamajuana(dt);              // v44: después del cierre (si el nivel terminó, no aparece)
     }
@@ -3369,7 +3374,7 @@
     console.info(`[Jugador] ${sel.playerName} con ${sel.referenteName} · Fuerza ${sel.stats.Fuerza} (×${sel.strengthMultiplier})`);
     usarNivel(1); jugador = nuevoJugador();
     const pedido = +new URLSearchParams(location.search).get('nivel');     // juego.html?nivel=7 entra directo
-    if (pedido >= 1 && pedido <= N.TOTAL) prepararNivel(pedido); else estado = 'menu';
+    if (pedido >= 1 && pedido <= N.TOTAL) prepararNivel(pedido); else if (MODO_DEV) prepararNivel(1); else estado = 'menu';
     // Solo para depurar desde la consola (no se ve en pantalla)
     window.BB_DEBUG = { get estado() { return estado; }, get jugador() { return jugador; }, get enemigos() { return enemigos; },
                        get nivel() { return nivel; }, get cola() { return cola; }, escala: y => escalaEn(y), poseEnemigo(e) { const A = e && animEnemigos[e.luch.def.id]; return A ? poseEnemigo(e, A.def, A) : null; },   // v47: cuadro de un enemigo animado

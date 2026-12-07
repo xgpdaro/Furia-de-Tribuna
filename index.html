@@ -95,6 +95,7 @@
     .bar { height:10px; display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
     .bar span { border:1px solid #3a352a; background:#222; }
     .bar span.on { background:var(--fdt-dorado); border-color:var(--fdt-dorado-claro); }
+    .select.dev { margin-top:6px; min-height:30px; background:var(--fdt-carbon); color:var(--fdt-dorado-claro); box-shadow:2px 2px var(--fdt-dorado-oscuro); font-size:12px; }
     .select { margin-top:auto; min-height:42px; width:100%; border:2px solid var(--fdt-dorado-claro); color:var(--fdt-carbon); background:var(--fdt-dorado); font:bold 14px monospace; text-transform:uppercase; box-shadow:3px 3px var(--fdt-dorado-oscuro); }
     .select:hover, .select:focus-visible { background:var(--fdt-dorado-claro); outline:none; }
     .select:active { transform:translate(2px,2px); box-shadow:1px 1px var(--fdt-dorado-oscuro); }
@@ -449,6 +450,7 @@
         <div id="stats"></div>
         <div class="profile" id="profile" hidden><p class="specialty" id="specialty"></p><p class="bio" id="bio"></p><div class="damage" id="damage"></div></div>   <!-- v135: sin barrio, biografía ni ficha (se conserva vacío para no romper referencias) -->
         <button class="select" id="select">Elegir referente</button>
+        <button class="select dev" id="selectDev" title="Entrar solo con el referente, sin rivales">Nivel desarrollador</button>   <!-- v385 -->
         <p class="selected" id="confirmation" role="status"></p>
       </section>
     </main>
@@ -604,7 +606,7 @@
       slots.forEach((button,i)=>{button.classList.toggle('active',i===current); button.setAttribute('aria-pressed',String(i===current));});
       $('confirmation').textContent=''; $('avisoPendiente').hidden=true;
     }
-    function choose(){
+    function choose(dev){   // v385: dev === true → nivel desarrollador (juego.html?dev=1)
       const c=characters[current];
       // v57: solo se puede elegir un referente del club del jugador
       if(!c || !Reglas.referentePermitido(clubActual(), c.id)){ $('confirmation').textContent='Este club todavía no tiene referentes. Volvé y elegí Los Borrachos del Tablón.'; return; }
@@ -624,7 +626,7 @@
       Reglas.guardarSeleccion(selection);
       try { if(clubActual()==='los_borrachos_del_tablon') localStorage.setItem('barra14.campanaLosBorrachosDelTablon.elegido', c.id); } catch {}   // v64: el galpón usa este referente (misma campaña si no cambió)
       $('confirmation').textContent=`${playerName}: elegiste a ${c.title}.`;
-      location.href='juego.html';   // entra directo a la Pantalla 1
+      location.href=dev===true?'juego.html?dev=1':'juego.html';   // entra directo a la Pantalla 1
       window.dispatchEvent(new CustomEvent('referente-seleccionado',{detail:selection}));
     }
     // v55 — volver al selector de clubes (botón ◀ CLUBES o Esc): se recarga la página sin el aviso de «volviendo del juego»
@@ -652,6 +654,7 @@
     $('previous').addEventListener('click',()=>show(current-1));
     $('next').addEventListener('click',()=>show(current+1));
     $('select').addEventListener('click',choose);
+    $('selectDev').addEventListener('click',()=>choose(true));   // v385
     // v40: nombre de hasta 10 caracteres visibles, al escribir y al pegar (no parte letras acentuadas ni emojis)
     $('playerName').addEventListener('input',()=>{
       const el=$('playerName'), corto=Ranking.limitarAlEscribir(el.value);
