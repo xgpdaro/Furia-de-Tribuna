@@ -2984,7 +2984,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
-    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); }   // v385 · v389
+    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'PRUEBA WILLIAM (E y S nuevas) · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); }   // v385 · v389
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);
