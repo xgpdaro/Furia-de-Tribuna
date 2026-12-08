@@ -419,7 +419,8 @@
     if (jugador) jugador.x = Math.max(jugador.x, 420);                          // arranca a la derecha de la lista
     for (const r of DEV_LISTA) { const g0 = guardiaDe(r.id); if (g0) pedir(g0, 'alta'); }
     const n = DEV_LISTA.length;                                                 // el resto, empezando por los que siguen al actual
-    for (let i = 1; i < n; i++) archivosDe(DEV_LISTA[(devIdx + i) % n].id).forEach(f => pedir(f, 'baja'));
+    const hasta = window.PRUEBA24 ? Math.min(n, 2) : n;                         // v391: en la PRUEBA 24 (144–160 cuadros de caminata cada uno) solo el siguiente; el resto, al elegirlo con la L
+    for (let i = 1; i < hasta; i++) archivosDe(DEV_LISTA[(devIdx + i) % n].id).forEach(f => pedir(f, 'baja'));
   }
   function devCambiarReferente(paso) {
     if (!DEV_LISTA.length) return;
@@ -437,6 +438,7 @@
       if (ITEM) cajaDama = { y0: ITEM.cajaObjeto.y0, y1: ITEM.cajaObjeto.y1, cx: (ITEM.cajaObjeto.x0 + ITEM.cajaObjeto.x1) / 2 };
       if (jugador) { const { x, y, face } = jugador; jugador = nuevoJugador(); Object.assign(jugador, { x, y, face }); }
       console.info(`[Desarrollador] ahora con ${sel.referenteName} (${r.id}, ${r.club})`);
+      if (window.PRUEBA24) archivosDe(DEV_LISTA[(devIdx + 1) % DEV_LISTA.length].id).forEach(f => pedir(f, 'baja'));   // v391: deja listo el siguiente
     });
   }
   function dibujarListaDev() {
@@ -2982,7 +2984,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
-    if (MODO_DEV) { texto('NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); }   // v385 · v389
+    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); }   // v385 · v389
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);

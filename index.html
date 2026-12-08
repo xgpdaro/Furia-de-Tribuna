@@ -451,6 +451,7 @@
         <div class="profile" id="profile" hidden><p class="specialty" id="specialty"></p><p class="bio" id="bio"></p><div class="damage" id="damage"></div></div>   <!-- v135: sin barrio, biografía ni ficha (se conserva vacío para no romper referencias) -->
         <button class="select" id="select">Elegir referente</button>
         <button class="select dev" id="selectDev" title="Entrar solo con el referente, sin rivales">Nivel desarrollador</button>   <!-- v385 -->
+        <button class="select dev" id="selectDevP24" title="Nivel desarrollador con la caminata nueva de los 24 referentes de Primera (versión de prueba)">Desarrollador · PRUEBA caminata 24</button>   <!-- v391 -->
         <p class="selected" id="confirmation" role="status"></p>
       </section>
     </main>
@@ -626,7 +627,7 @@
       Reglas.guardarSeleccion(selection);
       try { if(clubActual()==='los_borrachos_del_tablon') localStorage.setItem('barra14.campanaLosBorrachosDelTablon.elegido', c.id); } catch {}   // v64: el galpón usa este referente (misma campaña si no cambió)
       $('confirmation').textContent=`${playerName}: elegiste a ${c.title}.`;
-      location.href=dev===true?'juego.html?dev=1':'juego.html';   // entra directo a la Pantalla 1
+      location.href=dev==='p24'?'juego.html?dev=1&p24=1':dev===true?'juego.html?dev=1':'juego.html';   // v391: prueba de la caminata nueva   // entra directo a la Pantalla 1
       window.dispatchEvent(new CustomEvent('referente-seleccionado',{detail:selection}));
     }
     // v55 — volver al selector de clubes (botón ◀ CLUBES o Esc): se recarga la página sin el aviso de «volviendo del juego»
@@ -655,6 +656,7 @@
     $('next').addEventListener('click',()=>show(current+1));
     $('select').addEventListener('click',choose);
     $('selectDev').addEventListener('click',()=>choose(true));   // v385
+    $('selectDevP24').addEventListener('click',()=>choose('p24'));   // v391: versión de prueba (no cambia el juego normal)
     // v40: nombre de hasta 10 caracteres visibles, al escribir y al pegar (no parte letras acentuadas ni emojis)
     $('playerName').addEventListener('input',()=>{
       const el=$('playerName'), corto=Ranking.limitarAlEscribir(el.value);
