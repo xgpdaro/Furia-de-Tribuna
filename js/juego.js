@@ -2714,7 +2714,7 @@
     const s = escalaEn(ent.y), k = ALTO_PERSONAJE * s * (A.def.proporcion || 1) / A.def.altoReferencia[m.grupo];   // v150: proporcion = contextura/altura propia (Corea)
     let rot = 0, dx = 0;
     if (ent.st === 'dolor' && A.def.anim.dolor.length < 2) { rot = -0.07; dx = -6 * s; }
-    const respira = (ent.st === 'quieto' && lado.includes(m.mira)) ? Math.sin(tiempo * 3.4) * 0.008 : 0;
+    const respira = 0;   // v395: sin «respiración» en la guardia de los referentes dentro del juego (en el selector sigue)
     if (estado === 'bonus' && ent === jugador) sombraPies(ent, img, ancla, m, k, espejo, s, alpha); else sombra(ent, s, alpha);   // v321: en el BONUS YUTA la sombra toca los dos pies
     g.save(); g.globalAlpha = alpha; g.translate(ent.x + dx * ent.face, ent.y);
     if (ent.st === 'ko' && !m.sinGiro) { const f = Math.min(1, ent.t / 0.35); g.rotate(-ent.face * f * Math.PI / 2 * 0.92); g.translate(0, -f * 10); }   // TODO(arte): caída del referente · v58: no se gira una caída/KO ya dibujada
@@ -2927,7 +2927,7 @@
     const cx = (conEspejo ? anW(arte.img) - (c.x0 + c.x1) / 2 : (c.x0 + c.x1) / 2) * k, pie = c.y1 * k;
     let dx = 0, rot = 0, sy = 1;
     // "animación" provisoria: una sola imagen que se inclina y desliza (no son cuadros definitivos)
-    const respira = Math.sin(tiempo * 3.4 + (ent.carril || 0)) * 0.008;
+    const respira = ent === jugador ? 0 : Math.sin(tiempo * 3.4 + (ent.carril || 0)) * 0.008;   // v395: el referente (jugador) no «respira» en el juego
     if (ent.st === 'ataque' || (ent.st === 'agarre' && ent.combo)) { const f = ent.st === 'ataque' ? Math.sin(Math.min(1, ent.t / TIEMPO.ataque) * Math.PI) : Math.sin(Math.min(1, ent.comboT / AGARRE.golpe) * Math.PI); dx = 26 * f * s; rot = 0.05 * f; }
     if (ent.st === 'preparar') { const f = Math.min(1, ent.t / 0.2); dx = -14 * s * f; rot = -0.06 * f; }
     if (ent.st === 'golpear') { const f = Math.sin(Math.min(1, ent.t / 0.22) * Math.PI); dx = 30 * f * s; rot = 0.07 * f; }
