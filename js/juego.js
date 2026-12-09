@@ -441,7 +441,7 @@
       if (window.PRUEBA24) archivosDe(DEV_LISTA[(devIdx + 1) % DEV_LISTA.length].id).forEach(f => pedir(f, 'baja'));   // v391: deja listo el siguiente
     });
   }
-  /* v393 — PRUEBA WILLIAM (juego.html?dev=1&w40=1): T alterna las variantes (v394: TORSO V2 → WILLIAM E32 → ORIGINAL) sin reiniciar el paso; G: velocidad 100 % ↔ 25 %;
+  /* v393 — PRUEBA WILLIAM (juego.html?dev=1&w40=1): T alterna las variantes (v394: TORSO V2 → WILLIAM E32 → ORIGINAL · v396: WILLIAM 8D → E32 → ORIGINAL → TORSO V2) sin reiniciar el paso; G: velocidad 100 % ↔ 25 %;
      H: congela el juego; con el juego congelado, «.» avanza un cuadro de la caminata y «,» retrocede (mismo rumbo; si estaba quieto, E).
      Abajo a la derecha: versión, velocidad y el cuadro que se está dibujando (número y si es NUEVO u ORIGINAL). */
   let devVel = 1, devCongelado = false;
@@ -465,8 +465,8 @@
     g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x - 10, y - 30, 470, 150); g.restore();
     texto(window.W40.nombre(), x, y, 24, window.W40.variante.color || ID.doradoClaro);   // v394: TORSO V2 → E32 → ORIGINAL
     texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);
-    texto(p.st === 'camina' && i >= 0 ? `Cuadro ${d} ${String(i + 1).padStart(2, '0')}/${L.length} · ${window.W40.esNuevo(k) ? 'NUEVO' : 'ORIGINAL'}` : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);
-    texto('T: TORSO V2 → E32 → ORIGINAL · G: 25 % · H: congelar · , .', x, y + 84, 15, ID.doradoClaro);
+    texto(p.st === 'camina' && i >= 0 ? `${window.W40.nombre() === 'WILLIAM 8D' ? 'William 8D' : window.W40.nombre()} · ${d} · ${String(i + 1).padStart(2, '0')}/${L.length}` + (window.W40.esNuevo(k) ? '' : ' · ORIGINAL') : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);   // v396: «William 8D · NE · 07/24»
+    texto('T: 8D → E32 → ORIGINAL → TORSO V2 · G: 25 % · H · , .', x, y + 84, 15, ID.doradoClaro);
   }
   function dibujarListaDev() {
     if (!MODO_DEV || !DEV_LISTA.length) return;
