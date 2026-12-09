@@ -447,7 +447,7 @@
   let devVel = 1, devCongelado = false;
   function devTeclaW40(k) {
     if (k === 't') { window.W40.alternar(); return true; }
-    if (k === 'y' && window.W40.alternarW) { window.W40.alternarW(); return true; }   // v397: W ESTUDIO ↔ W actual (8D)
+    if (k === 'y' && window.W40.alternarW) { window.W40.alternarW(); return true; }   // v397: W ESTUDIO ↔ W actual (8D) · v398: W32 → W ESTUDIO → W 8D
     if (k === 'g') { devVel = devVel === 1 ? 0.25 : 1; return true; }
     if (k === 'h') { devCongelado = !devCongelado; return true; }
     if ((k === '.' || k === ',') && devCongelado) {
@@ -466,9 +466,9 @@
     g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x - 10, y - 30, 470, 150); g.restore();
     texto(window.W40.nombre(), x, y, 24, window.W40.variante.color || ID.doradoClaro);   // v394: TORSO V2 → E32 → ORIGINAL
     texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);
-    const V = window.W40.variante, et = V.corto === 'W estudio' ? (d === 'W' ? 'W estudio' : 'William 8D · ' + d) : (V.corto || V.nombre) + ' · ' + d;   // v397: «W estudio · 09/32» · «William 8D · NE · 07/24»
+    const V = window.W40.variante, et = V.w && V.corto !== 'William 8D' ? (d === 'W' ? V.corto : 'William 8D · ' + d) : (V.corto || V.nombre) + ' · ' + d;   // v398: «W32 · 09/32»   // v397: «W estudio · 09/32» · «William 8D · NE · 07/24»
     texto(p.st === 'camina' && i >= 0 ? `${et} · ${String(i + 1).padStart(2, '0')}/${L.length}` + (window.W40.esNuevo(k) ? '' : ' · ORIGINAL') : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);
-    texto('Y: W estudio ↔ W 8D · T: todas · G: 25 % · H · , .', x, y + 84, 15, ID.doradoClaro);
+    texto('Y: W32 → W estudio → W 8D · T: todas · G · H · , .', x, y + 84, 15, ID.doradoClaro);
   }
   function dibujarListaDev() {
     if (!MODO_DEV || !DEV_LISTA.length) return;
