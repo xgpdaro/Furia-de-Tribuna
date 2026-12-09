@@ -441,6 +441,33 @@
       if (window.PRUEBA24) archivosDe(DEV_LISTA[(devIdx + 1) % DEV_LISTA.length].id).forEach(f => pedir(f, 'baja'));   // v391: deja listo el siguiente
     });
   }
+  /* v393 — PRUEBA WILLIAM (juego.html?dev=1&w40=1): T alterna CAMINATA ORIGINAL ↔ TORSO V2 sin reiniciar el paso; G: velocidad 100 % ↔ 25 %;
+     H: congela el juego; con el juego congelado, «.» avanza un cuadro de la caminata y «,» retrocede (mismo rumbo; si estaba quieto, E).
+     Abajo a la derecha: versión, velocidad y el cuadro que se está dibujando (número y si es NUEVO u ORIGINAL). */
+  let devVel = 1, devCongelado = false;
+  function devTeclaW40(k) {
+    if (k === 't') { window.W40.alternar(); return true; }
+    if (k === 'g') { devVel = devVel === 1 ? 0.25 : 1; return true; }
+    if (k === 'h') { devCongelado = !devCongelado; return true; }
+    if ((k === '.' || k === ',') && devCongelado) {
+      const p = jugador, D = defFramesJugador, d = (p.st === 'camina' && p.dir8) || p.dir8 || 'E', L = D.anim.camina8[d]; if (!L) return true;
+      const F = D.fases8 && D.fases8[d], C = D.ciclo8, n = L.length, i = F ? cuadroPorFase(F, p.paso8 || 0, C) : Math.floor(((p.paso8 || 0) % C) / (C / n));
+      const j = (i + (k === '.' ? 1 : -1) + n) % n, base = Math.floor((p.paso8 || 0) / C) * C + (k === ',' && j > i ? -C : k === '.' && j < i ? C : 0);
+      p.paso8 = base + (F ? F[j] : j / n) * C + 0.01; p.st = 'camina'; p.dir8 = d; p.t = 0;
+      return true;
+    }
+    return false;
+  }
+  function dibujarPanelW40() {
+    if (!MODO_DEV || !window.W40 || sel.id !== 'william') return;
+    const p = jugador, D = defFramesJugador, d = p.dir8, L = d && D.anim.camina8[d], fr = arteJugador && arteJugador.tipo === 'frames' ? frameDe(jugador, arteJugador) : null, k = (fr && typeof fr === 'object' ? fr.id : fr) || '';
+    const i = L ? L.indexOf(k) : -1, x = MUNDO.w - 470, y = 150;
+    g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x - 10, y - 30, 470, 150); g.restore();
+    texto(window.W40.nombre(), x, y, 24, window.W40.torso ? '#7CFC8A' : ID.doradoClaro);
+    texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);
+    texto(p.st === 'camina' && i >= 0 ? `Cuadro ${d} ${String(i + 1).padStart(2, '0')}/${L.length} · ${window.W40.esNuevo(k) ? 'NUEVO' : 'ORIGINAL'}` : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);
+    texto('T: versión · G: 25 % · H: congelar · , . : cuadro', x, y + 84, 15, ID.doradoClaro);
+  }
   function dibujarListaDev() {
     if (!MODO_DEV || !DEV_LISTA.length) return;
     const n = DEV_LISTA.length, x0 = 8, y0 = 168, alto = Math.min(30, (MUNDO.h - y0 - 56) / n), ancho = 250;
@@ -770,6 +797,7 @@
     if (estado === 'final') { if (k === 'enter' && !CAMP) prepararNivel(1, 'nueva'); if (k === 'escape' || (k === 'enter' && CAMP)) estado = 'menu'; return; }
     if (estado === 'ranking') { if (k === 'enter' && !CAMP) prepararNivel(1, 'nueva'); if (k === 'escape' || (k === 'enter' && CAMP)) estado = 'menu'; return; }   // v40: pantalla 11 · v64: en la campaña vuelve al galpón (no empieza otra)
     if (k === 'escape') { soltarTodo(); estado = 'menu'; return; }
+    if (MODO_DEV && window.W40 && sel.id === 'william' && !e.repeat && devTeclaW40(k)) { e.preventDefault(); return; }   // v393: prueba de la caminata de William
     if (k === 'l') { if (!e.repeat) { if (MODO_DEV) devCambiarReferente(e.shiftKey ? -1 : 1); else activarPoder(); } return; }   // v389: en el nivel desarrollador la L cambia de referente            // v35: una activación por pulsación (mantenerla no repite)
     // repetición automática: solo las direcciones vuelven a contar como apretadas (si se mantuvieron durante la pausa,
     // el jugador no queda trabado al seguir). Piña, patada y poder exigen una pulsación nueva.
@@ -2984,7 +3012,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
-    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'PRUEBA WILLIAM (E y S nuevas) · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); }   // v385 · v389
+    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'PRUEBA WILLIAM (E y S nuevas) · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); dibujarPanelW40(); }   // v385 · v389 · v393
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);
@@ -3366,9 +3394,9 @@
   /* ---------------- Bucle ---------------- */
   let ultimo = 0, pausaConsola = false, invencibleDebug = MODO_DEV, estadoMusica = null;   // solo desde la consola, para probar el recorrido   // pausa solo desde la consola: BB_DEBUG.pausa = true
   function bucle(ms) {
-    const dt = Math.min(0.05, (ms - ultimo) / 1000 || 0); ultimo = ms;
+    const dt = Math.min(0.05, (ms - ultimo) / 1000 || 0) * (MODO_DEV ? devVel : 1); ultimo = ms;   // v393: G = cámara lenta al 25 % (solo nivel desarrollador)
     avisoT = Math.max(0, avisoT - dt);
-    const pausaDebug = pausaConsola || pausado;      // la pausa del jugador congela igual que la de consola
+    const pausaDebug = pausaConsola || pausado || (MODO_DEV && devCongelado);   // v393: H congela para ver cuadro por cuadro      // la pausa del jugador congela igual que la de consola
     if (!pausaDebug) { tiempo += dt; estadoT += dt; }
     if (estado === 'intro' && !pausaDebug && estadoT > (NIV.jefe ? TIEMPO.introJefe : TIEMPO.introNivel)) { estado = 'jugando'; estadoT = 0; }
     if (poderActivo && estado !== 'jugando') cortarPoder();         // v35: perder, ganar o salir corta la activación
