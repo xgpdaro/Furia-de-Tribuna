@@ -447,6 +447,7 @@
   let devVel = 1, devCongelado = false;
   function devTeclaW40(k) {
     if (k === 't') { window.W40.alternar(); return true; }
+    if (k === 'y' && window.W40.alternarW) { window.W40.alternarW(); return true; }   // v397: W ESTUDIO ↔ W actual (8D)
     if (k === 'g') { devVel = devVel === 1 ? 0.25 : 1; return true; }
     if (k === 'h') { devCongelado = !devCongelado; return true; }
     if ((k === '.' || k === ',') && devCongelado) {
@@ -465,8 +466,9 @@
     g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x - 10, y - 30, 470, 150); g.restore();
     texto(window.W40.nombre(), x, y, 24, window.W40.variante.color || ID.doradoClaro);   // v394: TORSO V2 → E32 → ORIGINAL
     texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);
-    texto(p.st === 'camina' && i >= 0 ? `${window.W40.nombre() === 'WILLIAM 8D' ? 'William 8D' : window.W40.nombre()} · ${d} · ${String(i + 1).padStart(2, '0')}/${L.length}` + (window.W40.esNuevo(k) ? '' : ' · ORIGINAL') : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);   // v396: «William 8D · NE · 07/24»
-    texto('T: 8D → E32 → ORIGINAL → TORSO V2 · G: 25 % · H · , .', x, y + 84, 15, ID.doradoClaro);
+    const V = window.W40.variante, et = V.corto === 'W estudio' ? (d === 'W' ? 'W estudio' : 'William 8D · ' + d) : (V.corto || V.nombre) + ' · ' + d;   // v397: «W estudio · 09/32» · «William 8D · NE · 07/24»
+    texto(p.st === 'camina' && i >= 0 ? `${et} · ${String(i + 1).padStart(2, '0')}/${L.length}` + (window.W40.esNuevo(k) ? '' : ' · ORIGINAL') : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);
+    texto('Y: W estudio ↔ W 8D · T: todas · G: 25 % · H · , .', x, y + 84, 15, ID.doradoClaro);
   }
   function dibujarListaDev() {
     if (!MODO_DEV || !DEV_LISTA.length) return;
@@ -3344,6 +3346,9 @@
     dibujarDamajuana();                                                              // v44: objeto en el piso (debajo de los luchadores)
     const todos = window.Perspectiva ? Perspectiva.ordenarPorProfundidad([jugador, ...enemigos.filter(enJuego)])   // v68: más lejos primero, empates estables
                                      : [jugador, ...enemigos.filter(enJuego)].sort((a, b) => a.y - b.y);
+    if (MODO_DEV && window.W40 && sel.id === 'william') {   // v397: guía del piso a la altura de los pies (prueba de William)
+      g.save(); g.globalAlpha = 0.85; g.strokeStyle = '#00E5FF'; g.lineWidth = 2; g.setLineDash([14, 8]); g.beginPath(); g.moveTo(0, jugador.y); g.lineTo(MUNDO.w, jugador.y); g.stroke(); g.restore();
+    }
     for (const ent of todos) {
       if (ent === jugador) {
         const parpadeo = jugador.inv > 0 && Math.floor(tiempo * 16) % 2 === 0;
