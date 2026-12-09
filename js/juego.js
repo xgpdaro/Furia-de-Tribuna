@@ -447,6 +447,7 @@
   let devVel = 1, devCongelado = false;
   function devTeclaW40(k) {
     if (k === 't') { window.W40.alternar(); return true; }
+    if (k === 'u' && window.W40.alternarPose) { window.W40.alternarPose(); return true; }   // v399: poses fijas
     if (k === 'y' && window.W40.alternarW) { window.W40.alternarW(); return true; }   // v397: W ESTUDIO ↔ W actual (8D) · v398: W32 → W ESTUDIO → W 8D
     if (k === 'g') { devVel = devVel === 1 ? 0.25 : 1; return true; }
     if (k === 'h') { devCongelado = !devCongelado; return true; }
@@ -464,11 +465,11 @@
     const p = jugador, D = defFramesJugador, d = p.dir8, L = d && D.anim.camina8[d], fr = arteJugador && arteJugador.tipo === 'frames' ? frameDe(jugador, arteJugador) : null, k = (fr && typeof fr === 'object' ? fr.id : fr) || '';
     const i = L ? L.indexOf(k) : -1, x = MUNDO.w - 470, y = 150;
     g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x - 10, y - 30, 470, 150); g.restore();
-    texto(window.W40.nombre(), x, y, 24, window.W40.variante.color || ID.doradoClaro);   // v394: TORSO V2 → E32 → ORIGINAL
+    texto(window.W40.pose ? 'POSE FIJA: ' + window.W40.nombrePose : window.W40.nombre(), x, y, 24, window.W40.pose ? '#FFFFFF' : window.W40.variante.color || ID.doradoClaro);   // v399   // v394: TORSO V2 → E32 → ORIGINAL
     texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);
     const V = window.W40.variante, et = V.w && V.corto !== 'William 8D' ? (d === 'W' ? V.corto : 'William 8D · ' + d) : (V.corto || V.nombre) + ' · ' + d;   // v398: «W32 · 09/32»   // v397: «W estudio · 09/32» · «William 8D · NE · 07/24»
     texto(p.st === 'camina' && i >= 0 ? `${et} · ${String(i + 1).padStart(2, '0')}/${L.length}` + (window.W40.esNuevo(k) ? '' : ' · ORIGINAL') : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);
-    texto('Y: W32 → W estudio → W 8D · T: todas · G · H · , .', x, y + 84, 15, ID.doradoClaro);
+    texto('U: poses fijas · Y: W32/W estudio/W 8D · T: todas · G · H · , .', x, y + 84, 15, ID.doradoClaro);
   }
   function dibujarListaDev() {
     if (!MODO_DEV || !DEV_LISTA.length) return;
@@ -2697,6 +2698,7 @@
 
   function dibujarFrames(ent, A, alpha, soloQuieto) {
     let paso = soloQuieto ? A.def.anim.quieto[0] : frameDe(ent, A), id, espejo = false;
+    if (ent === jugador && MODO_DEV && window.W40 && window.W40.pose && A.def.frames[window.W40.pose]) paso = window.W40.pose;   // v399: U = pose fija para mirar (prueba William)
     const lado = ['der', 'izq'];
     if (typeof paso === 'object') { id = paso.id; espejo = !!paso.espejo; }
     else {

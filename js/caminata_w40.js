@@ -14,6 +14,9 @@
      sin centrar, sin ajuste vertical ni corrección del pie (los pies quedan donde vinieron, aunque se hundan). Y alterna W ESTUDIO ↔ 8D.
    · W32 (v398, WILLIAM_W32_PRUEBA): W corregida, 32 cuadros, un solo lienzo 1122 × 1402, suela en 1331 en los 32; las otras 7
      direcciones como WILLIAM 8D (E = E32 aprobada). Y recorre las opciones de W: W32 → W ESTUDIO → W 8D.
+   · POSES FIJAS (v399): 3 poses sueltas aprobadas por Darío (diagonal de frente y dos de espalda), solo para MIRARLAS en el juego:
+     U las recorre (diagonal → espalda 1 → espalda 2 → apagado) y William queda dibujado en esa pose aunque camine. Misma escala W40;
+     la suela más baja se apoya en el piso (son poses sueltas de lienzo 1072 × 1467, no una caminata).
    Los archivos viejos quedan en su carpeta. */
 (function () {
   let on = false; try { on = /[?&]w40=1/.test(location.search); } catch (e) {}
@@ -24,6 +27,9 @@
   D.altoReferencia = { ...D.altoReferencia, ...v.a };
   const base = { c: { ...D.anim.camina8 }, p: { ...(D.fases8 || {}) } };          // la de v366 (las direcciones que una variante no trae)
   const con = (E, FE) => ({ c: { ...base.c, E, S: v.c.S }, p: { ...base.p, E: FE, S: v.p.S } });
+  const POSES = {"pose_diag":["assets/referentes/william/poses_v399/diagonal_corregida.webp","W40",1328,561,"DIAGONAL"],"pose_esp1":["assets/referentes/william/poses_v399/espalda_1.webp","W40",1380,547,"ESPALDA 1"],"pose_esp2":["assets/referentes/william/poses_v399/espalda_2.webp","W40",1320,561,"ESPALDA 2"]};
+  for (const [k, [src, grupo, pie, ancla]] of Object.entries(POSES)) D.frames[k] = { src, mira: 'frente', grupo, pie, ancla };
+  let pose = -1;
   const VAR = [
     { nombre: 'W32', corto: 'W32', w: true, color: '#FFE45C', c: { ...v.d8.c, W: v.w32.L }, p: { ...v.d8.p, W: v.w32.F } },
     { nombre: 'W ESTUDIO', corto: 'W estudio', w: true, color: '#FF7BD5', c: { ...v.d8.c, W: v.we.L }, p: { ...v.d8.p, W: v.we.F } },
@@ -42,6 +48,9 @@
     alternar() { i = (i + 1) % VAR.length; poner(); console.info('[Prueba William] ' + VAR[i].nombre); },
     alternarW() { i = VAR[i].w ? (i + 1) % 3 : 0; poner(); console.info('[Prueba William] ' + VAR[i].nombre); },   // Y: W32 → W ESTUDIO → W 8D
     nombre() { return VAR[i].nombre; },
+    get pose() { return pose < 0 ? null : Object.keys(POSES)[pose]; },
+    get nombrePose() { return pose < 0 ? '' : POSES[Object.keys(POSES)[pose]][4]; },
+    alternarPose() { pose = pose + 1 >= Object.keys(POSES).length ? -1 : pose + 1; },   // U: diagonal → espalda 1 → espalda 2 → apagado
     esNuevo: k => /^(w40t|e32|w8d|west|w32)_/.test(k),
   };
 })();
