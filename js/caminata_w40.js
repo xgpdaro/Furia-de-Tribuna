@@ -19,6 +19,8 @@
      la suela más baja se apoya en el piso (son poses sueltas de lienzo 1072 × 1467, no una caminata).
    · v400: U suma N07 y N19 NUEVOS (intento 2 del pedido N24, lienzo 1122 × 1402, punto X 561 / Y 1331 sin ajustes), cada uno
      seguido por el mismo cuadro de la N actual (8D) para comparar.
+   · v401: en W32, W ESTUDIO y 8D, hacia ARRIBA (N) se usa la caminata aprobada de v366 (12 cuadros, hombros integrados) en lugar de
+     la N del paquete 8D, hasta que llegue la N24 nueva.
    Los archivos viejos quedan en su carpeta. */
 (function () {
   let on = false; try { on = /[?&]w40=1/.test(location.search); } catch (e) {}
@@ -32,10 +34,11 @@
   const POSES = {"pose_diag":["assets/referentes/william/poses_v399/diagonal_corregida.webp","W40",1328,561,"DIAGONAL"],"pose_esp1":["assets/referentes/william/poses_v399/espalda_1.webp","W40",1380,547,"ESPALDA 1"],"pose_esp2":["assets/referentes/william/poses_v399/espalda_2.webp","W40",1320,561,"ESPALDA 2"],"pose_n07":["assets/referentes/william/poses_v399/pose_n07.webp","W40",1307,561,"N07 NUEVO (intento 2)"],"pose_n07_actual":["assets/referentes/william/w8d/n/07.webp","W40",1313,561,"N07 ACTUAL (8D)"],"pose_n19":["assets/referentes/william/poses_v399/pose_n19.webp","W40",1279,561,"N19 NUEVO (intento 2)"],"pose_n19_actual":["assets/referentes/william/w8d/n/19.webp","W40",1311,561,"N19 ACTUAL (8D)"]};
   for (const [k, [src, grupo, pie, ancla]] of Object.entries(POSES)) D.frames[k] = { src, mira: 'frente', grupo, pie, ancla };
   let pose = -1;
+  const d8 = { c: { ...v.d8.c, N: base.c.N }, p: { ...v.d8.p, N: base.p.N } };   // v401: hacia arriba, la N aprobada de v366 (la de 8D tiene los hombros como bolas)
   const VAR = [
-    { nombre: 'W32', corto: 'W32', w: true, color: '#FFE45C', c: { ...v.d8.c, W: v.w32.L }, p: { ...v.d8.p, W: v.w32.F } },
-    { nombre: 'W ESTUDIO', corto: 'W estudio', w: true, color: '#FF7BD5', c: { ...v.d8.c, W: v.we.L }, p: { ...v.d8.p, W: v.we.F } },
-    { nombre: 'WILLIAM 8D', corto: 'William 8D', w: true, color: '#FFB347', c: v.d8.c, p: v.d8.p },
+    { nombre: 'W32', corto: 'W32', w: true, color: '#FFE45C', c: { ...d8.c, W: v.w32.L }, p: { ...d8.p, W: v.w32.F } },
+    { nombre: 'W ESTUDIO', corto: 'W estudio', w: true, color: '#FF7BD5', c: { ...d8.c, W: v.we.L }, p: { ...d8.p, W: v.we.F } },
+    { nombre: 'WILLIAM 8D', corto: 'William 8D', w: true, color: '#FFB347', c: d8.c, p: d8.p },
     { nombre: 'WILLIAM E32', color: '#6EC8FF', ...con(v.e32.L, v.e32.F) },
     { nombre: 'CAMINATA ORIGINAL', color: null, ...con(v.c.E, v.p.E) },
     { nombre: 'CAMINATA TORSO V2', color: '#7CFC8A', ...con(v.c.E.map(k => v.t[k.replace('w40_', 'w40t_')] ? k.replace('w40_', 'w40t_') : k), v.p.E) },
