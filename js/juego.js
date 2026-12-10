@@ -447,6 +447,7 @@
   let devVel = 1, devCongelado = false;
   function devTeclaW40(k) {
     if (k === 't') { window.W40.alternar(); return true; }
+    if (k === 'v' && window.W40.cambiarRitmo) { const f = window.W40.cambiarRitmo(); jugador.paso8 = (jugador.paso8 || 0) * f; return true; }   // v402: ritmo de pasos 90/80/100 %, misma fase
     if (k === 'u' && window.W40.alternarPose) { window.W40.alternarPose(); return true; }   // v399: poses fijas
     if (k === 'y' && window.W40.alternarW) { window.W40.alternarW(); return true; }   // v397: W ESTUDIO ↔ W actual (8D) · v398: W32 → W ESTUDIO → W 8D
     if (k === 'g') { devVel = devVel === 1 ? 0.25 : 1; return true; }
@@ -466,10 +467,10 @@
     const i = L ? L.indexOf(k) : -1, x = MUNDO.w - 470, y = 150;
     g.save(); g.globalAlpha = 0.82; g.fillStyle = '#151515'; g.fillRect(x - 10, y - 30, 470, 150); g.restore();
     texto(window.W40.pose ? 'POSE FIJA: ' + window.W40.nombrePose : window.W40.nombre(), x, y, 24, window.W40.pose ? '#FFFFFF' : window.W40.variante.color || ID.doradoClaro);   // v399   // v394: TORSO V2 → E32 → ORIGINAL
-    texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);
+    texto('Velocidad ' + (devVel === 1 ? '100 %' : '25 %') + ' · Pasos ' + Math.round((window.W40.ritmo || 1) * 100) + ' %' + (devCongelado ? ' · CONGELADO' : ''), x, y + 30, 18, ID.hueso);   // v402
     const V = window.W40.variante, et = V.w && V.corto !== 'William 8D' ? (d === 'W' ? V.corto : 'William 8D · ' + d) : (V.corto || V.nombre) + ' · ' + d;   // v398: «W32 · 09/32»   // v397: «W estudio · 09/32» · «William 8D · NE · 07/24»
     texto(p.st === 'camina' && i >= 0 ? `${et} · ${String(i + 1).padStart(2, '0')}/${L.length}` + (window.W40.esNuevo(k) ? '' : ' · ORIGINAL') : 'Cuadro: ' + k, x, y + 56, 18, window.W40.esNuevo(k) ? '#7CFC8A' : ID.hueso);
-    texto('U: poses fijas · Y: W32/W estudio/W 8D · T: todas · G · H · , .', x, y + 84, 15, ID.doradoClaro);
+    texto('V: ritmo pasos · U: poses · Y: W · T: todas · G · H · , .', x, y + 84, 15, ID.doradoClaro);
   }
   function dibujarListaDev() {
     if (!MODO_DEV || !DEV_LISTA.length) return;

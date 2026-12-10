@@ -21,6 +21,8 @@
      seguido por el mismo cuadro de la N actual (8D) para comparar.
    · v401: en W32, W ESTUDIO y 8D, hacia ARRIBA (N) se usa la caminata aprobada de v366 (12 cuadros, hombros integrados) en lugar de
      la N del paquete 8D, hasta que llegue la N24 nueva.
+   · v402: RITMO de piernas y brazos al 90 % (V lo cambia: 90 % → 80 % → 100 %). Solo se estira el ciclo (268 / ritmo): William avanza a la
+     misma velocidad, pero cada paso cubre más distancia y las piernas y brazos se mueven más despacio. Al cambiarlo se conserva la fase.
    Los archivos viejos quedan en su carpeta. */
 (function () {
   let on = false; try { on = /[?&]w40=1/.test(location.search); } catch (e) {}
@@ -43,6 +45,8 @@
     { nombre: 'CAMINATA ORIGINAL', color: null, ...con(v.c.E, v.p.E) },
     { nombre: 'CAMINATA TORSO V2', color: '#7CFC8A', ...con(v.c.E.map(k => v.t[k.replace('w40_', 'w40t_')] ? k.replace('w40_', 'w40t_') : k), v.p.E) },
   ];
+  const CICLO = D.ciclo8 || 268, RITMOS = [0.9, 0.8, 1];   // v402: ritmo de piernas y brazos (no cambia la velocidad de William)
+  let r = 0; D.ciclo8 = CICLO / RITMOS[r];
   let i = 0;   // arranca en W32
   D.anim = { ...D.anim, camina8: {} }; D.fases8 = {};
   const poner = () => { for (const d of Object.keys(VAR[i].c)) { D.anim.camina8[d] = VAR[i].c[d].slice(); D.fases8[d] = VAR[i].p[d].slice(); } };
@@ -56,6 +60,8 @@
     get pose() { return pose < 0 ? null : Object.keys(POSES)[pose]; },
     get nombrePose() { return pose < 0 ? '' : POSES[Object.keys(POSES)[pose]][4]; },
     alternarPose() { pose = pose + 1 >= Object.keys(POSES).length ? -1 : pose + 1; },   // U: diagonal → espalda 1 → espalda 2 → apagado
+    get ritmo() { return RITMOS[r]; },
+    cambiarRitmo() { const viejo = D.ciclo8; r = (r + 1) % RITMOS.length; D.ciclo8 = CICLO / RITMOS[r]; return D.ciclo8 / viejo; },   // V: 90 % → 80 % → 100 %
     esNuevo: k => /^(w40t|e32|w8d|west|w32)_/.test(k),
   };
 })();
