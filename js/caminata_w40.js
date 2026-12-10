@@ -17,6 +17,8 @@
    · POSES FIJAS (v399): 3 poses sueltas aprobadas por Darío (diagonal de frente y dos de espalda), solo para MIRARLAS en el juego:
      U las recorre (diagonal → espalda 1 → espalda 2 → apagado) y William queda dibujado en esa pose aunque camine. Misma escala W40;
      la suela más baja se apoya en el piso (son poses sueltas de lienzo 1072 × 1467, no una caminata).
+   · v400: U suma N07 y N19 NUEVOS (intento 2 del pedido N24, lienzo 1122 × 1402, punto X 561 / Y 1331 sin ajustes), cada uno
+     seguido por el mismo cuadro de la N actual (8D) para comparar.
    Los archivos viejos quedan en su carpeta. */
 (function () {
   let on = false; try { on = /[?&]w40=1/.test(location.search); } catch (e) {}
@@ -27,7 +29,7 @@
   D.altoReferencia = { ...D.altoReferencia, ...v.a };
   const base = { c: { ...D.anim.camina8 }, p: { ...(D.fases8 || {}) } };          // la de v366 (las direcciones que una variante no trae)
   const con = (E, FE) => ({ c: { ...base.c, E, S: v.c.S }, p: { ...base.p, E: FE, S: v.p.S } });
-  const POSES = {"pose_diag":["assets/referentes/william/poses_v399/diagonal_corregida.webp","W40",1328,561,"DIAGONAL"],"pose_esp1":["assets/referentes/william/poses_v399/espalda_1.webp","W40",1380,547,"ESPALDA 1"],"pose_esp2":["assets/referentes/william/poses_v399/espalda_2.webp","W40",1320,561,"ESPALDA 2"]};
+  const POSES = {"pose_diag":["assets/referentes/william/poses_v399/diagonal_corregida.webp","W40",1328,561,"DIAGONAL"],"pose_esp1":["assets/referentes/william/poses_v399/espalda_1.webp","W40",1380,547,"ESPALDA 1"],"pose_esp2":["assets/referentes/william/poses_v399/espalda_2.webp","W40",1320,561,"ESPALDA 2"],"pose_n07":["assets/referentes/william/poses_v399/pose_n07.webp","W40",1307,561,"N07 NUEVO (intento 2)"],"pose_n07_actual":["assets/referentes/william/w8d/n/07.webp","W40",1313,561,"N07 ACTUAL (8D)"],"pose_n19":["assets/referentes/william/poses_v399/pose_n19.webp","W40",1279,561,"N19 NUEVO (intento 2)"],"pose_n19_actual":["assets/referentes/william/w8d/n/19.webp","W40",1311,561,"N19 ACTUAL (8D)"]};
   for (const [k, [src, grupo, pie, ancla]] of Object.entries(POSES)) D.frames[k] = { src, mira: 'frente', grupo, pie, ancla };
   let pose = -1;
   const VAR = [
