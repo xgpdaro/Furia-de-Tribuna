@@ -451,7 +451,6 @@
         <div class="profile" id="profile" hidden><p class="specialty" id="specialty"></p><p class="bio" id="bio"></p><div class="damage" id="damage"></div></div>   <!-- v135: sin barrio, biografía ni ficha (se conserva vacío para no romper referencias) -->
         <button class="select" id="select">Elegir referente</button>
         <button class="select dev" id="selectDev" title="Entrar solo con el referente, sin rivales">Nivel desarrollador</button>   <!-- v385 -->
-        <button class="select dev" id="selectDevP24" title="Nivel desarrollador con la caminata nueva de William, derecha y frente (prueba piloto)">Desarrollador · PRUEBA William</button>   <!-- v391 · v392: ahora la prueba piloto de William (la de los 24 sigue en juego.html?dev=1&p24=1) -->
         <p class="selected" id="confirmation" role="status"></p>
       </section>
     </main>
@@ -656,7 +655,6 @@
     $('next').addEventListener('click',()=>show(current+1));
     $('select').addEventListener('click',choose);
     $('selectDev').addEventListener('click',()=>choose(true));   // v385
-    $('selectDevP24').addEventListener('click',()=>choose('p24'));   // v391: versión de prueba (no cambia el juego normal)
     // v40: nombre de hasta 10 caracteres visibles, al escribir y al pegar (no parte letras acentuadas ni emojis)
     $('playerName').addEventListener('input',()=>{
       const el=$('playerName'), corto=Ranking.limitarAlEscribir(el.value);

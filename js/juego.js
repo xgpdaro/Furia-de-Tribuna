@@ -419,7 +419,7 @@
     if (jugador) jugador.x = Math.max(jugador.x, 420);                          // arranca a la derecha de la lista
     for (const r of DEV_LISTA) { const g0 = guardiaDe(r.id); if (g0) pedir(g0, 'alta'); }
     const n = DEV_LISTA.length;                                                 // el resto, empezando por los que siguen al actual
-    const hasta = window.PRUEBA24 ? Math.min(n, 2) : n;                         // v391: en la PRUEBA 24 (144–160 cuadros de caminata cada uno) solo el siguiente; el resto, al elegirlo con la L
+    const hasta = (window.PRUEBA24 || window.PRIMERA8) ? Math.min(n, 2) : n;                         // v391: en la PRUEBA 24 (144–160 cuadros de caminata cada uno) solo el siguiente; el resto, al elegirlo con la L
     for (let i = 1; i < hasta; i++) archivosDe(DEV_LISTA[(devIdx + i) % n].id).forEach(f => pedir(f, 'baja'));
   }
   function devCambiarReferente(paso) {
@@ -438,7 +438,7 @@
       if (ITEM) cajaDama = { y0: ITEM.cajaObjeto.y0, y1: ITEM.cajaObjeto.y1, cx: (ITEM.cajaObjeto.x0 + ITEM.cajaObjeto.x1) / 2 };
       if (jugador) { const { x, y, face } = jugador; jugador = nuevoJugador(); Object.assign(jugador, { x, y, face }); }
       console.info(`[Desarrollador] ahora con ${sel.referenteName} (${r.id}, ${r.club})`);
-      if (window.PRUEBA24) archivosDe(DEV_LISTA[(devIdx + 1) % DEV_LISTA.length].id).forEach(f => pedir(f, 'baja'));   // v391: deja listo el siguiente
+      if (window.PRUEBA24 || window.PRIMERA8) archivosDe(DEV_LISTA[(devIdx + 1) % DEV_LISTA.length].id).forEach(f => pedir(f, 'baja'));   // v391: deja listo el siguiente
     });
   }
   /* v393 — PRUEBA WILLIAM (juego.html?dev=1&w40=1): T alterna las variantes (v394: TORSO V2 → WILLIAM E32 → ORIGINAL · v396: WILLIAM 8D → E32 → ORIGINAL → TORSO V2) sin reiniciar el paso; G: velocidad 100 % ↔ 25 %;
@@ -803,7 +803,6 @@
     if (estado === 'ranking') { if (k === 'enter' && !CAMP) prepararNivel(1, 'nueva'); if (k === 'escape' || (k === 'enter' && CAMP)) estado = 'menu'; return; }   // v40: pantalla 11 · v64: en la campaña vuelve al galpón (no empieza otra)
     if (k === 'escape') { soltarTodo(); estado = 'menu'; return; }
     if (MODO_DEV && window.W40 && sel.id === 'william' && !e.repeat && devTeclaW40(k)) { e.preventDefault(); return; }   // v393: prueba de la caminata de William
-    if (k === 'b' && MODO_DEV && window.DIB8 && sel.id !== 'william') { if (!e.repeat) window.DIB8.alternar(); return; }   // v408: prueba 8 dibujos en todos los referentes
     if (k === 'l') { if (!e.repeat) { if (MODO_DEV) devCambiarReferente(e.shiftKey ? -1 : 1); else activarPoder(); } return; }   // v389: en el nivel desarrollador la L cambia de referente            // v35: una activación por pulsación (mantenerla no repite)
     // repetición automática: solo las direcciones vuelven a contar como apretadas (si se mantuvieron durante la pausa,
     // el jugador no queda trabado al seguir). Piña, patada y poder exigen una pulsación nueva.
@@ -3019,7 +3018,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
-    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'PRUEBA WILLIAM (E y S nuevas) · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); dibujarPanelW40(); if (window.DIB8 && sel.id !== 'william') texto('Dibujos por paso: ' + (window.DIB8.activo ? '8' : 'todos') + '  ·  B: cambiar', MUNDO.w - 460, 150, 22, ID.doradoClaro); }   // v385 · v389 · v393
+    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'CAMINATAS DE 8 DIBUJOS · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); dibujarPanelW40(); }   // v385 · v389 · v393
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);
