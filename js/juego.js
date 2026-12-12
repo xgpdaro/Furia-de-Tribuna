@@ -803,6 +803,7 @@
     if (estado === 'ranking') { if (k === 'enter' && !CAMP) prepararNivel(1, 'nueva'); if (k === 'escape' || (k === 'enter' && CAMP)) estado = 'menu'; return; }   // v40: pantalla 11 · v64: en la campaña vuelve al galpón (no empieza otra)
     if (k === 'escape') { soltarTodo(); estado = 'menu'; return; }
     if (MODO_DEV && window.W40 && sel.id === 'william' && !e.repeat && devTeclaW40(k)) { e.preventDefault(); return; }   // v393: prueba de la caminata de William
+    if (k === 'b' && MODO_DEV && window.DIB8 && sel.id !== 'william') { if (!e.repeat) window.DIB8.alternar(); return; }   // v408: prueba 8 dibujos en todos los referentes
     if (k === 'l') { if (!e.repeat) { if (MODO_DEV) devCambiarReferente(e.shiftKey ? -1 : 1); else activarPoder(); } return; }   // v389: en el nivel desarrollador la L cambia de referente            // v35: una activación por pulsación (mantenerla no repite)
     // repetición automática: solo las direcciones vuelven a contar como apretadas (si se mantuvieron durante la pausa,
     // el jugador no queda trabado al seguir). Piña, patada y poder exigen una pulsación nueva.
@@ -3018,7 +3019,7 @@
     texto(nombre, HUD.x, 58, 34);                                              // SIEMPRE el nombre del jugador (tamaño y color de siempre)
     g.font = 'bold 34px Verdana, sans-serif'; const w = g.measureText(nombre).width;
     texto(`- Referente ${sel.referenteName}`, HUD.x + w + 12, 58, 18, ID.doradoClaro); // v39: «DARIO - Referente Alan» en una línea
-    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'PRUEBA WILLIAM (E y S nuevas) · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); dibujarPanelW40(); }   // v385 · v389 · v393
+    if (MODO_DEV) { texto((window.PRUEBA24 ? 'PRUEBA CAMINATA 24 · ' : window.PRUEBA_W40 ? 'PRUEBA WILLIAM (E y S nuevas) · ' : '') + 'NIVEL DESARROLLADOR · sin rivales · no se pierde · L: cambiar de referente · ESC: salir', MUNDO.w / 2, MUNDO.h - 24, 22, ID.doradoClaro, 'center'); dibujarListaDev(); dibujarPanelW40(); if (window.DIB8 && sel.id !== 'william') texto('Dibujos por paso: ' + (window.DIB8.activo ? '8' : 'todos') + '  ·  B: cambiar', MUNDO.w - 460, 150, 22, ID.doradoClaro); }   // v385 · v389 · v393
     // durante el conteo la barra muestra la vida que todavía falta convertir (sin tocar la vida real: no hay muerte posible)
     const pctVida = conteo ? conteo.frac * 100 * (1 - (conteo.bonus ? conteo.acreditado / conteo.bonus : 1)) : p.porcentajeVida;
     barra(HUD.x, HUD.vidaY, HUD.ancho, HUD.vidaAlto, pctVida, ['#ffe066', '#e0a400']);
