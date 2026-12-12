@@ -51,8 +51,8 @@
   let r = 0; D.ciclo8 = CICLO / RITMOS[r];
   let i = 0;   // arranca en W32
   D.anim = { ...D.anim, camina8: {} }; D.fases8 = {};
-  const SALTOS = [1, 2, 4]; let sx = 0;   // v405: B = cuántos dibujos usa a los costados (E y W): todos → 1 de cada 2 → 1 de cada 4 (N, S y diagonales no se tocan)
-  const filtra = (d, L) => (d === 'E' || d === 'W') ? L.filter((_, j) => j % SALTOS[sx] === 0) : L.slice();
+  const SALTOS = [8, 16, 0]; let sx = 0;   // v407: cantidad de dibujos por paso doble (0 = todos), en todas las direcciones menos arriba (N) · v406: arrancaba en 8 a los costados (Darío: con 8 no vibra) · v405: solo E y W
+  const filtra = (d, L) => { if (d === 'N' || !SALTOS[sx]) return L.slice(); const k = Math.max(1, Math.round(L.length / SALTOS[sx])); return L.filter((_, j) => j % k === 0); };
   const poner = () => { for (const d of Object.keys(VAR[i].c)) { D.anim.camina8[d] = filtra(d, VAR[i].c[d]); D.fases8[d] = filtra(d, VAR[i].p[d]); } };
   poner();
   window.W40 = {
@@ -66,8 +66,8 @@
     alternarPose() { pose = pose + 1 >= Object.keys(POSES).length ? -1 : pose + 1; },   // U: diagonal → espalda 1 → espalda 2 → apagado
     get ritmo() { return RITMOS[r]; },
     cambiarRitmo() { const viejo = D.ciclo8; r = (r + 1) % RITMOS.length; D.ciclo8 = CICLO / RITMOS[r]; return D.ciclo8 / viejo; },   // V: 100 % → 90 % → 75 %
-    get cuadrosLado() { return (VAR[i].c.E || []).length / SALTOS[sx]; },
-    cambiarCuadros() { sx = (sx + 1) % SALTOS.length; poner(); },   // B: 32 → 16 → 8 dibujos por paso doble
+    get cuadrosLado() { return SALTOS[sx] || 'todos'; },
+    cambiarCuadros() { sx = (sx + 1) % SALTOS.length; poner(); },   // B: 8 → 16 → todos dibujos por paso doble
     esNuevo: k => /^(w40t|e32|w8d|west|w32)_/.test(k),
   };
 })();
