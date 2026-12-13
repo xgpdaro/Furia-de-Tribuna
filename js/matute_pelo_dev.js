@@ -16,4 +16,7 @@
   const A = { ...D.altoReferencia, P8: 1137.5 };
   for (const [k, v] of Object.entries(ALTO)) { if (!D.frames[k]) continue; const g = 'MAT_' + k; A[g] = v; D.frames[k] = { ...D.frames[k], grupo: g }; }
   D.altoReferencia = A;
+  // v424: GUARDIA IZQUIERDA = la derecha espejada (pedido de Darío: las dos guardias eran dibujos muy distintos). Se quita el par
+  // guardia_e → guardia_w y el juego dibuja la guardia derecha dada vuelta (mismo tamaño y mismo apoyo en el piso).
+  if (D.pares && D.pares.n_guardia_e) { D.pares = { ...D.pares }; delete D.pares.n_guardia_e; }
 })();
