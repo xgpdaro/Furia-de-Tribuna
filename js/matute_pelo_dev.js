@@ -8,12 +8,12 @@
   const D = (window.SPRITES_REFERENTES || {}).matute; if (!D || !D.frames) return;
   const N = {"n_guardia_w":{"src":"assets/referentes/matute/v298/guardia_w_pelo.webp","pie":1177.5,"ancla":454},"n_pina_gancho_e":{"src":"assets/referentes/matute/v298/pina_gancho_e_pelo.webp","pie":1178.5,"ancla":427},"n_pina_gancho_w":{"src":"assets/referentes/matute/v298/pina_gancho_w_pelo.webp","pie":1179.5,"ancla":328},"n_pina_cross_w":{"src":"assets/referentes/matute/v298/pina_cross_w_pelo.webp","pie":1180.5,"ancla":483.0},"n_patada_alta_w":{"src":"assets/referentes/matute/v298/patada_alta_w_pelo.webp","pie":952.5,"ancla":564.0},"n_patada_media_w":{"src":"assets/referentes/matute/v298/patada_media_w_pelo.webp","pie":1181.5,"ancla":422.0},"n_patada_opuesta_w":{"src":"assets/referentes/matute/v298/patada_opuesta_w_pelo.webp","pie":1178.5,"ancla":541.0}};
   for (const [k, v] of Object.entries(N)) if (D.frames[k]) D.frames[k] = { ...D.frames[k], ...v };
-  // v419–v421: TAMAÑO (medido en el juego, a la escala real). Un solo valor por dibujo de pose (nunca en la caminata):
-  // · guardia derecha, bloqueos y reacciones al golpe están dibujados más grandes (cabeza y torso ~10 % más) → ×0,90
-  // · recta (los dos lados), cross derecha, patada alta (los dos lados) y agarre están dibujados más chicos (Matute «se achicaba al pegar») → hasta la estatura de la guardia
-  const V = D.altoReferencia.V298, T = { n_guardia_e: 0.90, n_reaccion_01: 0.90, n_reaccion_02: 0.90, n_reaccion_03: 0.90, n_bloqueo_e: 0.90, n_bloqueo_w: 0.90,
-    n_pina_recta_e: 1.11, n_pina_recta_w: 1.10, n_pina_cross_e: 1.084, n_patada_alta_e: 1.125, n_patada_alta_w: 1.11, n_agarre: 1.047 };
-  const A = { ...D.altoReferencia };
-  for (const [k, f] of Object.entries(T)) { if (!D.frames[k]) continue; const g = 'MAT_' + k; A[g] = V / f; D.frames[k] = { ...D.frames[k], grupo: g }; }
+  // v422: MISMA ALTURA EN TODO (pedido de Darío: «que tengan la misma altura, sin hacer gigante al referente»).
+  // Medido en el juego: había dos alturas (≈311 y ≈347 px a escala 1). Todo queda en 330 px: guardias, bloqueos, reacciones, piñas,
+  // patadas, agarre, poder, damajuana y también la caminata (un solo valor para toda la caminata). Un valor de escala por dibujo, sin estirar.
+  // (No se tocan: juntar la damajuana del piso, caída ni muerte, que son poses bajas.)
+  const ALTO = {"n_guardia_e":1227.4,"n_guardia_w":1227.4,"n_guardia_s":1229.5,"n_guardia_n":1227.4,"n_bloqueo_e":1229.5,"n_bloqueo_w":1229.5,"n_reaccion_01":1225.3,"n_reaccion_02":1231.5,"n_reaccion_03":1229.5,"n_pina_recta_e":997.4,"n_pina_recta_w":1009.9,"n_pina_cross_e":1020.4,"n_pina_cross_w":1229.5,"n_pina_gancho_e":1227.4,"n_pina_gancho_w":1229.5,"n_patada_alta_e":978.5,"n_patada_alta_w":993.2,"n_patada_media_e":1229.5,"n_patada_media_w":1231.5,"n_patada_opuesta_e":1150.0,"n_patada_opuesta_w":1227.4,"n_agarre":1049.6,"n_poder_preparar":1227.4,"n_poder_impacto":1229.5,"n_recuperar_sostener":1229.5,"n_recuperar_consumir":1229.5,"n_recuperar_bajar":1227.4};
+  const A = { ...D.altoReferencia, P8: 1137.5 };
+  for (const [k, v] of Object.entries(ALTO)) { if (!D.frames[k]) continue; const g = 'MAT_' + k; A[g] = v; D.frames[k] = { ...D.frames[k], grupo: g }; }
   D.altoReferencia = A;
 })();
